@@ -1,0 +1,81 @@
+/* Wrapped Factory — katalog (noir). Te same tokeny co w showcase'ach: czerń, papier, jedna czerwień. */
+:root {
+  --ink: #0b0b0b;
+  --paper: #eeeae2;
+  --mid: #8a8780;
+  --acc: #d8262f;
+  --film: "Didot", "Bodoni 72", "Bodoni MT", "Playfair Display", Georgia, "DejaVu Serif", serif;
+  --mono: "Courier Prime", "Courier New", Courier, "DejaVu Sans Mono", ui-monospace, monospace;
+  --pad: clamp(20px, 6vw, 56px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--ink); color: var(--paper); }
+body {
+  font-family: var(--mono); -webkit-font-smoothing: antialiased; min-height: 100vh;
+  background: radial-gradient(120% 70% at 75% 0%, #232323 0%, var(--ink) 60%);
+  padding: var(--pad); padding-bottom: calc(var(--pad) + 28px);
+}
+.grain {
+  position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: .11; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.wrap { max-width: 1080px; margin: 0 auto; position: relative; z-index: 2; }
+.mono { font-family: var(--mono); }
+.kicker { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--mid); }
+.film {
+  font-family: var(--film); font-weight: 400; text-transform: uppercase; letter-spacing: .06em; line-height: .95;
+}
+h1.film { font-size: clamp(44px, 8.5vw, 88px); margin: 12px 0 16px; }
+h1 .small { display: block; font-size: .28em; letter-spacing: .5em; color: var(--acc); margin-bottom: .45em; }
+.lede { font-size: 15px; line-height: 1.55; max-width: 62ch; color: #cfcbc2; }
+.stamp {
+  display: inline-block; border: 3px solid var(--acc); color: var(--acc); padding: 4px 12px; margin-top: 14px;
+  font-weight: 700; text-transform: uppercase; letter-spacing: .18em; font-size: 13px; transform: rotate(-5deg);
+}
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 28px; margin-top: 40px; }
+.card {
+  position: relative; background: var(--paper); color: var(--ink); padding: 26px 24px 24px;
+  box-shadow: 0 18px 40px rgba(0,0,0,.45); display: flex; flex-direction: column; gap: 14px;
+}
+.card::before {   /* zakładka teczki */
+  content: ""; position: absolute; top: -14px; left: 22px; width: 132px; height: 16px;
+  background: var(--paper); clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%);
+}
+.card .tab { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #6b6862; }
+.card h2 { font-size: clamp(32px, 5vw, 52px); }
+.card h2 .acc { color: var(--acc); }
+.card p.desc { font-size: 14px; line-height: 1.5; color: #3b3935; }
+.card dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; border-top: 2px solid var(--ink); padding-top: 10px; }
+.card dt { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #6b6862; }
+.card dd { font-family: var(--film); font-size: clamp(22px, 3.4vw, 34px); line-height: 1.05; margin-top: 4px; }
+.card dd.acc { color: var(--acc); }
+.card .slides { font-size: 12px; color: #4a4843; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 6px; }
+.btn {
+  display: inline-block; font-family: var(--mono); font-size: 13px; font-weight: 700; letter-spacing: .12em;
+  text-transform: uppercase; text-decoration: none; padding: 12px 16px; border: 2px solid var(--ink); color: var(--ink);
+}
+.btn.primary { background: var(--ink); color: var(--paper); }
+.btn:hover, .btn:focus-visible { background: var(--acc); border-color: var(--acc); color: #fff; outline: none; }
+.foot { margin-top: 44px; font-size: 12px; line-height: 1.6; color: var(--mid); max-width: 80ch; }
+.foot b { color: var(--paper); }
+.testdata {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; text-align: center;
+  background: var(--acc); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .2em;
+  text-transform: uppercase; padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
+}
+
+/* strony „Zrób własny” */
+.howto { max-width: 760px; }
+.howto h1.film { font-size: clamp(38px, 8vw, 80px); }
+.howto h2 { font-family: var(--film); font-weight: 400; text-transform: uppercase; letter-spacing: .06em; font-size: 24px; margin: 30px 0 10px; color: var(--paper); }
+.howto ol, .howto ul { margin-left: 1.3em; display: grid; gap: 8px; font-size: 14px; line-height: 1.55; color: #cfcbc2; }
+.howto p { font-size: 14px; line-height: 1.55; color: #cfcbc2; margin: 8px 0; }
+.howto pre {
+  background: #151515; border-left: 3px solid var(--acc); padding: 12px 14px; overflow-x: auto;
+  font-size: 13px; line-height: 1.5; color: var(--paper); margin: 10px 0; white-space: pre;
+}
+.howto code { font-family: var(--mono); color: var(--paper); }
+.howto .warn { border: 2px solid var(--acc); padding: 12px 14px; margin: 18px 0; }
+.back { color: var(--paper); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; }
+.back:hover { color: var(--acc); }

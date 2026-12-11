@@ -1,0 +1,116 @@
+# Wrapped Factory — akta w stylu noir
+
+**▶ Demo na żywo: https://konp969.github.io/wrapped-factory/** (dane fikcyjne)
+
+![Katalog](evidence/catalog-desktop.png)
+
+| YouTube Wrapped | Hermes Wrapped |
+|---|---|
+| ![YouTube Wrapped](evidence/youtube-desktop-1.png) | ![Hermes Wrapped](evidence/hermes-desktop-1.png) |
+
+Pełnoekranowe podsumowania „Wrapped” w stylu filmu noir — wielkie filmowe tytuły, czerwona
+pieczątka, slajd po slajdzie — budowane **lokalnie** z Twoich eksportów, jako w pełni statyczna strona.
+
+| Showcase | Źródło | Slajdy |
+|---|---|---|
+| **YouTube Wrapped** | Google Takeout (historia YouTube, JSON) | 25: część I — całe akta (9), przerywnik „Rok 2026”, część II — rok (15: rytuał, quiz, kanał miesiąca, typ widza…) |
+| **Hermes Wrapped** | lokalna baza Hermes `state.db` (tylko odczyt) | 12: sezon pracy z agentem (narzędzia, modele, godziny, ty kontra automaty, typ detektywa) |
+
+Wszystkie przykłady w tym repozytorium są **fikcyjne** (oznaczone „DANE TESTOWE”): generują je
+adaptery fixture'ów. Nazwy kanałów w przykładzie nie są linkami do youtube.com.
+
+## Demo w 30 sekund
+
+Wymagania: Python 3.11+ (tylko biblioteka standardowa). Bez npm, bez kont, bez sieci.
+
+```bash
+python3 scripts/build_showcase.py --out dist
+python3 -m http.server 8799 --bind 127.0.0.1 --directory dist
+# otwórz http://127.0.0.1:8799/
+```
+
+`dist/` to gotowa strona statyczna: `index.html` (katalog z dwiema teczkami), `youtube/`, `hermes/`
+oraz instrukcje `make-youtube.html` / `make-hermes.html`. Same ścieżki względne, CSP w `<meta>`,
+zero zewnętrznych zasobów — można ją wrzucić np. na GitHub Pages (jest `.nojekyll`).
+
+## Zrób własny — YouTube {#youtube}
+
+1. [takeout.google.com](https://takeout.google.com) → tylko „YouTube i YouTube Music” → w danych YouTube
+   zostaw **historię** → w „Formaty” ustaw historię na **JSON** (HTML nie zadziała) → pobierz `.zip`.
+2. Zbuduj stronę do **pustego katalogu poza repozytorium**:
+
+   ```bash
+   python3 scripts/build_showcase.py --youtube ~/Pobrane/takeout.zip --out ~/wrapped-prywatne
+   python3 -m http.server 8000 --bind 127.0.0.1 --directory ~/wrapped-prywatne
+   ```
+
+   Rok edycji to domyślnie bieżący rok (`--year 2026` żeby wymusić); bez danych z tego roku strona
+   pokazuje ostatnie 12 miesięcy. Strefa czasowa: `--tz Europe/Warsaw`.
+
+## Zrób własny — Hermes {#hermes}
+
+```bash
+cp ~/.hermes/state.db ~/kopia-state.db      # pracuj na kopii
+python3 scripts/build_showcase.py --hermes-db ~/kopia-state.db \
+    --hermes-skills-dir ~/.hermes/skills --out ~/hermes-wrapped-prywatne
+```
+
+Baza jest otwierana w trybie `mode=ro`. Czytane są tylko kolumny wymienione w
+`adapters/hermes_state/extract.py` (metadane sesji, role i nazwy narzędzi) — nigdy treść wiadomości,
+rozumowanie, prompty, identyfikatory czatów. Tytuły rozmów przechodzą filtr (e-maile, linki, numery,
+klucze, „hasło”, „token”… odpadają); własne frazy dopisz do `adapters/hermes_state/title_denylist.txt`.
+
+Można podać oba wejścia naraz (`--youtube … --hermes-db …`) — katalog pokaże wtedy dwie teczki.
+
+## Zasady prywatności
+
+- Własne dane: build **odmawia** zapisu w repozytorium i **nigdy nie nadpisuje** niepustego katalogu.
+  Tryb demo czyści katalog wyjściowy tylko, gdy ma znacznik poprzedniego builda demo.
+- YouTube: w `data.json` są agregaty, tytuły filmów i nazwy kanałów; bez adresów i ID filmów, bez
+  wyszukiwanych fraz. Jedyny dozwolony URL to strona kanału (`/channel/UC…`), i tylko dla danych
+  prawdziwych. Reklamy są odsiewane. `assert_no_urls` zatrzymuje zapis przy każdym innym wycieku.
+- `.gitignore` wyklucza `dist/`, `inputs/`, `private/`, `state/`, `*.zip`, `*.db`, `data.json`.
+- `tests/test_privacy.py` przeszukuje publikowalne pliki repo i świeży build pod kątem listy
+  prawdziwych identyfikatorów właściciela (zapisanej w kawałkach) i failuje przy trafieniu.
+
+## Struktura
+
+```
+adapters/youtube_takeout/   extract.py (Takeout → data.json), make_fixture.py (syntetyczny Takeout)
+adapters/hermes_state/      extract.py (state.db → data.json), make_fixture.py (syntetyczna baza), title_denylist.txt
+themes/noir/youtube|hermes  index.html, app.js, style.css — oryginalne strony, vanilla JS, ścisły CSP
+themes/noir/catalog/        katalog i strony „Zrób własny”
+scripts/build_showcase.py   build statyczny (demo albo własne dane)
+scripts/screenshots.py      zrzuty slajdów przez lokalny headless Chromium
+scripts/contact_sheets.py   arkusze kontaktowe (HTML + Chromium, bez PIL)
+skills/wrapped-factory/     przenośny skill: wywiad → źródło → adapter → build → weryfikacja
+tests/                      unittest (ekstraktory, fixture'y, build, strony w Chromium, prywatność)
+evidence/                   arkusze kontaktowe desktop 1440×900 i mobile 390×844
+```
+
+## Testy i weryfikacja
+
+```bash
+python3 -m unittest discover -s tests -v          # testy stron w Chromium pomijane, gdy brak przeglądarki
+python3 scripts/build_showcase.py --out dist
+python3 -m http.server 8799 --bind 127.0.0.1 --directory dist &
+python3 scripts/screenshots.py --url http://127.0.0.1:8799/youtube/ --out /tmp/s/yt --slides 25 --quiz 14 --size 1440,900
+python3 scripts/screenshots.py --url http://127.0.0.1:8799/hermes/  --out /tmp/s/h  --slides 12 --quiz 11 --size 390,844
+python3 scripts/contact_sheets.py --screens /tmp/s/yt --out evidence --prefix youtube-desktop --layout grid
+```
+
+Każda strona slajdów obsługuje `?static=1` (bez animacji), `?slide=N`, `?reveal=1` (quiz) i
+`?check=1` (raport elementów wystających poza slajd).
+
+---
+
+## English summary
+
+Wrapped Factory builds noir-styled, full-screen "Wrapped" recaps from your own exports, fully locally,
+as a static site (relative paths, meta CSP, no external requests, GitHub Pages-ready). Two showcases:
+**YouTube Wrapped** (Google Takeout JSON, 25 slides: all-time archive + current year) and
+**Hermes Wrapped** (a Hermes agent `state.db`, opened read-only, 12 slides). The demo uses fictional
+fixture data only: `python3 scripts/build_showcase.py --out dist`. For your own data pass
+`--youtube takeout.zip` and/or `--hermes-db state.db` with an empty `--out` directory outside the repo
+(the builder refuses in-repo output and never overwrites a non-empty directory). Python stdlib +
+vanilla JS only. Tests: `python3 -m unittest discover -s tests`. License: MIT.

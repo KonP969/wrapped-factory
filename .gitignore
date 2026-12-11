@@ -1,0 +1,24 @@
+# build i prywatne wejścia — nigdy do repo
+dist/
+inputs/
+private/
+state/
+runs/
+*.zip
+*.db
+*.db-*
+*.sqlite
+data.json
+
+# stara minimalna implementacja (zachowana lokalnie, poza historią)
+legacy-minimal/
+
+# dokumenty z wcześniejszego etapu zawierają prawdziwe liczby właściciela — zostają lokalnie
+docs/
+
+# surowe zrzuty (do repo trafiają tylko arkusze kontaktowe w evidence/)
+evidence/screens/
+
+__pycache__/
+*.pyc
+.DS_Store

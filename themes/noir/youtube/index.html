@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Akta: YouTube Wrapped</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<nav class="dots" id="dots" aria-label="Nawigacja po slajdach"></nav>
+<p class="testdata mono" id="testdata" hidden>DANE TESTOWE · syntetyczny eksport Takeout</p>
+
+<main id="deck">
+
+  <!-- ============ CZĘŚĆ I · CAŁE AKTA ============ -->
+
+  <!-- 1. OKŁADKA CAŁEGO ARCHIWUM -->
+  <section class="slide heavy cover part1" id="s1" aria-label="Okładka: całe akta">
+    <p class="part mono" data-k="part1"></p>
+    <div class="beam" aria-hidden="true"></div>
+    <div class="screen reveal" aria-hidden="true"><i></i></div>
+    <p class="mono kicker reveal">Teczka nr YT/<span data-k="span_short"></span> · całe archiwum</p>
+    <h1 class="film reveal d1"><span class="small">Akta:</span> YouTube<br>Wrapped</h1>
+    <p class="stamp reveal d2">Ściśle jawne</p>
+    <p class="mono lede reveal d3">Na YouTube od <b data-k="since_month"></b>. Wszystko, co zostało w aktach:</p>
+    <dl class="coverstats mono reveal d3">
+      <div><dt>filmów</dt><dd class="num" data-count="all_time.totals.videos">0</dd></div>
+      <div><dt>kanałów</dt><dd class="num" data-count="all_time.totals.channels">0</dd></div>
+      <div><dt>dni przed ekranem</dt><dd class="num" data-count="all_time.totals.active_days">0</dd></div>
+      <div><dt>lat</dt><dd class="num" data-count="all_time.years">0</dd></div>
+    </dl>
+    <ol class="toc mono reveal d4">
+      <li><span>Część I</span> Całe akta <b data-k="span"></b></li>
+      <li class="now"><span>Część II</span> Rok <b data-k="year"></b> — szczegółowo</li>
+    </ol>
+    <p class="mono hint reveal d5">przewiń w dół ↓</p>
+  </section>
+
+  <!-- 2. DEKADA -->
+  <section class="slide calm part1" id="s2" aria-label="Filmy rok po roku, cała historia">
+    <p class="part mono" data-k="part1"></p>
+    <p class="mono kicker reveal">Akta archiwalne · rok po roku</p>
+    <h2 class="film reveal d1">Śledztwo trwa od <span class="acc" id="dec-first"></span></h2>
+    <p class="mono reveal d2" id="dec-total"></p>
+    <ol class="years reveal d3" id="years" role="img"></ol>
+    <p class="mono note reveal d4" id="dec-peak"></p>
+  </section>
+
+  <!-- 3. TOP 10 WSZECH CZASÓW -->
+  <section class="slide heavy part1" id="s3" aria-label="Top 10 kanałów wszech czasów">
+    <p class="part mono" data-k="part1"></p>
+    <p class="mono kicker reveal">Akta archiwalne · stali informatorzy</p>
+    <h2 class="film reveal d1">Dziesięciu na <span class="acc" data-k="all_years_word"></span></h2>
+    <ol class="bars" id="all-channels"></ol>
+    <p class="mono note reveal d4">Ze wszystkich lat archiwum. „od” = rok pierwszego filmu z kanału. <span data-k="all_ritual_note"></span></p>
+  </section>
+
+  <!-- 4. PODEJRZANY NR 1 WSZECH CZASÓW -->
+  <section class="slide calm part1" id="s4" aria-label="Podejrzany numer 1 wszech czasów">
+    <p class="part mono" data-k="part1"></p>
+    <p class="mono kicker reveal">Akta archiwalne · Podejrzany nr 1</p>
+    <article class="mugshot reveal d1">
+      <div class="board" aria-hidden="true"><span class="initials" id="all-initials"></span><i class="h h1"></i><i class="h h2"></i><i class="h h3"></i></div>
+      <p class="mono tab">Kartoteka <span data-k="span"></span> · kanał</p>
+      <h2 class="film" id="all-suspect"></h2>
+      <p class="stamp suspect-stamp">Nr 1</p>
+    </article>
+    <dl class="stats small-stats">
+      <div class="reveal d2"><dt>filmów przez <span data-k="all_years"></span></dt><dd class="num" data-count="all_time.top_channel.count">0</dd></div>
+      <div class="reveal d3"><dt>szczyt · <span data-k="all_tc_peak_year"></span></dt><dd class="num" data-count="all_time.top_channel.peak_year_count">0</dd></div>
+    </dl>
+    <p class="mono note reveal d4" id="all-suspect-note"></p>
+  </section>
+
+  <!-- 5. RECYDYWA WSZECH CZASÓW -->
+  <section class="slide heavy part1" id="s5" aria-label="Najczęściej powtarzane filmy wszech czasów">
+    <p class="part mono" data-k="part1"></p>
+    <p class="mono kicker reveal">Akta archiwalne · Recydywa</p>
+    <h2 class="film reveal d1">Pięć spraw, do których wracasz od lat</h2>
+    <div class="cases" id="all-cases"></div>
+  </section>
+
+  <!-- 6. RYTUAŁ (CAŁE AKTA) -->
+  <section class="slide calm part1" id="s6" aria-label="Rytuał: jeden film odtwarzany latami" data-ritual="all">
+    <p class="part mono" data-k="part1"></p>
+    <p class="mono kicker reveal">Akta archiwalne · Nawyk, nie subskrypcja</p>
+    <h2 class="film reveal d1 rit-head"></h2>
+    <div class="rituals reveal d2"></div>
+    <p class="mono note reveal d3 rit-note"></p>
+  </section>
+
+  <!-- 7. NOC, SERIA, REKORDOWA DOBA -->
+  <section class="slide heavy part1" id="s7" aria-label="Nocna zmiana i rekordy wszech czasów">
+    <p class="part mono" data-k="part1"></p>
+    <p class="mono kicker reveal">Akta archiwalne · Rekordy</p>
+    <p class="big num reveal d1"><span data-k="all_night_share"></span></p>
+    <h2 class="film reveal d2">filmów między 00:00 a 05:00</h2>
+    <figure class="nightstrip reveal d3"><svg id="all-nightstrip" viewBox="0 0 340 70" role="img" aria-label="Filmy według godziny w całym archiwum, noc wyróżniona"></svg></figure>
+    <dl class="stats small-stats records">
+      <div class="reveal d4"><dt>najdłuższa seria · dni</dt><dd class="num" data-count="all_time.longest_streak.days">0</dd><p class="mono" data-k="all_streak_range"></p></div>
+      <div class="reveal d4"><dt>rekordowa doba · filmów</dt><dd class="num" data-count="all_time.busiest_day.count">0</dd><p class="mono" data-k="all_busiest"></p></div>
+    </dl>
+  </section>
+
+  <!-- 8. ZEGAR + DZIEŃ TYGODNIA (CAŁE AKTA) -->
+  <section class="slide calm part1" id="s8" aria-label="Godziny i dni tygodnia, całe archiwum">
+    <p class="part mono" data-k="part1"></p>
+    <p class="mono kicker reveal">Akta archiwalne · Godzina zero</p>
+    <h2 class="film reveal d1">Od lat ekran zapala się o&nbsp;<span class="acc" data-k="all_peak_hour"></span></h2>
+    <figure class="clock small-clock reveal d2"><svg id="all-clock" viewBox="-130 -130 260 260" role="img" aria-label="Filmy według godziny (czas warszawski), całe archiwum"></svg></figure>
+    <ol class="wdbars small-wd reveal d3" id="all-weekdays" role="img"></ol>
+    <p class="mono note reveal d4" id="all-wd-note"></p>
+  </section>
+
+  <!-- 9. PIERWSZY FILM W ARCHIWUM -->
+  <section class="slide heavy part1" id="s9" aria-label="Pierwszy film w archiwum">
+    <p class="part mono" data-k="part1"></p>
+    <p class="mono kicker reveal">Akta archiwalne · dowód nr 1</p>
+    <h2 class="film reveal d1">Tu się wszystko zaczęło</h2>
+    <div class="folder reveal d2">
+      <p class="mono tab">Pierwszy wpis w aktach · <span data-k="all_first_when"></span></p>
+      <p class="type" id="all-first-title"></p>
+      <p class="mono meta" id="all-first-channel"></p>
+    </div>
+    <dl class="stats small-stats">
+      <div class="reveal d3"><dt>dni od pierwszego wpisu</dt><dd class="num" data-count="all_time.range.days">0</dd></div>
+      <div class="reveal d4"><dt>usuniętych / prywatnych</dt><dd class="num" data-count="all_time.totals.removed">0</dd></div>
+    </dl>
+  </section>
+
+  <!-- 10. PRZERYWNIK: ROK 2026 -->
+  <section class="slide heavy titlecard part2" id="s10" aria-label="Część II: rok">
+    <div class="leader" aria-hidden="true"><i></i></div>
+    <p class="mono kicker reveal">Koniec akt archiwalnych · Część II</p>
+    <h1 class="film reveal d1"><span class="small">Rok</span><span data-k="year"></span></h1>
+    <p class="stamp reveal d2">Tylko <span data-k="year"></span></p>
+    <p class="mono lede reveal d3">Od tego slajdu każda liczba dotyczy wyłącznie okresu <b data-k="range_label"></b>.</p>
+    <p class="mono note reveal d4"><span data-k="edition"></span></p>
+  </section>
+
+  <!-- ============ CZĘŚĆ II · ROK ============ -->
+
+  <!-- 6. LICZBA FILMÓW -->
+  <section class="slide calm part2" id="s11" aria-label="Liczba filmów w roku">
+    <p class="part mono" data-k="part2"></p>
+    <p class="mono kicker reveal"><span data-k="year"></span> · Materiał dowodowy</p>
+    <p class="big num reveal d1" data-count="totals.videos">0</p>
+    <h2 class="film reveal d2">filmów w <span data-k="year"></span></h2>
+    <p class="yoy mono reveal d2" id="yoy"></p>
+    <dl class="stats small-stats">
+      <div class="reveal d3"><dt>kanałów w <span data-k="year"></span></dt><dd class="num" data-count="totals.channels">0</dd></div>
+      <div class="reveal d3"><dt>dni przed ekranem</dt><dd class="num" data-count="totals.active_days">0</dd></div>
+      <div class="reveal d4"><dt>usuniętych / prywatnych</dt><dd class="num" data-count="totals.removed">0</dd></div>
+      <div class="reveal d4"><dt>reklam odsianych</dt><dd class="num" data-count="totals.ads_excluded">0</dd></div>
+    </dl>
+    <p class="mono note reveal d5">Takeout nie zapisuje, jak długo oglądasz — liczymy filmy, nie godziny.</p>
+  </section>
+
+  <!-- 7. MIESIĄCE -->
+  <section class="slide heavy part2" id="s12" aria-label="Filmy w kolejnych miesiącach">
+    <p class="part mono" data-k="part2"></p>
+    <p class="mono kicker reveal"><span data-k="year"></span> · Kalendarz zbrodni</p>
+    <h2 class="film reveal d1">Najgoręcej było w&nbsp;<span class="acc" data-k="month_top"></span></h2>
+    <figure class="chart reveal d2"><svg id="months" viewBox="0 0 340 250" role="img" aria-label="Liczba filmów w kolejnych miesiącach"></svg></figure>
+    <p class="mono note reveal d3">Średnio <b data-k="month_avg"></b> filmów w pełnym miesiącu. Rekordowy miesiąc: <b class="acc" data-k="month_top_count"></b>. <span data-k="month_partial"></span></p>
+  </section>
+
+  <!-- 8. ZEGAR -->
+  <section class="slide calm part2" id="s13" aria-label="Godziny oglądania">
+    <p class="part mono" data-k="part2"></p>
+    <p class="mono kicker reveal"><span data-k="year"></span> · Godzina zero</p>
+    <h2 class="film reveal d1">Ekran zapala się najczęściej o&nbsp;<span class="acc" data-k="peak_hour"></span></h2>
+    <figure class="clock reveal d2"><svg id="clock" viewBox="-130 -130 260 260" role="img" aria-label="Filmy według godziny (czas warszawski)"></svg></figure>
+    <p class="mono note reveal d3">Filmy z <span data-k="year"></span> według godziny (czas warszawski). Najdłuższa wskazówka = Twoja godzina.</p>
+  </section>
+
+  <!-- 9. QUIZ -->
+  <section class="slide heavy part2" id="s14" aria-label="Quiz">
+    <p class="part mono" data-k="part2"></p>
+    <p class="mono kicker reveal"><span data-k="year"></span> · Przesłuchanie</p>
+    <h2 class="film reveal d1">Zgadnij swój top kanał <span class="acc" data-k="year"></span></h2>
+    <div class="quiz reveal d2" id="quiz" role="group" aria-label="Odpowiedzi"></div>
+    <p class="mono note quiz-out" id="quiz-out" aria-live="polite"></p>
+  </section>
+
+  <!-- 10. PODEJRZANY NR 1 -->
+  <section class="slide calm part2" id="s15" aria-label="Podejrzany numer 1">
+    <p class="part mono" data-k="part2"></p>
+    <p class="mono kicker reveal"><span data-k="year"></span> · Podejrzany nr 1</p>
+    <article class="mugshot reveal d1">
+      <div class="board" aria-hidden="true"><span class="initials" id="initials"></span><i class="h h1"></i><i class="h h2"></i><i class="h h3"></i></div>
+      <p class="mono tab">Kartoteka <span data-k="year"></span> · kanał</p>
+      <h2 class="film" id="suspect"></h2>
+      <p class="stamp suspect-stamp">Nr 1</p>
+    </article>
+    <dl class="stats small-stats">
+      <div class="reveal d2"><dt>filmów w <span data-k="year"></span></dt><dd class="num" data-count="top_channel.count">0</dd></div>
+      <div class="reveal d3"><dt>szczyt · <span data-k="tc_peak_month"></span></dt><dd class="num" data-count="top_channel.peak_month_count">0</dd></div>
+    </dl>
+    <p class="mono note reveal d4" id="suspect-note"></p>
+  </section>
+
+  <!-- 11. TOP 10 KANAŁÓW -->
+  <section class="slide heavy part2" id="s16" aria-label="Top 10 kanałów roku">
+    <p class="part mono" data-k="part2"></p>
+    <p class="mono kicker reveal"><span data-k="year"></span> · Lista podejrzanych</p>
+    <h2 class="film reveal d1">Dziesięciu bywalców <span class="acc" data-k="year"></span></h2>
+    <ol class="bars" id="channels"></ol>
+  </section>
+
+  <!-- 16a. RYTUAŁ ROKU (tylko gdy istnieje) -->
+  <section class="slide calm part2" id="s16r" aria-label="Rytuał roku: jeden film odtwarzany codziennie" data-ritual="year">
+    <p class="part mono" data-k="part2"></p>
+    <p class="mono kicker reveal"><span data-k="year"></span> · Nawyk, nie subskrypcja</p>
+    <h2 class="film reveal d1 rit-head"></h2>
+    <div class="rituals reveal d2"></div>
+    <p class="mono note reveal d3 rit-note"></p>
+  </section>
+
+  <!-- 12. NOWE TROPY -->
+  <section class="slide calm part2" id="s17" aria-label="Nowe kanały w roku">
+    <p class="part mono" data-k="part2"></p>
+    <p class="mono kicker reveal"><span data-k="year"></span> · Nowe tropy</p>
+    <p class="big num reveal d1" data-count="new_channels.count">0</p>
+    <h2 class="film reveal d2">nowych kanałów</h2>
+    <p class="mono note reveal d2" id="new-note"></p>
+    <ol class="bars light" id="new-channels"></ol>
+  </section>
+
+  <!-- 13. KANAŁ MIESIĄCA -->
+  <section class="slide heavy part2" id="s18" aria-label="Kanał każdego miesiąca">
+    <p class="part mono" data-k="part2"></p>
+    <p class="mono kicker reveal"><span data-k="year"></span> · Kanał miesiąca</p>
+    <h2 class="film reveal d1">Dwanaście spraw</h2>
+    <ol class="ledger mono reveal d2" id="com"></ol>
+    <p class="mono note reveal d3" id="com-note"></p>
+  </section>
+
+  <!-- 14. DZIEŃ TYGODNIA -->
+  <section class="slide calm part2" id="s19" aria-label="Dzień tygodnia">
+    <p class="part mono" data-k="part2"></p>
+    <p class="mono kicker reveal"><span data-k="year"></span> · Twój dzień tygodnia</p>
+    <h2 class="film reveal d1">Najwięcej dowodów: <span class="acc" data-k="wd_top"></span></h2>
+    <ol class="wdbars reveal d2" id="weekdays" role="img"></ol>
+    <p class="mono note reveal d3" id="wd-note"></p>
+  </section>
+
+  <!-- 15. RECYDYWA -->
+  <section class="slide heavy part2" id="s20" aria-label="Najczęściej powtarzane filmy">
+    <p class="part mono" data-k="part2"></p>
+    <p class="mono kicker reveal"><span data-k="year"></span> · Recydywa</p>
+    <h2 class="film reveal d1">Wracasz na miejsce zbrodni</h2>
+    <div class="cases" id="cases"></div>
+  </section>
+
+  <!-- 16. PIERWSZY I OSTATNI FILM ROKU -->
+  <section class="slide calm part2" id="s21" aria-label="Pierwszy i ostatni film roku">
+    <p class="part mono" data-k="part2"></p>
+    <p class="mono kicker reveal"><span data-k="year"></span> · Dowód A i Z</p>
+    <h2 class="film reveal d1">Pierwszy i ostatni kadr <span class="acc" data-k="year"></span></h2>
+    <div class="folder reveal d2">
+      <p class="mono tab">Dowód A · <span data-k="first_when"></span></p>
+      <p class="type" id="first-title"></p>
+      <p class="mono meta" id="first-channel"></p>
+    </div>
+    <div class="folder reveal d3">
+      <p class="mono tab">Dowód Z · <span data-k="last_when"></span></p>
+      <p class="type" id="last-title"></p>
+      <p class="mono meta" id="last-channel"></p>
+    </div>
+  </section>
+
+  <!-- 17. NOC I SERIA -->
+  <section class="slide heavy part2" id="s22" aria-label="Nocna zmiana i najdłuższa seria">
+    <p class="part mono" data-k="part2"></p>
+    <p class="mono kicker reveal"><span data-k="year"></span> · Nocna zmiana</p>
+    <p class="big num reveal d1"><span data-k="night_share"></span></p>
+    <h2 class="film reveal d2">filmów między 00:00 a 05:00</h2>
+    <figure class="nightstrip reveal d3"><svg id="nightstrip" viewBox="0 0 340 70" role="img" aria-label="Filmy według godziny, noc wyróżniona"></svg></figure>
+    <figure class="streak reveal d4"><svg id="streak" viewBox="0 0 340 54" role="img"></svg>
+      <figcaption class="mono note">Najdłuższa seria: <b class="acc" data-k="streak_days"></b> dni z rzędu (<span data-k="streak_range"></span>). Rekordowa doba: <b data-k="busiest"></b>.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 18. WIERNI OD LAT -->
+  <section class="slide calm part2" id="s23" aria-label="Wierni od lat">
+    <p class="part mono" data-k="part2"></p>
+    <p class="mono kicker reveal"><span data-k="year"></span> · Wierni od lat</p>
+    <h2 class="film reveal d1"><span class="acc" id="loy-count"></span> z top 10 <span data-k="year"></span> znasz od <span data-k="loy_span"></span></h2>
+    <ol class="ledger loyal mono reveal d2" id="loyal"></ol>
+    <p class="mono note reveal d3" id="loy-note"></p>
+  </section>
+
+  <!-- 19. TYP WIDZA -->
+  <section class="slide heavy finale part2" id="s24" aria-label="Twój typ widza">
+    <p class="part mono" data-k="part2"></p>
+    <p class="mono kicker reveal">Zamknięcie akt <span data-k="year"></span></p>
+    <article class="card reveal d1">
+      <p class="mono tab">Typ widza · <span data-k="year"></span></p>
+      <h2 class="film" id="arch-name"></h2>
+      <p class="mono arch-tag" id="arch-tag"></p>
+      <ul class="badges mono" id="arch-badges"></ul>
+      <dl class="mini mono" id="summary"></dl>
+      <p class="stamp small-stamp">Sprawa zamknięta</p>
+    </article>
+    <p class="mono note reveal d2" id="arch-rule"></p>
+  </section>
+
+</main>
+<noscript><p class="mono noscript">Ta strona potrzebuje JavaScriptu, żeby otworzyć akta.</p></noscript>
+<script src="app.js"></script>
+</body>
+</html>

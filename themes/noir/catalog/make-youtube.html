@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Zrób własny YouTube Wrapped</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<main class="wrap howto">
+  <p><a class="mono back" href="index.html">← katalog</a></p>
+  <p class="mono kicker">Instrukcja · YouTube Wrapped</p>
+  <h1 class="film"><span class="small">Zrób własny</span> YouTube<br>Wrapped</h1>
+  <p class="mono">Strona powstaje na Twoim komputerze z eksportu Google Takeout. Potrzebujesz tylko Pythona 3.11+ i tego repozytorium — bez kont, bez serwera, bez zależności.</p>
+  <h2>1 · Pobierz historię</h2>
+  <ol class="mono">
+    <li>Wejdź na takeout.google.com i odznacz wszystko poza „YouTube i YouTube Music”.</li>
+    <li>W „Wszystkie dane YouTube” zostaw tylko <b>historię</b>; w „Formaty” ustaw historię na <b>JSON</b> (domyślny HTML nie zadziała).</li>
+    <li>Pobierz archiwum .zip — nie rozpakowuj go.</li>
+  </ol>
+  <h2>2 · Zbuduj stronę</h2>
+  <pre>python3 scripts/build_showcase.py \
+    --youtube ~/Pobrane/takeout-2026.zip \
+    --out ~/wrapped-prywatne</pre>
+  <p class="mono">Katalog wyjściowy musi być poza repozytorium i pusty — skrypt nigdy nie nadpisuje istniejących plików.</p>
+  <h2>3 · Otwórz</h2>
+  <pre>cd ~/wrapped-prywatne &amp;&amp; python3 -m http.server 8000 --bind 127.0.0.1</pre>
+  <p class="mono">Potem otwórz http://127.0.0.1:8000/youtube/ w przeglądarce.</p>
+  <div class="warn mono">
+    <p><b>Prywatność.</b> Do data.json trafiają wyłącznie agregaty, tytuły filmów i nazwy kanałów — bez adresów filmów i wyszukiwanych fraz. To nadal Twoja historia: nie publikuj tego katalogu, jeśli nie chcesz jej pokazać.</p>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,2 @@
+# Jedna fraza na linię (bez rozróżniania wielkości liter).
+# Tytuł zawierający którąkolwiek frazę NIE trafi do data.json.

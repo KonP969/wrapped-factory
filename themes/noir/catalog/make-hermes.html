@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Zrób własny Hermes Wrapped</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<main class="wrap howto">
+  <p><a class="mono back" href="index.html">← katalog</a></p>
+  <p class="mono kicker">Instrukcja · Hermes Wrapped</p>
+  <h1 class="film"><span class="small">Zrób własny</span> Hermes<br>Wrapped</h1>
+  <p class="mono">Sezon pracy z agentem Hermes podsumowany z jego lokalnej bazy stanu (state.db). Baza jest otwierana wyłącznie do odczytu.</p>
+  <h2>1 · Znajdź bazę</h2>
+  <p class="mono">Zwykle leży w katalogu domowym Hermesa jako <code>state.db</code>. Najbezpieczniej zrób kopię i pracuj na kopii.</p>
+  <h2>2 · Zbuduj stronę</h2>
+  <pre>python3 scripts/build_showcase.py \
+    --hermes-db ~/kopia/state.db \
+    --hermes-skills-dir ~/.hermes/skills \
+    --out ~/hermes-wrapped-prywatne</pre>
+  <p class="mono">Katalog wyjściowy musi być poza repozytorium i pusty. <code>--hermes-skills-dir</code> jest opcjonalny (liczy tylko pliki SKILL.md).</p>
+  <h2>3 · Co trafia na stronę</h2>
+  <ul class="mono">
+    <li>liczby sesji, wiadomości i użyć narzędzi; godziny i dni tygodnia; rodziny modeli; tokeny;</li>
+    <li>tytuły rozmów tylko po filtrze (e-maile, linki, numery, klucze, „hasło”, „token”… są odrzucane) i tylko z rozmów z człowiekiem;</li>
+    <li>nigdy: treść wiadomości, rozumowanie modelu, prompty systemowe, identyfikatory czatów.</li>
+  </ul>
+  <div class="warn mono">
+    <p><b>Prywatność.</b> Przejrzyj data.json przed pokazaniem komukolwiek. Własne frazy do ukrycia dopisz do <code>adapters/hermes_state/title_denylist.txt</code>.</p>
+  </div>
+</main>
+</body>
+</html>

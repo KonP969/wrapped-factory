@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Akta: Hermes Wrapped — Sezon 1</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<nav class="dots" id="dots" aria-label="Nawigacja po slajdach"></nav>
+<p class="testdata mono" id="testdata" hidden>DANE TESTOWE · syntetyczna baza Hermes</p>
+
+<main id="deck">
+
+  <!-- 1. OKŁADKA -->
+  <section class="slide heavy cover" id="s1" aria-label="Okładka">
+    <div class="beam" aria-hidden="true"></div>
+    <p class="mono kicker reveal">Teczka nr 2026/H · <span data-k="edition"></span></p>
+    <h1 class="film reveal d1"><span class="small">Akta:</span> Hermes<br>Wrapped</h1>
+    <p class="stamp reveal d2">Ściśle jawne</p>
+    <p class="mono lede reveal d3">Raport z <b data-k="range_days"></b> dni śledztwa prowadzonego wspólnie z agentem.</p>
+    <p class="mono hint reveal d4">przewiń w dół ↓</p>
+  </section>
+
+  <!-- 2. LICZBY SEZONU -->
+  <section class="slide calm" id="s2" aria-label="Liczby sezonu">
+    <p class="mono kicker reveal">Rozdział I · Liczby sezonu</p>
+    <h2 class="film reveal d1">Materiał dowodowy</h2>
+    <dl class="stats">
+      <div class="reveal d1"><dt>sesji</dt><dd class="num" data-count="totals.sessions">0</dd></div>
+      <div class="reveal d2"><dt>dni w terenie</dt><dd class="num" data-count="totals.days_active">0</dd></div>
+      <div class="reveal d3"><dt>użyć narzędzi</dt><dd class="num" data-count="totals.tool_calls">0</dd></div>
+      <div class="reveal d4"><dt>Twoich wiadomości</dt><dd class="num" data-count="totals.user_messages">0</dd></div>
+    </dl>
+    <p class="mono note reveal d5">Do tego <b data-k="tokens_total"></b> tokenów przeczytanych przez modele — w tym <span data-k="cache_share"></span> z pamięci podręcznej.</p>
+  </section>
+
+  <!-- 3. WZROST -->
+  <section class="slide heavy" id="s3" aria-label="Wzrost per miesiąc">
+    <p class="mono kicker reveal">Rozdział II · Eskalacja</p>
+    <h2 class="film reveal d1">Z <span class="acc" data-k="m_first"></span> do <span class="acc" data-k="m_last"></span> spraw miesięcznie</h2>
+    <figure class="chart reveal d2"><svg id="growth" viewBox="0 0 340 260" role="img" aria-label="Liczba sesji w kolejnych miesiącach"></svg></figure>
+    <p class="mono note reveal d3">Rekord: <b data-k="busiest_label"></b> — <b class="acc" data-k="busiest_count"></b> sesji w ciągu jednej doby.</p>
+  </section>
+
+  <!-- 4. KIEDY PRACUJEMY -->
+  <section class="slide calm" id="s4" aria-label="Kiedy pracujemy">
+    <p class="mono kicker reveal">Rozdział III · Godziny przesłuchań</p>
+    <h2 class="film reveal d1">Najczęściej piszesz o <span class="acc" data-k="peak_hour"></span></h2>
+    <figure class="clock reveal d2"><svg id="clock" viewBox="-130 -130 260 260" role="img" aria-label="Twoje wiadomości według godziny (czas warszawski)"></svg></figure>
+    <div class="weekdays reveal d3" id="weekdays" aria-label="Sesje według dnia tygodnia"></div>
+    <p class="mono note reveal d4">Zegar: Twoje wiadomości wg godziny (Warszawa). Pasek: wszystkie sesje wg dnia tygodnia.</p>
+  </section>
+
+  <!-- 5. ARSENAŁ -->
+  <section class="slide heavy" id="s5" aria-label="Arsenał narzędzi">
+    <p class="mono kicker reveal">Rozdział IV · Arsenał</p>
+    <h2 class="film reveal d1">Narzędzia, które nie wystygły</h2>
+    <ol class="bars" id="tools"></ol>
+  </section>
+
+  <!-- 6. MODELE -->
+  <section class="slide calm" id="s6" aria-label="Modele">
+    <p class="mono kicker reveal">Rozdział V · Informatorzy</p>
+    <p class="big num reveal d1"><span data-k="model_top_share"></span></p>
+    <h2 class="film reveal d2">spraw prowadził <span class="acc" data-k="model_top"></span></h2>
+    <div class="stack reveal d3" id="modelstack" role="img" aria-label="Udział rodzin modeli"></div>
+    <ul class="legend mono reveal d4" id="modellegend"></ul>
+  </section>
+
+  <!-- 7. TYTUŁY SPRAW -->
+  <section class="slide heavy" id="s7" aria-label="Tytuły spraw">
+    <p class="mono kicker reveal">Rozdział VI · Kartoteka</p>
+    <h2 class="film reveal d1">Najgrubsze teczki</h2>
+    <div class="cases" id="cases"></div>
+  </section>
+
+  <!-- 8. SKILLE -->
+  <section class="slide calm" id="s8" aria-label="Skille">
+    <p class="mono kicker reveal">Rozdział VII · Podręcznik śledczego</p>
+    <p class="big num reveal d1" data-count="skills_count">0</p>
+    <h2 class="film reveal d2">procedur w podręczniku</h2>
+    <p class="mono note reveal d3">Agent dopisywał i poprawiał je <b class="acc num" data-count="skill_manage_calls">0</b> razy. Każda wpadka zostawia ślad w regulaminie.</p>
+  </section>
+
+  <!-- 9. TY KONTRA AUTOMATY -->
+  <section class="slide heavy" id="s9" aria-label="Ty kontra automaty">
+    <p class="mono kicker reveal">Rozdział VIII · Ty kontra automaty</p>
+    <h2 class="film reveal d1">Na każde <span class="acc">100</span> spraw…</h2>
+    <div class="waffle reveal d2" id="waffle" role="img"></div>
+    <ul class="legend mono reveal d3" id="crewlegend"></ul>
+  </section>
+
+  <!-- 10. NAJDŁUŻSZE ŚLEDZTWO -->
+  <section class="slide calm" id="s10" aria-label="Najdłuższe śledztwo">
+    <p class="mono kicker reveal">Rozdział IX · Najdłuższe śledztwo</p>
+    <p class="big num reveal d1" data-count="longest_human.messages">0</p>
+    <h2 class="film reveal d2">wiadomości w jednej sprawie</h2>
+    <div class="folder reveal d3">
+      <p class="mono tab">Sprawa · <span data-k="longest_date"></span></p>
+      <p class="type" id="longest-title"></p>
+      <p class="mono meta"><span data-k="longest_meta"></span></p>
+    </div>
+  </section>
+
+  <!-- 11. QUIZ -->
+  <section class="slide heavy" id="s11" aria-label="Quiz">
+    <p class="mono kicker reveal">Rozdział X · Przesłuchanie</p>
+    <h2 class="film reveal d1">Zgadnij, którego narzędzia używałem najczęściej</h2>
+    <div class="quiz reveal d2" id="quiz" role="group" aria-label="Odpowiedzi"></div>
+    <p class="mono note quiz-out" id="quiz-out" aria-live="polite"></p>
+  </section>
+
+  <!-- 12. TYP DETEKTYWA -->
+  <section class="slide calm finale" id="s12" aria-label="Twój typ detektywa">
+    <p class="mono kicker reveal">Zamknięcie akt</p>
+    <article class="card reveal d1">
+      <p class="mono tab">Typ detektywa</p>
+      <h2 class="film" id="arch-name"></h2>
+      <p class="mono arch-tag" id="arch-tag"></p>
+      <ul class="badges mono" id="arch-badges"></ul>
+      <dl class="mini mono" id="summary"></dl>
+      <p class="stamp small-stamp">Sprawa zamknięta</p>
+    </article>
+    <p class="mono note reveal d2" id="arch-rule"></p>
+  </section>
+
+</main>
+<noscript><p class="mono noscript">Ta strona potrzebuje JavaScriptu, żeby otworzyć akta.</p></noscript>
+<script src="app.js"></script>
+</body>
+</html>

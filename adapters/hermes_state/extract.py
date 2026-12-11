@@ -1,0 +1,451 @@
+#!/usr/bin/env python3
+"""Hermes Wrapped — privacy-safe stats extractor.
+
+Reads the Hermes state database strictly READ-ONLY and writes aggregated
+statistics to a JSON file consumed by web/index.html.
+
+PRIVACY CONTRACT
+----------------
+Only these columns are ever selected:
+  sessions: source, started_at, ended_at, message_count, tool_call_count,
+            input_tokens, output_tokens, cache_read_tokens, model, title,
+            parent_session_id
+  messages: role, timestamp, tool_name   (aggregated counts only)
+Never selected: content, reasoning, tool payloads, system prompts, user_id,
+chat_id, origin_json. Titles are published only for human sessions and only
+after passing the title filter (see is_safe_title).
+
+Usage (wrapped-factory):
+  python3 -I adapters/hermes_state/extract.py --db PATH --out PATH [--skills-dir DIR]
+         [--denylist FILE] [--tz Europe/Warsaw] [--edition TEXT] [--synthetic]
+
+--db is required (no default pointing at a live Hermes database). Synthetic
+fixture databases carry an empty marker table `wrapped_fixture_marker`; the
+output is then flagged "synthetic": true and the page shows DANE TESTOWE.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sqlite3
+import sys
+from collections import Counter
+from typing import Sequence
+from datetime import datetime, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+HERE = Path(__file__).resolve().parent
+HUMAN_SOURCES = ("discord", "telegram", "cli", "tui")
+MARKER_TABLE = "wrapped_fixture_marker"
+
+SESSION_COLUMNS = (
+    "source", "started_at", "ended_at", "message_count", "tool_call_count",
+    "input_tokens", "output_tokens", "cache_read_tokens", "model", "title",
+    "parent_session_id",
+)
+
+MONTHS_PL = ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz",
+             "paź", "lis", "gru"]
+MONTHS_PL_NOM = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec",
+                 "lipiec", "sierpień", "wrzesień", "październik", "listopad",
+                 "grudzień"]
+MONTHS_PL_FULL = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca",
+                  "lipca", "sierpnia", "września", "października",
+                  "listopada", "grudnia"]
+WEEKDAYS_PL = ["pon", "wt", "śr", "czw", "pt", "sob", "niedz"]
+
+SOURCE_LABELS = {
+    "cron": "Automaty (cron)", "subagent": "Podwładni (subagenci)",
+    "discord": "Discord", "telegram": "Telegram", "cli": "CLI", "tui": "TUI",
+    "oneshot": "Jednorazowe",
+}
+
+# ---------------------------------------------------------------- titles --
+_TITLE_PATTERNS = [
+    re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+"),                    # e-mail
+    re.compile(r"(https?://|www\.)", re.I),                     # URL
+    re.compile(r"\b[\w-]+\.(com|pl|io|net|org|dev|ai|app|eu)\b", re.I),
+    re.compile(r"\b(sk|pk|rk)-[A-Za-z0-9_-]{8,}"),              # API keys
+    re.compile(r"\b(ghp|gho|ghs|github_pat|xox[abps]|AKIA|AIza)[A-Za-z0-9_-]*"),
+    re.compile(r"\b[A-Fa-f0-9]{16,}\b"),                        # hex tokens
+    re.compile(r"[A-Za-z0-9+/_-]{24,}"),                        # base64-ish
+    re.compile(r"\+?\d[\d\s().-]{7,}\d"),                       # phone numbers
+    re.compile(r"\d{5,}"),                                      # long ids
+    re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-", re.I),            # UUID
+    re.compile(r"(passw|hasł|haslo|token|secret|sekret|api[ _-]?key|apikey|"
+               r"klucz|bearer|credential|login|2fa|otp|pin\b|iban|pesel|"
+               r"cvv|karta|card)", re.I),
+]
+
+
+def load_denylist(path: Path | None) -> list[str]:
+    if not path or not path.exists():
+        return []
+    out = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#"):
+            out.append(line.lower())
+    return out
+
+
+def is_safe_title(title: str | None, denylist: Sequence[str] = ()) -> bool:
+    """True only if a title looks free of secrets / contact data / ids."""
+    if not title or not title.strip():
+        return False
+    t = title.strip()
+    if len(t) > 120:
+        return False
+    if any(p.search(t) for p in _TITLE_PATTERNS):
+        return False
+    low = t.lower()
+    if any(d in low for d in denylist):
+        return False
+    return True
+
+
+_GENERIC_TITLE = re.compile(
+    r"^\s*(wzn[oó]w|kontynu|nowa (rozmowa|sesja)|bez tytułu|untitled|new (chat|session)|resume)",
+    re.I)
+
+
+def is_generic_title(title: str | None) -> bool:
+    """True for placeholder titles that say nothing about the case."""
+    return bool(title) and bool(_GENERIC_TITLE.search(title))
+
+
+def clean_title(title: str, limit: int = 60) -> str:
+    t = re.sub(r"\s+", " ", title.strip())
+    return t if len(t) <= limit else t[: limit - 1].rstrip() + "…"
+
+
+# ---------------------------------------------------------------- models --
+def model_family(model: str | None) -> str:
+    m = (model or "").lower()
+    if not m:
+        return "Nieznany"
+    if "claude" in m and "opus" in m:
+        return "Claude Opus"
+    if "claude" in m and "sonnet" in m:
+        return "Claude Sonnet"
+    if "claude" in m:
+        return "Claude"
+    if "gpt" in m and "sol" in m:
+        return "GPT Sol"
+    if "gpt" in m and "terra" in m:
+        return "GPT Terra"
+    if "gpt" in m and "astra" in m:
+        return "GPT Astra"
+    if "gpt" in m:
+        return "GPT"
+    if "glm" in m:
+        return "GLM"
+    return "Inne"
+
+
+# ------------------------------------------------------------- archetype --
+ARCHETYPES = {
+    # key: (name, tagline)
+    "cron": ("Nocny stróż",
+             "Większość spraw prowadzą za Ciebie automaty — Ty pilnujesz, "
+             "żeby w mieście było cicho, zanim ktokolwiek się obudzi."),
+    "subagent": ("Szef wydziału",
+                 "Nie biegasz po mieście sam. Rozdzielasz sprawy podwładnym "
+                 "i czytasz raporty na biurku."),
+    "human": ("Detektyw terenowy",
+              "Większość tropów sprawdzasz osobiście — rozmowa po rozmowie."),
+}
+SECOND_DNA = {
+    "cron": "z siatką informatorów na etacie",
+    "subagent": "z wydziałem na zawołanie",
+    "human": "który lubi przesłuchiwać osobiście",
+}
+TOOL_EPITHETS = {
+    "read_file": "Czytelnik akt",
+    "terminal": "Człowiek z terminalem",
+    "patch": "Fałszerz poprawek",
+    "search_files": "Tropiciel śladów",
+    "execute_code": "Laborant",
+    "web_search": "Informator z miasta",
+    "browser_exec": "Agent pod przykryciem",
+    "delegate_task": "Koordynator",
+}
+
+
+def derive_archetype(by_source: dict, top_tool: str | None,
+                     skill_manage_calls: int) -> dict:
+    """Deterministic 'Typ detektywa'.
+
+    Rules (documented, in order):
+      1. Group sessions into three crews: cron, subagent, human
+         (discord/telegram/cli/tui). oneshot sessions are ignored.
+      2. PRIMARY archetype = crew with the largest share
+         (ties broken cron > subagent > human):
+           cron     -> 'Nocny stróż'
+           subagent -> 'Szef wydziału'
+           human    -> 'Detektyw terenowy'
+      3. SECOND crew (if its share >= 20%) adds a 'drugie dno' phrase.
+      4. EPITHET from the most used tool (TOOL_EPITHETS, default 'Wszechstronny').
+      5. Badge 'Archiwista' if skill_manage was called >= 100 times
+         (the detective keeps rewriting his own playbook).
+    """
+    crews = {
+        "cron": by_source.get("cron", 0),
+        "subagent": by_source.get("subagent", 0),
+        "human": sum(by_source.get(s, 0) for s in HUMAN_SOURCES),
+    }
+    total = sum(crews.values()) or 1
+    order = ["cron", "subagent", "human"]
+    ranked = sorted(order, key=lambda k: (-crews[k], order.index(k)))
+    primary, second = ranked[0], ranked[1]
+    name, tagline = ARCHETYPES[primary]
+    shares = {k: round(v / total, 3) for k, v in crews.items()}
+    full = name
+    if shares[second] >= 0.20:
+        full = f"{name} {SECOND_DNA[second]}"
+    badges = []
+    if skill_manage_calls >= 100:
+        badges.append("Archiwista")
+    epithet = TOOL_EPITHETS.get(top_tool or "", "Wszechstronny")
+    badges.append(epithet)
+    return {
+        "key": primary, "name": name, "full_name": full, "tagline": tagline,
+        "badges": badges, "shares": shares,
+        "rule": f"największy udział: {primary} ({round(shares[primary]*100)}%), "
+                f"drugi: {second} ({round(shares[second]*100)}%)",
+    }
+
+
+# --------------------------------------------------------------- extract --
+def _local(ts: float, tz: ZoneInfo) -> datetime:
+    return datetime.fromtimestamp(float(ts), tz=timezone.utc).astimezone(tz)
+
+
+def count_skills(skills_dir: Path | None) -> int:
+    if not skills_dir or not skills_dir.exists():
+        return 0
+    n = 0
+    for _root, _dirs, files in os.walk(skills_dir):
+        n += files.count("SKILL.md")
+    return n
+
+
+def season_label(first: datetime | None, last: datetime | None) -> str:
+    """'Sezon 1 · sierpień–listopad 2026' computed from the data range."""
+    if not first or not last:
+        return "Sezon 1"
+    a, b = MONTHS_PL_NOM[first.month - 1], MONTHS_PL_NOM[last.month - 1]
+    if (first.year, first.month) == (last.year, last.month):
+        return f"Sezon 1 · {a} {last.year}"
+    if first.year == last.year:
+        return f"Sezon 1 · {a}–{b} {last.year}"
+    return f"Sezon 1 · {a} {first.year} – {b} {last.year}"
+
+
+def extract(db_path: str, skills_dir: Path | None = None,
+            denylist: Sequence[str] = (), tz_name: str = "Europe/Warsaw",
+            edition: str | None = None, synthetic: bool = False) -> dict:
+    tz = ZoneInfo(tz_name)
+    uri = f"file:{Path(db_path).resolve()}?mode=ro"
+    con = sqlite3.connect(uri, uri=True)
+    try:
+        # metadata only: is this a synthetic fixture database?
+        marker = con.execute(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+            (MARKER_TABLE,)).fetchone() is not None
+        rows = con.execute(
+            f"SELECT {', '.join(SESSION_COLUMNS)} FROM sessions "
+            "WHERE started_at IS NOT NULL").fetchall()
+        sessions = [dict(zip(SESSION_COLUMNS, r)) for r in rows]
+
+        role_counts = dict(con.execute(
+            "SELECT role, COUNT(*) FROM messages GROUP BY role").fetchall())
+        tool_counts = Counter(dict(con.execute(
+            "SELECT tool_name, COUNT(*) FROM messages "
+            "WHERE tool_name IS NOT NULL AND tool_name != '' "
+            "GROUP BY tool_name").fetchall()))
+        # user-message timestamps, split into human vs automated sessions
+        ph = ",".join("?" * len(HUMAN_SOURCES))
+        human_user_ts = [r[0] for r in con.execute(
+            "SELECT m.timestamp FROM messages m JOIN sessions s "
+            "ON s.id = m.session_id WHERE m.role = 'user' "
+            f"AND m.timestamp IS NOT NULL AND s.source IN ({ph})",
+            HUMAN_SOURCES)]
+    finally:
+        con.close()
+
+    n = len(sessions)
+    by_source = Counter(s["source"] or "inne" for s in sessions)
+
+    per_month = Counter()
+    per_day = Counter()
+    weekdays = [0] * 7
+    hours_all = [0] * 24
+    for s in sessions:
+        d = _local(s["started_at"], tz)
+        per_month[d.strftime("%Y-%m")] += 1
+        per_day[d.strftime("%Y-%m-%d")] += 1
+        weekdays[d.weekday()] += 1
+        hours_all[d.hour] += 1
+
+    hours_human = [0] * 24
+    for ts in human_user_ts:
+        hours_human[_local(ts, tz).hour] += 1
+
+    months = []
+    for key in sorted(per_month):
+        y, m = key.split("-")
+        months.append({"key": key, "label": MONTHS_PL[int(m) - 1],
+                       "count": per_month[key]})
+
+    busiest = None
+    if per_day:
+        day, cnt = sorted(per_day.items(), key=lambda kv: (-kv[1], kv[0]))[0]
+        dd = datetime.strptime(day, "%Y-%m-%d")
+        busiest = {"date": day, "count": cnt,
+                   "label": f"{dd.day} {MONTHS_PL_FULL[dd.month - 1]} {dd.year}",
+                   "weekday": WEEKDAYS_PL[dd.weekday()]}
+
+    top_tools = [{"name": k, "count": v} for k, v in
+                 sorted(tool_counts.items(), key=lambda kv: (-kv[1], kv[0]))[:8]]
+
+    fam = Counter(model_family(s["model"]) for s in sessions)
+    models = [{"family": k, "sessions": v,
+               "share": round(v / n, 3) if n else 0}
+              for k, v in sorted(fam.items(), key=lambda kv: (-kv[1], kv[0]))]
+
+    tokens = {k: int(sum((s[k] or 0) for s in sessions))
+              for k in ("input_tokens", "output_tokens", "cache_read_tokens")}
+
+    human = [s for s in sessions if s["source"] in HUMAN_SOURCES]
+    longest = None
+    named = [s for s in human if s["title"] and not is_generic_title(s["title"])]
+    if human:
+        h = sorted(named or human, key=lambda s: (-(s["message_count"] or 0),
+                                                  s["started_at"]))[0]
+        safe = is_safe_title(h["title"], denylist)
+        dur = None
+        if h["ended_at"] and h["started_at"]:
+            dur = max(0, int((h["ended_at"] - h["started_at"]) // 60))
+        d = _local(h["started_at"], tz)
+        longest = {
+            "title": clean_title(h["title"]) if safe else "[akta utajnione]",
+            "redacted": not safe,
+            "messages": int(h["message_count"] or 0),
+            "tool_calls": int(h["tool_call_count"] or 0),
+            "source": h["source"],
+            "date": f"{d.day} {MONTHS_PL_FULL[d.month - 1]} {d.year}",
+            "minutes": dur,
+        }
+
+    seen, titles = set(), []
+    for s in sorted(human, key=lambda s: (-(s["message_count"] or 0),
+                                          s["started_at"])):
+        t = s["title"]
+        if not is_safe_title(t, denylist) or is_generic_title(t):
+            continue
+        ct = clean_title(t)
+        if ct.lower() in seen:
+            continue
+        seen.add(ct.lower())
+        d = _local(s["started_at"], tz)
+        titles.append({"title": ct, "source": s["source"],
+                       "messages": int(s["message_count"] or 0),
+                       "date": f"{d.day:02d}.{d.month:02d}.{d.year}"})
+        if len(titles) >= 8:
+            break
+
+    days_active = len(per_day)
+    first = _local(min(s["started_at"] for s in sessions), tz) if n else None
+    last = _local(max(s["started_at"] for s in sessions), tz) if n else None
+
+    skill_manage = int(tool_counts.get("skill_manage", 0))
+    top_tool = top_tools[0]["name"] if top_tools else None
+
+    # quiz: correct answer + 2 deterministic decoys from the ranking
+    quiz = None
+    if len(top_tools) >= 3:
+        opts = [top_tools[0]["name"], top_tools[2]["name"],
+                top_tools[min(5, len(top_tools) - 1)]["name"]]
+        # deterministic shuffle: rotate by number of sessions
+        r = n % 3
+        opts = opts[r:] + opts[:r]
+        quiz = {"options": opts, "answer": top_tools[0]["name"],
+                "answer_count": top_tools[0]["count"]}
+
+    crews = {
+        "human": sum(by_source.get(s, 0) for s in HUMAN_SOURCES),
+        "cron": by_source.get("cron", 0),
+        "subagent": by_source.get("subagent", 0),
+        "other": n - sum(by_source.get(s, 0) for s in
+                         HUMAN_SOURCES + ("cron", "subagent")),
+    }
+
+    return {
+        "synthetic": bool(synthetic or marker),
+        "edition": edition or season_label(first, last),
+        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "timezone": tz_name,
+        "range": {"first": first.strftime("%Y-%m-%d") if first else None,
+                  "last": last.strftime("%Y-%m-%d") if last else None},
+        "totals": {
+            "sessions": n,
+            "days_active": days_active,
+            "user_messages": int(role_counts.get("user", 0)),
+            "assistant_messages": int(role_counts.get("assistant", 0)),
+            "tool_calls": int(sum(tool_counts.values())),
+            "human_sessions": crews["human"],
+            "titled_sessions": sum(1 for s in sessions if s["title"]),
+        },
+        "by_source": [{"source": k, "label": SOURCE_LABELS.get(k, k),
+                       "count": v} for k, v in
+                      sorted(by_source.items(), key=lambda kv: (-kv[1], kv[0]))],
+        "crews": crews,
+        "per_month": months,
+        "busiest_day": busiest,
+        "hours_human": hours_human,
+        "hours_all": hours_all,
+        "peak_hour_human": max(range(24), key=lambda h: hours_human[h])
+        if any(hours_human) else None,
+        "weekdays": [{"label": WEEKDAYS_PL[i], "count": weekdays[i]}
+                     for i in range(7)],
+        "top_tools": top_tools,
+        "models": models,
+        "tokens": tokens,
+        "longest_human": longest,
+        "skill_manage_calls": skill_manage,
+        "skills_count": count_skills(skills_dir),
+        "case_titles": titles,
+        "quiz": quiz,
+        "archetype": derive_archetype(dict(by_source), top_tool, skill_manage),
+    }
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="Hermes Wrapped extractor")
+    ap.add_argument("--db", required=True, help="Hermes state.db (opened read-only)")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--skills-dir", default=None, help="count SKILL.md files here (optional)")
+    ap.add_argument("--denylist", default=str(HERE / "title_denylist.txt"))
+    ap.add_argument("--tz", default="Europe/Warsaw")
+    ap.add_argument("--edition", default=None, help="override the edition label")
+    ap.add_argument("--synthetic", action="store_true", help="flag output as DANE TESTOWE")
+    a = ap.parse_args(argv)
+    if not Path(a.db).is_file():
+        print(f"BŁĄD: nie ma pliku bazy: {a.db}", file=sys.stderr)
+        return 2
+    data = extract(a.db, Path(a.skills_dir) if a.skills_dir else None,
+                   load_denylist(Path(a.denylist)), a.tz, a.edition, a.synthetic)
+    out = Path(a.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"zapisano {out} — {data['totals']['sessions']} sesji, "
+          f"{len(data['case_titles'])} tytułów spraw")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
