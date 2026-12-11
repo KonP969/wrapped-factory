@@ -3,7 +3,11 @@
 
 Użycie (wrapped-factory):
   python3 -I adapters/youtube_takeout/extract.py --input <Takeout.zip | historia oglądania.json> --out web/data.json \
-      [--tz Europe/Warsaw] [--year 2026] [--synthetic]
+      [--tz Europe/Warsaw] [--year 2026] [--synthetic] \\
+      [--exclude-channels kanaly.txt] [--exclude-titles tytuly.txt]
+
+Wykluczenia (`drop_excluded`): rekordy wskazanych kanałów (dokładna nazwa po strip) albo z frazą w tytule
+(podciąg, bez wielkości liter) są usuwane z surowego eksportu PRZED agregacją — jakby ich nie było.
 
 Wejście:
   * .zip — szukamy pliku po nazwie bazowej: „historia oglądania.json” (PL) lub „watch-history.json” (EN);
@@ -641,6 +645,48 @@ def aggregate(records, searches=None, tz_name="Europe/Warsaw", year=None, synthe
     return data
 
 
+def load_list(path):
+    """Plik listy: jedna pozycja na linię, białe znaki obcięte, puste linie i „#” komentarze pomijane."""
+    out = []
+    for line in Path(path).read_text(encoding="utf-8-sig").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#"):
+            out.append(line)
+    return out
+
+
+def _channel_names(rec):
+    """Nazwa kanału z rekordu w obu postaciach: surowa (po strip) i taka, jaka trafia do data.json."""
+    subs = rec.get("subtitles") if isinstance(rec, dict) else None
+    if not subs or not isinstance(subs[0], dict) or not isinstance(subs[0].get("name"), str):
+        return set()
+    raw = subs[0]["name"].strip()
+    return {raw, clean_text(TOPIC_RE.sub("", raw), 60)} - {""}
+
+
+def drop_excluded(records, channels=(), titles=()):
+    """Usuwa rekordy wykluczonych kanałów (dokładna nazwa po strip) i tytułów (podciąg, bez wielkości liter).
+
+    Działa na surowych rekordach Takeout, PRZED klasyfikacją i agregacją — wszystkie liczby, rankingi,
+    kanał miesiąca, nowe kanały, wierność, rytuały, pierwszy/ostatni film i quiz liczą się tak, jakby
+    tych rekordów nigdy nie było. Zwraca (zachowane, liczba_usuniętych).
+    """
+    ch = {c.strip() for c in channels if c and c.strip()}
+    ts = [t.strip().lower() for t in titles if t and t.strip()]
+    if not ch and not ts:
+        return list(records), 0
+    kept = []
+    for r in records:
+        if ch and _channel_names(r) & ch:
+            continue
+        if ts and isinstance(r, dict):
+            title = str(r.get("title") or "").lower()
+            if any(t in title for t in ts):
+                continue
+        kept.append(r)
+    return kept, len(records) - len(kept)
+
+
 def drop_channel_urls(obj):
     """Usuwa każdy klucz `url` (linki do kanałów) — dla danych syntetycznych z wymyślonymi kanałami."""
     if isinstance(obj, dict):
@@ -679,9 +725,27 @@ def main(argv=None):
     ap.add_argument("--tz", default="Europe/Warsaw")
     ap.add_argument("--year", type=int, default=None, help="rok edycji; bez danych z tego roku → ostatnie 12 mies.")
     ap.add_argument("--synthetic", action="store_true", help="oznacz wynik jako DANE TESTOWE")
+    ap.add_argument("--exclude-channels", metavar="FILE", default=None,
+                    help="plik: jedna nazwa kanału na linię (dokładnie, po strip; # = komentarz) — "
+                         "rekordy tych kanałów są usuwane przed całą agregacją")
+    ap.add_argument("--exclude-titles", metavar="FILE", default=None,
+                    help="plik: jedna fraza na linię — rekordy, których tytuł ją zawiera (bez wielkości liter), "
+                         "są usuwane przed całą agregacją")
     a = ap.parse_args(argv)
     try:
         recs, srch, meta = load_input(a.input)
+        lists = {}
+        for key, path in (("channels", a.exclude_channels), ("titles", a.exclude_titles)):
+            if path:
+                if not Path(path).is_file():
+                    raise InputError(f"Nie ma pliku listy wykluczeń: {path}")
+                lists[key] = load_list(path)
+        dropped = 0
+        if lists:
+            recs, dropped = drop_excluded(recs, lists.get("channels", ()), lists.get("titles", ()))
+            if srch is not None and lists.get("titles"):
+                srch, _ = drop_excluded(srch, (), lists["titles"])
+            print(f"wykluczenia: usunięto {dropped} rekordów przed agregacją", file=sys.stderr)
         data = aggregate(recs, srch, a.tz, a.year, synthetic=a.synthetic or meta["marker"], meta=meta)
     except InputError as e:
         print(f"BŁĄD: {e}", file=sys.stderr)

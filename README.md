@@ -1,6 +1,6 @@
 # Wrapped Factory — akta w stylu noir
 
-**▶ Demo na żywo: https://konp969.github.io/wrapped-factory/** (dane fikcyjne)
+**▶ Na żywo: https://konp969.github.io/wrapped-factory/** (Hermes: prawdziwy sezon autora, gdy jest `showcase/hermes.json`; YouTube: dane fikcyjne)
 
 ![Katalog](evidence/catalog-desktop.png)
 
@@ -16,8 +16,16 @@ pieczątka, slajd po slajdzie — budowane **lokalnie** z Twoich eksportów, jak
 | **YouTube Wrapped** | Google Takeout (historia YouTube, JSON) | 25: część I — całe akta (9), przerywnik „Rok 2026”, część II — rok (15: rytuał, quiz, kanał miesiąca, typ widza…) |
 | **Hermes Wrapped** | lokalna baza Hermes `state.db` (tylko odczyt) | 12: sezon pracy z agentem (narzędzia, modele, godziny, ty kontra automaty, typ detektywa) |
 
-Wszystkie przykłady w tym repozytorium są **fikcyjne** (oznaczone „DANE TESTOWE”): generują je
-adaptery fixture'ów. Nazwy kanałów w przykładzie nie są linkami do youtube.com.
+Przykład YouTube jest **fikcyjny** (oznaczony „DANE TESTOWE”, kanały bez linków do youtube.com).
+Teczka Hermes na publicznej stronie pokazuje prawdziwe agregaty autora, jeśli w repo jest
+kuratorowany `showcase/hermes.json`; bez niego też jest fikcyjna.
+
+### Tryb publikacji
+
+`python3 scripts/build_showcase.py --published showcase --out dist` (tak budują GitHub Pages) kopiuje
+`showcase/<teczka>.json` 1:1 do `dist/<teczka>/data.json` zamiast generować fixture; brakujący plik →
+fikcyjny przykład dla tej teczki. Każdy plik i cały wynik przechodzą `scripts/publish_guard.py`
+(fail-closed, reguły strukturalne). Prywatne listy wykluczeń (`showcase/*_exclude.txt`) są ignorowane przez git — szczegóły w `showcase/README.md`.
 
 ## Demo w 30 sekund
 
@@ -58,7 +66,12 @@ python3 scripts/build_showcase.py --hermes-db ~/kopia-state.db \
 Baza jest otwierana w trybie `mode=ro`. Czytane są tylko kolumny wymienione w
 `adapters/hermes_state/extract.py` (metadane sesji, role i nazwy narzędzi) — nigdy treść wiadomości,
 rozumowanie, prompty, identyfikatory czatów. Tytuły rozmów przechodzą filtr (e-maile, linki, numery,
-klucze, „hasło”, „token”… odpadają); własne frazy dopisz do `adapters/hermes_state/title_denylist.txt`.
+klucze, „hasło”, „token”… odpadają); prywatne frazy trzymaj w pliku poza repo i podaj
+`--hermes-exclude-titles plik.txt` (podciąg, bez wielkości liter; tytuł znika, statystyki zostają).
+
+Wykluczenia YouTube (przed całą agregacją — sumy, rankingi, quiz liczą się, jakby rekordów nie było):
+`--youtube-exclude-channels kanaly.txt` (dokładna nazwa kanału na linię) i `--youtube-exclude-titles frazy.txt`
+(podciąg tytułu). Same ekstraktory przyjmują `--exclude-channels` / `--exclude-titles`.
 
 Można podać oba wejścia naraz (`--youtube … --hermes-db …`) — katalog pokaże wtedy dwie teczki.
 
@@ -70,8 +83,9 @@ Można podać oba wejścia naraz (`--youtube … --hermes-db …`) — katalog p
   wyszukiwanych fraz. Jedyny dozwolony URL to strona kanału (`/channel/UC…`), i tylko dla danych
   prawdziwych. Reklamy są odsiewane. `assert_no_urls` zatrzymuje zapis przy każdym innym wycieku.
 - `.gitignore` wyklucza `dist/`, `inputs/`, `private/`, `state/`, `*.zip`, `*.db`, `data.json`.
-- `tests/test_privacy.py` przeszukuje publikowalne pliki repo i świeży build pod kątem listy
-  prawdziwych identyfikatorów właściciela (zapisanej w kawałkach) i failuje przy trafieniu.
+- `tests/test_privacy.py` + `scripts/publish_guard.py`: reguły strukturalne dla `showcase/` i `dist/`
+  (żadnych linków do filmów, URL-i poza stroną kanału, ciągów ≥ 9 cyfr, telefonów, e-maili, tokenów,
+  ścieżek systemowych, tuneli; nazwy z lokalnych list wykluczeń nigdzie). YouTube zostaje fikcyjny.
 
 ## Struktura
 
@@ -80,7 +94,9 @@ adapters/youtube_takeout/   extract.py (Takeout → data.json), make_fixture.py 
 adapters/hermes_state/      extract.py (state.db → data.json), make_fixture.py (syntetyczna baza), title_denylist.txt
 themes/noir/youtube|hermes  index.html, app.js, style.css — oryginalne strony, vanilla JS, ścisły CSP
 themes/noir/catalog/        katalog i strony „Zrób własny”
-scripts/build_showcase.py   build statyczny (demo albo własne dane)
+scripts/build_showcase.py   build statyczny (demo, publikacja z showcase/ albo własne dane)
+scripts/publish_guard.py    strażnik publikacji (struktura, nie treść) — używany przez build i testy
+showcase/                   kuratorowane data.json publicznej strony (README w środku)
 scripts/screenshots.py      zrzuty slajdów przez lokalny headless Chromium
 scripts/contact_sheets.py   arkusze kontaktowe (HTML + Chromium, bez PIL)
 skills/wrapped-factory/     przenośny skill: wywiad → źródło → adapter → build → weryfikacja
@@ -110,7 +126,9 @@ Wrapped Factory builds noir-styled, full-screen "Wrapped" recaps from your own e
 as a static site (relative paths, meta CSP, no external requests, GitHub Pages-ready). Two showcases:
 **YouTube Wrapped** (Google Takeout JSON, 25 slides: all-time archive + current year) and
 **Hermes Wrapped** (a Hermes agent `state.db`, opened read-only, 12 slides). The demo uses fictional
-fixture data only: `python3 scripts/build_showcase.py --out dist`. For your own data pass
+fixture data: `python3 scripts/build_showcase.py --out dist`. The public site is built with
+`--published showcase`, which copies curated aggregate JSON (`showcase/hermes.json`) instead of a fixture
+and runs a structural publish guard; YouTube stays fictional. For your own data pass
 `--youtube takeout.zip` and/or `--hermes-db state.db` with an empty `--out` directory outside the repo
 (the builder refuses in-repo output and never overwrites a non-empty directory). Python stdlib +
 vanilla JS only. Tests: `python3 -m unittest discover -s tests`. License: MIT.

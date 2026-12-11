@@ -68,13 +68,25 @@ class DemoBuild(unittest.TestCase):
 
     def test_catalog_cards(self):
         html = (self.out / "index.html").read_text(encoding="utf-8")
-        self.assertEqual(html.count('class="card"'), 2)
-        for href in ("youtube/", "hermes/", "make-youtube.html", "make-hermes.html"):
+        self.assertEqual(html.count('<article class="teczka'), 2)
+        for href in ("youtube/", "hermes/", "make-youtube.html", "make-hermes.html", "#yt", "#hermes"):
             self.assertIn(f'href="{href}"', html)
-        self.assertEqual(html.count("Zobacz przykład"), 2)
-        self.assertEqual(html.count("Zrób własny"), 2)
+        self.assertEqual(html.count("Otwórz akta"), 2)
+        self.assertEqual(html.count("Zrób własne"), 2)
         self.assertIn("DANE TESTOWE", html)
+        self.assertIn("fikcyjn", html)
+        self.assertEqual(html.count('class="ribbon'), 2)
+        self.assertEqual(html.count("<svg"), 2)                  # dowody: słupki lat + zegar
         self.assertNotIn("{{", html)
+        self.assertNotIn("Ściśle jawne", html)
+
+    @unittest.skipUnless(CHROME, "brak lokalnego Chromium")
+    def test_catalog_and_howto_render(self):
+        for page in ("index.html", "make-youtube.html", "make-hermes.html"):
+            for size, w in (("390,844", 390), ("1440,900", 1440)):
+                dom = dump_dom(CHROME, f"{self.origin}/{page}", size)
+                self.assertIn("</html>", dom.lower(), page)
+                self.assertNotIn("load-error", dom)
 
     def test_synthetic_data_has_no_real_links(self):
         for k in ("youtube", "hermes"):
@@ -148,9 +160,125 @@ class OutputSafety(unittest.TestCase):
         self.assertTrue((out / "youtube" / "data.json").is_file())
         self.assertFalse((out / "hermes").exists())
         html = (out / "index.html").read_text(encoding="utf-8")
-        self.assertEqual(html.count('class="card"'), 1)
+        self.assertEqual(html.count('<article class="teczka'), 1)
+        self.assertIn("Ściśle prywatne", html)
         self.assertNotIn("DANE TESTOWE", html)
         self.assertIn("youtube.com/channel/UC", (out / "youtube" / "data.json").read_text(encoding="utf-8"))
+
+
+def published_hermes(dir_: Path) -> dict:
+    """Symulacja kuratorowanego showcase/hermes.json: fixture Hermes oznaczony jako prawdziwy."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from wf_paths import HERMES
+    db, js = dir_ / "fx" / "state.db", dir_ / "fx" / "h.json"
+    for args in (["make_fixture.py", "--out", db, "--skills-out", dir_ / "fx" / "skills"],
+                 ["extract.py", "--db", db, "--out", js]):
+        r = subprocess.run([sys.executable, "-I", str(HERMES / args[0]), *map(str, args[1:])],
+                           capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+    data = json.loads(js.read_text(encoding="utf-8"))
+    data["synthetic"] = False
+    data["edition"] = "Sezon 1 · próbny"
+    (dir_ / "showcase").mkdir(parents=True, exist_ok=True)
+    (dir_ / "showcase" / "hermes.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    return data
+
+
+class PublishedBuild(unittest.TestCase):
+    """--published DIR: Hermes z kuratorowanego JSON-a (prawdziwy), YouTube z fixture'a (fikcyjny)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = Path(tempfile.mkdtemp(prefix="wf-pub-"))
+        cls.data = published_hermes(cls.tmp)
+        cls.show = cls.tmp / "showcase"
+        cls.out = cls.tmp / "dist"
+        r = run_build("--published", cls.show, "--out", cls.out)
+        assert r.returncode == 0, r.stderr
+        cls.summary = json.loads(r.stdout.strip().splitlines()[-1])
+        cls.html = (cls.out / "index.html").read_text(encoding="utf-8")
+        cls.srv, cls.origin = serve_dir(cls.out)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.srv.shutdown()
+        cls.srv.server_close()
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def section(self, anchor):
+        m = re.search(rf'<section class="slide heavy case" id="{anchor}".*?</section>', self.html, re.S)
+        self.assertIsNotNone(m, anchor)
+        return m.group(0)
+
+    def test_summary_sources(self):
+        self.assertEqual(self.summary["mode"], "published")
+        self.assertEqual(self.summary["hermes"]["source"], "published")
+        self.assertEqual(self.summary["youtube"]["source"], "synthetic")
+
+    def test_hermes_json_copied_verbatim(self):
+        self.assertEqual((self.out / "hermes" / "data.json").read_bytes(), (self.show / "hermes.json").read_bytes())
+        self.assertTrue(json.loads((self.out / "youtube" / "data.json").read_text(encoding="utf-8"))["synthetic"])
+
+    def test_labels_per_folder(self):
+        yt, h = self.section("yt"), self.section("hermes")
+        self.assertIn("Dane testowe", yt)
+        self.assertIn('class="ribbon', yt)
+        self.assertNotIn("Dane testowe", h)
+        self.assertNotIn("ribbon", h)
+        self.assertNotIn("fikcyjn", h.lower())
+        self.assertIn("Ściśle jawne", h)
+        self.assertIn("Sezon 1 · próbny", h)
+        self.assertNotIn('class="testdata', self.html)          # globalny pasek tylko gdy wszystko fikcyjne
+        self.assertIn("prawdziwe akta autora", self.html)
+        self.assertIn("fikcyjnych danych", self.html)            # lede mówi, że YouTube jest przykładem
+
+    @unittest.skipUnless(CHROME, "brak lokalnego Chromium")
+    def test_hermes_page_not_marked_as_test_data(self):
+        dom = dump_dom(CHROME, f"{self.origin}/hermes/?static=1&check=1", "390,844")
+        self.assertNotIn("load-error", dom)
+        overflow_report(self, dom, 390)
+        self.assertRegex(dom, r'id="testdata"[^>]*hidden')
+        dom = dump_dom(CHROME, f"{self.origin}/youtube/?static=1", "390,844")
+        self.assertNotRegex(dom, r'id="testdata"[^>]*hidden')
+
+    def test_missing_file_falls_back_to_fixture(self):
+        empty = self.tmp / "pusty"
+        empty.mkdir(exist_ok=True)
+        out = self.tmp / "d2"
+        r = run_build("--published", empty, "--out", out)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        s = json.loads(r.stdout.strip().splitlines()[-1])
+        self.assertEqual((s["youtube"]["source"], s["hermes"]["source"]), ("synthetic", "synthetic"))
+        self.assertIn('class="testdata', (out / "index.html").read_text(encoding="utf-8"))
+
+    def test_guard_rejects_leaky_json(self):
+        for leak in ({"case_titles": [{"title": "napisz na jan@example.com"}]},
+                     {"tokens": {"note": "chat 1234567890"}},
+                     {"url": "https://example.org/x"}):
+            bad = self.tmp / "bad"
+            shutil.rmtree(bad, ignore_errors=True)
+            bad.mkdir()
+            (bad / "hermes.json").write_text(json.dumps(dict(self.data, **leak)), encoding="utf-8")
+            r = run_build("--published", bad, "--out", self.tmp / "never")
+            self.assertEqual(r.returncode, 2, leak)
+            self.assertIn("strażnika", r.stderr)
+            self.assertFalse((self.tmp / "never").exists())
+
+    def test_exclude_list_enforced(self):
+        bad = self.tmp / "excl"
+        bad.mkdir(exist_ok=True)
+        (bad / "hermes.json").write_text(json.dumps(self.data, ensure_ascii=False), encoding="utf-8")
+        tool = self.data["top_tools"][0]["name"]
+        (bad / "hermes_exclude.txt").write_text(f"# prywatne\n{tool}\n", encoding="utf-8")
+        r = run_build("--published", bad, "--out", self.tmp / "never2")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("wykluczona nazwa", r.stderr)
+
+    def test_published_not_combined_with_own_inputs(self):
+        z = self.tmp / "t.zip"
+        z.write_bytes(b"PK\x05\x06" + b"\0" * 18)
+        r = run_build("--published", self.show, "--youtube", z, "--out", self.tmp / "x")
+        self.assertEqual(r.returncode, 2)
 
 
 if __name__ == "__main__":

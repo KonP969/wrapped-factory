@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pl">
+<html lang="pl" class="{{BODYCLASS}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,20 +7,43 @@
 <meta name="theme-color" content="#0b0b0b">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-<title>Wrapped Factory — akta w stylu noir</title>
+<title>Akta: Wrapped Factory — katalog</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
-<main class="wrap">
-  <p class="mono kicker">Wrapped Factory · katalog akt</p>
-  <h1 class="film"><span class="small">Akta:</span> Twoje Wrapped</h1>
-  <p class="mono lede">Pełnoekranowe podsumowania w stylu filmu noir: wielkie tytuły, czerwona pieczątka, slajd po slajdzie. Każda teczka powstaje lokalnie z Twojego eksportu — nic nie wychodzi z komputera, strona jest w pełni statyczna.</p>
-  <p class="stamp mono">{{STAMP}}</p>
-  <section class="cards" aria-label="Dostępne Wrapped">
-{{CARDS}}
+<div class="vignette" aria-hidden="true"></div>
+
+<main>
+  <!-- OKŁADKA KATALOGU -->
+  <section class="slide heavy cover" id="s1" aria-label="Okładka katalogu">
+    <p class="part mono">▤ Wrapped Factory · katalog akt</p>
+    <div class="beam" aria-hidden="true"></div>
+    <div class="pile" aria-hidden="true"><i class="f1"><b>YT</b></i><i class="f2"><b>H</b></i></div>
+    <div class="inner">
+      <p class="mono kicker">{{KICKER}}</p>
+      <h1 class="film"><span class="small">Akta:</span> Wrapped<br>Factory</h1>
+      <p class="stamp mono">{{STAMP}}</p>
+      <p class="mono lede">{{LEDE}}</p>
+      <dl class="coverstats mono">
+{{COVERSTATS}}
+      </dl>
+      <ol class="toc mono">
+{{TOC}}
+      </ol>
+      <p class="mono hint">przewiń w dół ↓</p>
+    </div>
   </section>
-  <p class="mono foot">{{FOOT}}</p>
+
+{{FOLDERS}}
+
+  <footer class="slide closing" id="koniec" aria-label="Koniec katalogu">
+    <div class="inner">
+      <p class="mono kicker">Koniec katalogu · sprawa otwarta</p>
+      <p class="mono foot">{{FOOT}}</p>
+      <p class="mono foot">Strona w pełni statyczna: same ścieżki względne, zero zewnętrznych zapytań. Instrukcje: <a href="make-youtube.html">YouTube</a> · <a href="make-hermes.html">Hermes</a>.</p>
+    </div>
+  </footer>
 </main>
 {{TESTDATA}}
 </body>

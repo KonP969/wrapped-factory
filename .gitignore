@@ -10,6 +10,10 @@ runs/
 *.sqlite
 data.json
 
+# showcase/: listy wykluczeń są prywatne (zawierają właśnie to, czego nie publikujemy)
+showcase/*_exclude.txt
+showcase/private/
+
 # stara minimalna implementacja (zachowana lokalnie, poza historią)
 legacy-minimal/
 

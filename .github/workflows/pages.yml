@@ -18,8 +18,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Build fictional showcase
-        run: python3 scripts/build_showcase.py --out dist
+      - name: Build published showcase (showcase/*.json; missing file -> fictional fixture)
+        run: python3 scripts/build_showcase.py --published showcase --out dist
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

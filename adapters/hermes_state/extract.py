@@ -17,7 +17,7 @@ after passing the title filter (see is_safe_title).
 
 Usage (wrapped-factory):
   python3 -I adapters/hermes_state/extract.py --db PATH --out PATH [--skills-dir DIR]
-         [--denylist FILE] [--tz Europe/Warsaw] [--edition TEXT] [--synthetic]
+         [--denylist FILE] [--exclude-titles FILE] [--tz Europe/Warsaw] [--edition TEXT] [--synthetic]
 
 --db is required (no default pointing at a live Hermes database). Synthetic
 fixture databases carry an empty marker table `wrapped_fixture_marker`; the
@@ -433,12 +433,21 @@ def main(argv=None) -> int:
     ap.add_argument("--tz", default="Europe/Warsaw")
     ap.add_argument("--edition", default=None, help="override the edition label")
     ap.add_argument("--synthetic", action="store_true", help="flag output as DANE TESTOWE")
+    ap.add_argument("--exclude-titles", metavar="FILE", default=None,
+                    help="extra private denylist (one phrase per line, case-insensitive substring, "
+                         "# comments) added on top of --denylist; keep it outside the repo")
     a = ap.parse_args(argv)
     if not Path(a.db).is_file():
         print(f"BŁĄD: nie ma pliku bazy: {a.db}", file=sys.stderr)
         return 2
+    deny = load_denylist(Path(a.denylist))
+    if a.exclude_titles:
+        if not Path(a.exclude_titles).is_file():
+            print(f"BŁĄD: nie ma pliku listy wykluczeń: {a.exclude_titles}", file=sys.stderr)
+            return 2
+        deny += load_denylist(Path(a.exclude_titles))
     data = extract(a.db, Path(a.skills_dir) if a.skills_dir else None,
-                   load_denylist(Path(a.denylist)), a.tz, a.edition, a.synthetic)
+                   deny, a.tz, a.edition, a.synthetic)
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")

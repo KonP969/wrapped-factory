@@ -59,8 +59,9 @@ work around this (no `rm -rf` of a user's directory). Pick a new empty path inst
 - YouTube output keeps only aggregates, titles, channel names (+ `/channel/UC…` links for real data).
 - Hermes extractor reads only whitelisted columns, opens the DB read-only, filters titles
   (`is_safe_title` + `title_denylist.txt`). Never select message content, reasoning or prompts.
-- Before committing anything, run `tests/test_privacy.py`; extend its split-string needle list with
-  any new real identifier you learn about (never write the identifier literally).
+- Before committing anything, run `tests/test_privacy.py` (structural rules via `scripts/publish_guard.py`).
+  Publishing real data: put a curated extractor `data.json` in `showcase/<kind>.json`, keep private
+  exclusion lists in git-ignored `showcase/<kind>_exclude.txt`, build with `--published showcase`.
 
 ## Adding a new source
 
