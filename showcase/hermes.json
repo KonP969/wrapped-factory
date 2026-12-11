@@ -1,0 +1,345 @@
+{
+  "synthetic": false,
+  "edition": "Sezon 1 · sierpień–grudzień 2026",
+  "generated_at": "2026-12-11",
+  "timezone": "Europe/Warsaw",
+  "range": {
+    "first": "2026-08-05",
+    "last": "2026-12-11"
+  },
+  "totals": {
+    "sessions": 2619,
+    "days_active": 98,
+    "user_messages": 3695,
+    "assistant_messages": 32372,
+    "tool_calls": 48019,
+    "human_sessions": 60,
+    "titled_sessions": 341
+  },
+  "by_source": [
+    {
+      "source": "cron",
+      "label": "Automaty (cron)",
+      "count": 1854
+    },
+    {
+      "source": "subagent",
+      "label": "Podwładni (subagenci)",
+      "count": 559
+    },
+    {
+      "source": "oneshot",
+      "label": "Jednorazowe",
+      "count": 145
+    },
+    {
+      "source": "discord",
+      "label": "Discord",
+      "count": 35
+    },
+    {
+      "source": "tui",
+      "label": "TUI",
+      "count": 9
+    },
+    {
+      "source": "cli",
+      "label": "CLI",
+      "count": 8
+    },
+    {
+      "source": "telegram",
+      "label": "Telegram",
+      "count": 8
+    },
+    {
+      "source": "tool",
+      "label": "tool",
+      "count": 1
+    }
+  ],
+  "crews": {
+    "human": 60,
+    "cron": 1854,
+    "subagent": 559,
+    "other": 146
+  },
+  "per_month": [
+    {
+      "key": "2026-08",
+      "label": "sie",
+      "count": 33
+    },
+    {
+      "key": "2026-09",
+      "label": "wrz",
+      "count": 154
+    },
+    {
+      "key": "2026-10",
+      "label": "paź",
+      "count": 284
+    },
+    {
+      "key": "2026-11",
+      "label": "lis",
+      "count": 560
+    },
+    {
+      "key": "2026-12",
+      "label": "gru",
+      "count": 1588
+    }
+  ],
+  "busiest_day": {
+    "date": "2026-12-05",
+    "count": 207,
+    "label": "5 grudnia 2026",
+    "weekday": "sob"
+  },
+  "hours_human": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    212,
+    128,
+    81,
+    58,
+    106,
+    120,
+    110,
+    113,
+    166,
+    175,
+    188,
+    294,
+    320,
+    172,
+    151,
+    217,
+    67,
+    25
+  ],
+  "hours_all": [
+    66,
+    71,
+    65,
+    71,
+    65,
+    74,
+    106,
+    106,
+    119,
+    107,
+    135,
+    109,
+    117,
+    120,
+    139,
+    134,
+    133,
+    187,
+    155,
+    122,
+    142,
+    120,
+    80,
+    76
+  ],
+  "peak_hour_human": 18,
+  "weekdays": [
+    {
+      "label": "pon",
+      "count": 397
+    },
+    {
+      "label": "wt",
+      "count": 397
+    },
+    {
+      "label": "śr",
+      "count": 408
+    },
+    {
+      "label": "czw",
+      "count": 381
+    },
+    {
+      "label": "pt",
+      "count": 358
+    },
+    {
+      "label": "sob",
+      "count": 307
+    },
+    {
+      "label": "niedz",
+      "count": 371
+    }
+  ],
+  "top_tools": [
+    {
+      "name": "read_file",
+      "count": 13652
+    },
+    {
+      "name": "terminal",
+      "count": 11096
+    },
+    {
+      "name": "patch",
+      "count": 4003
+    },
+    {
+      "name": "skill_view",
+      "count": 3753
+    },
+    {
+      "name": "search_files",
+      "count": 3617
+    },
+    {
+      "name": "execute_code",
+      "count": 3488
+    },
+    {
+      "name": "write_file",
+      "count": 2821
+    },
+    {
+      "name": "todo",
+      "count": 1909
+    }
+  ],
+  "models": [
+    {
+      "family": "Claude Opus",
+      "sessions": 1196,
+      "share": 0.457
+    },
+    {
+      "family": "GPT Sol",
+      "sessions": 742,
+      "share": 0.283
+    },
+    {
+      "family": "GPT Terra",
+      "sessions": 291,
+      "share": 0.111
+    },
+    {
+      "family": "GPT Astra",
+      "sessions": 215,
+      "share": 0.082
+    },
+    {
+      "family": "Claude Sonnet",
+      "sessions": 145,
+      "share": 0.055
+    },
+    {
+      "family": "GLM",
+      "sessions": 26,
+      "share": 0.01
+    },
+    {
+      "family": "Inne",
+      "sessions": 4,
+      "share": 0.002
+    }
+  ],
+  "tokens": {
+    "input_tokens": 141607607,
+    "output_tokens": 15236284,
+    "cache_read_tokens": 2460408247
+  },
+  "longest_human": {
+    "title": "Projektowanie wieloagentowego zespołu automatyzacji",
+    "redacted": false,
+    "messages": 264,
+    "tool_calls": 152,
+    "source": "telegram",
+    "date": "30 sierpnia 2026",
+    "minutes": null
+  },
+  "skill_manage_calls": 231,
+  "skills_count": 188,
+  "case_titles": [
+    {
+      "title": "Projektowanie wieloagentowego zespołu automatyzacji",
+      "source": "telegram",
+      "messages": 264,
+      "date": "30.08.2026"
+    },
+    {
+      "title": "Dostępność Playwright jako CLI lub plugin",
+      "source": "discord",
+      "messages": 217,
+      "date": "03.11.2026"
+    },
+    {
+      "title": "Rozpoznanie JEV Router",
+      "source": "discord",
+      "messages": 216,
+      "date": "04.10.2026"
+    },
+    {
+      "title": "Przegląd obecnych projektów",
+      "source": "telegram",
+      "messages": 209,
+      "date": "22.08.2026"
+    },
+    {
+      "title": "Pomysł na projekt wykrywający trendy Google",
+      "source": "discord",
+      "messages": 197,
+      "date": "06.11.2026"
+    },
+    {
+      "title": "Backup Hermesa i Obsidianu na GitHubie",
+      "source": "telegram",
+      "messages": 164,
+      "date": "20.08.2026"
+    },
+    {
+      "title": "Audyt i odbudowa rejestru pracy",
+      "source": "discord",
+      "messages": 157,
+      "date": "22.09.2026"
+    },
+    {
+      "title": "Połączenie z Notion do odczytu",
+      "source": "telegram",
+      "messages": 142,
+      "date": "29.08.2026"
+    }
+  ],
+  "quiz": {
+    "options": [
+      "read_file",
+      "patch",
+      "execute_code"
+    ],
+    "answer": "read_file",
+    "answer_count": 13652
+  },
+  "archetype": {
+    "key": "cron",
+    "name": "Nocny stróż",
+    "full_name": "Nocny stróż z wydziałem na zawołanie",
+    "tagline": "Większość spraw prowadzą za Ciebie automaty — Ty pilnujesz, żeby w mieście było cicho, zanim ktokolwiek się obudzi.",
+    "badges": [
+      "Archiwista",
+      "Czytelnik akt"
+    ],
+    "shares": {
+      "cron": 0.75,
+      "subagent": 0.226,
+      "human": 0.024
+    },
+    "rule": "największy udział: cron (75%), drugi: subagent (23%)"
+  }
+}
