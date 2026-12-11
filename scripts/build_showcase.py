@@ -11,7 +11,8 @@ Publikacja (GitHub Pages): kuratorowane agregaty z showcase/ zamiast fixture'ów
 
 Własne dane (katalog wyjściowy POZA repozytorium, pusty albo nieistniejący):
   python3 scripts/build_showcase.py --youtube ~/takeout.zip --out ~/wrapped-prywatne
-  python3 scripts/build_showcase.py --hermes-db ~/kopia/state.db [--hermes-skills-dir DIR] --out ~/hermes-prywatne
+  python3 scripts/build_showcase.py --hermes-db ~/kopia/state.db [--hermes-skills-dir DIR] \
+      [--hermes-plugins-dir DIR] [--hermes-library-list FILE] --out ~/hermes-prywatne
 
 Wynik: OUT/index.html (katalog), OUT/make-*.html (instrukcje), OUT/youtube/ i/lub OUT/hermes/
 (index.html, app.js, style.css, data.json). Wyłącznie ścieżki względne, zero zewnętrznych
@@ -110,15 +111,17 @@ def build_youtube(work: Path, out: Path, takeout: Path | None, year: int | None,
 
 
 def build_hermes(work: Path, out: Path, db: Path | None, skills: Path | None, tz: str,
-                 excl: dict | None = None) -> dict:
+                 excl: dict | None = None, plugins: Path | None = None, library: Path | None = None) -> dict:
     if db is None:
-        db = work / "hermes-fixture" / "state.db"
-        skills = work / "hermes-fixture" / "skills"
-        run([HERMES_ADAPTER / "make_fixture.py", "--out", db, "--skills-out", skills])
+        fx = work / "hermes-fixture"
+        db, skills, plugins, library = fx / "state.db", fx / "skills", fx / "plugins", fx / "library.txt"
+        run([HERMES_ADAPTER / "make_fixture.py", "--out", db, "--skills-out", skills,
+             "--plugins-out", plugins, "--library-out", library])
     data = work / "hermes-data.json"
     args = [HERMES_ADAPTER / "extract.py", "--db", db, "--out", data, "--tz", tz]
-    if skills:
-        args += ["--skills-dir", skills]
+    for flag, val in (("--skills-dir", skills), ("--plugins-dir", plugins), ("--library-list", library)):
+        if val:
+            args += [flag, val]
     if (excl or {}).get("hermes_titles"):
         args += ["--exclude-titles", excl["hermes_titles"]]
     print(run(args))
@@ -239,6 +242,11 @@ def youtube_card(d: dict, mode: str, roman: str = "I") -> str:
                     f"{fmt(py.get('count', 0))} filmów.") if py else "")
 
 
+def hermes_slides(d: dict) -> int:
+    """Liczba slajdów strony Hermes: 12 stałych + slajd pochodzenia skilli, gdy są dane."""
+    return 12 + (1 if d.get("skills_origin") else 0)
+
+
 def hermes_card(d: dict, mode: str, roman: str = "II") -> str:
     t = d.get("totals") or {}
     b = d.get("busiest_day") or {}
@@ -250,7 +258,7 @@ def hermes_card(d: dict, mode: str, roman: str = "II") -> str:
               "arsenał narzędzi, informatorzy (modele), ty kontra automaty i typ detektywa."),
         stats=[("sesji", fmt(t.get("sessions", 0))), ("dni w terenie", fmt(t.get("days_active", 0))),
                ("użyć narzędzi", fmt(t.get("tool_calls", 0)))],
-        meta="12 slajdów · jeden sezon",
+        meta=f"{hermes_slides(d)} slajdów · jeden sezon",
         show="hermes/", make="make-hermes.html", exhibit=clock_svg(d),
         ex_label="Dowód B · godziny przesłuchań", ex_stamp="22:00" if peak is None else f"{peak:02d}:00",
         ex_caption=(f"Najczęściej o <b>{peak:02d}:00</b>" if peak is not None else "Godziny wiadomości")
@@ -258,7 +266,7 @@ def hermes_card(d: dict, mode: str, roman: str = "II") -> str:
 
 
 def cover_stats(parts: dict) -> str:
-    rows = [("teczek", str(len(parts))), ("slajdów", str(sum(25 if k == "youtube" else 12 for k in parts)))]
+    rows = [("teczek", str(len(parts))), ("slajdów", str(sum(25 if k == "youtube" else hermes_slides(parts[k]) for k in parts)))]
     if "youtube" in parts:
         rows.append(("filmów w aktach", fmt(((parts["youtube"].get("all_time") or {}).get("totals") or {}).get("videos", 0))))
     if "hermes" in parts:
@@ -352,7 +360,8 @@ def load_published(src: Path, kind: str) -> dict | None:
 
 def build(out: Path, youtube: Path | None = None, hermes_db: Path | None = None,
           hermes_skills: Path | None = None, year: int | None = None, tz: str = "Europe/Warsaw",
-          published: Path | None = None, excl: dict | None = None) -> dict:
+          published: Path | None = None, excl: dict | None = None,
+          hermes_plugins: Path | None = None, hermes_library: Path | None = None) -> dict:
     if published is not None and (youtube or hermes_db):
         raise BuildError("--published łączy się tylko z --out (bez --youtube/--hermes-db).")
     if published is not None and not Path(published).is_dir():
@@ -386,7 +395,9 @@ def build(out: Path, youtube: Path | None = None, hermes_db: Path | None = None,
                 copy_page("hermes", out / "hermes", Path(published) / "hermes.json")
             else:
                 hd = build_hermes(work, out, Path(hermes_db) if hermes_db else None,
-                                  Path(hermes_skills) if hermes_skills else None, tz, excl)
+                                  Path(hermes_skills) if hermes_skills else None, tz, excl,
+                                  Path(hermes_plugins) if hermes_plugins else None,
+                                  Path(hermes_library) if hermes_library else None)
             parts["hermes"] = hd
             modes["hermes"] = "synthetic" if hd.get("synthetic") else ("published" if published else "own")
             summary["hermes"] = {"sessions": hd["totals"]["sessions"], "edition": hd.get("edition"),
@@ -410,6 +421,9 @@ def main(argv=None) -> int:
     ap.add_argument("--youtube", type=Path, help="Takeout .zip albo historia oglądania.json (własne dane)")
     ap.add_argument("--hermes-db", type=Path, help="Hermes state.db (własne dane, tylko odczyt)")
     ap.add_argument("--hermes-skills-dir", type=Path, help="katalog skilli do policzenia (opcjonalnie)")
+    ap.add_argument("--hermes-plugins-dir", type=Path, help="katalog wtyczek Hermesa (pochodzenie skilli, opcjonalnie)")
+    ap.add_argument("--hermes-library-list", type=Path, metavar="FILE",
+                    help="prywatna lista nazw skilli z Twojej biblioteki (opcjonalnie, poza gitem)")
     ap.add_argument("--year", type=int, help="rok edycji YouTube (domyślnie bieżący; demo: 2026)")
     ap.add_argument("--tz", default="Europe/Warsaw")
     ap.add_argument("--published", type=Path, metavar="DIR",
@@ -425,7 +439,8 @@ def main(argv=None) -> int:
     excl = {k: v for k, v in (("yt_channels", a.youtube_exclude_channels), ("yt_titles", a.youtube_exclude_titles),
                               ("hermes_titles", a.hermes_exclude_titles)) if v}
     try:
-        s = build(Path(a.out), a.youtube, a.hermes_db, a.hermes_skills_dir, a.year, a.tz, a.published, excl)
+        s = build(Path(a.out), a.youtube, a.hermes_db, a.hermes_skills_dir, a.year, a.tz, a.published, excl,
+                  a.hermes_plugins_dir, a.hermes_library_list)
     except BuildError as e:
         print(f"BŁĄD: {e}", file=sys.stderr)
         return 2

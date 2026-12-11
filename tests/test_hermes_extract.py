@@ -227,5 +227,135 @@ class ExtractTest(unittest.TestCase):
         self.assertEqual(self.data["archetype"]["key"], "human")
 
 
+class SkillsOriginTest(unittest.TestCase):
+    """Pochodzenie skilli: precedencja kubełków, wtyczki, brak plików → brak klucza, brak pełnych list."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.d = Path(self.tmp.name)
+        self.skills = self.d / "skills"
+        self.skills.mkdir()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def skill(self, name, author=None, sub="x"):
+        p = self.skills / sub / name
+        p.mkdir(parents=True)
+        fm = "---\nname: %s\n%s---\nbody author: Hermes\n" % (name, f"author: {author}\n" if author else "")
+        (p / "SKILL.md").write_text(fm, encoding="utf-8")
+
+    def write(self, manifest=(), hub=None, usage=None):
+        if manifest:
+            (self.skills / ".bundled_manifest").write_text("".join(f"{n}:abc123\n" for n in manifest))
+        if hub is not None:
+            (self.skills / ".hub").mkdir()
+            (self.skills / ".hub" / "lock.json").write_text(json.dumps({"version": 1, "installed": hub}))
+        if usage is not None:
+            (self.skills / ".usage.json").write_text(json.dumps(usage))
+
+    def test_classify_precedence_unit(self):
+        c = extract.classify_skill
+        kw = dict(hub={"h"}, bundled={"h", "b", "lb"}, library={"lb", "l", "la"})
+        self.assertEqual(c("h", created_by=None, author=None, **kw), "installed")        # hub > bundled
+        self.assertEqual(c("b", created_by="installed", author=None, **kw), "installed")  # installed > bundled
+        self.assertEqual(c("lb", created_by=None, author=None, **kw), "bundled")         # bundled > library
+        self.assertEqual(c("la", created_by="agent", author=None, **kw), "library")      # library > agent
+        self.assertEqual(c("a", created_by="agent", author="Ktoś Obcy", **kw), "agent")
+        self.assertEqual(c("n1", created_by=None, author="Konrad + Hermes Agent", **kw), "agent")
+        self.assertEqual(c("n2", created_by=None, author=None, **kw), "installed")
+        self.assertEqual(c("n3", created_by=None, author="Obcy Autor", **kw), "installed")
+
+    def test_buckets_plugins_and_dates(self):
+        for n in ("fab1", "fab2"):
+            self.skill(n, "Hermes Agent")
+        self.skill("hubowy", "Ktoś")
+        self.skill("lib1", "Konrad + Hermes Agent")
+        self.skill("lib2")
+        self.skill("samodzielny")
+        self.skill("autorski", "Hermes Agent")
+        self.skill("obcy", "Jan Obcy")
+        self.skill("zarchiwizowany", sub=".archive")
+        self.skill("kurator", sub=".curator_tmp")
+        self.write(manifest=["fab1", "fab2", "nie-na-dysku"],
+                   hub={"hubowy": {"source": "hub", "identifier": "x/hubowy", "installed_at": "2026-09-01T10:00:00Z"}},
+                   usage={"samodzielny": {"created_by": "agent", "use_count": 7, "state": "active"},
+                          "lib1": {"created_by": None, "use_count": 12},
+                          "hubowy": {"created_by": "installed", "use_count": 3},
+                          "obcy": {"created_by": None, "created_at": "2026-10-05T08:00:00Z"},
+                          "zarchiwizowany": {"created_by": "agent", "state": "archived", "use_count": 99},
+                          "stary": {"created_by": "agent", "state": "archived"}})
+        lib = self.d / "lib.txt"
+        lib.write_text("# moja biblioteka\nlib1\nlib2\nfab2\nnie-zainstalowany\n")
+        plugins = self.d / "plugins"
+        for n in ("alfa", "beta", "x-subscription-directsdk", "claude-subscription", ".ukryty"):
+            (plugins / n).mkdir(parents=True)
+        (plugins / "plik.txt").write_text("nie wtyczka")
+        o = extract.skills_origin(self.skills, plugins, lib)
+        self.assertEqual(o["counts"], {"library": 2, "installed": 2, "installed_plugins": 2,
+                                       "agent": 2, "bundled": 2})
+        self.assertEqual(o["installed"], [
+            {"name": "hubowy", "source": "hub", "installed_at": "2026-09-01"},
+            {"name": "obcy", "source": "external", "installed_at": "2026-10-05"},
+            {"name": "alfa", "source": "plugin", "installed_at": None},
+            {"name": "beta", "source": "plugin", "installed_at": None}])
+        self.assertEqual(o["agent_archived"], 2)
+        self.assertEqual(o["top_used"]["library"], [{"name": "lib1", "use_count": 12}])
+        self.assertEqual(o["top_used"]["agent"], [{"name": "samodzielny", "use_count": 7}])
+        self.assertEqual(o["top_used"]["installed"], [{"name": "hubowy", "use_count": 3}])
+        raw = json.dumps(o)
+        for hidden in ("directsdk", "subscription", "zarchiwizowany", "kurator", "ukryty", "lib2", "autorski",
+                       "nie-zainstalowany", "fab1"):
+            self.assertNotIn(hidden, raw)
+        # bez listy biblioteki lib1 (autor z „Hermes”) trafia do agenta, lib2 (bez autora) do zainstalowanych
+        o2 = extract.skills_origin(self.skills)
+        self.assertEqual(o2["counts"]["library"], 0)
+        self.assertEqual(o2["counts"]["agent"], 3)
+        self.assertEqual(o2["counts"]["installed"], 3)
+        self.assertEqual(o2["counts"]["installed_plugins"], 0)
+
+    def test_top_used_capped_at_three_and_no_full_lists(self):
+        names = [f"auto-{i:02d}" for i in range(12)]
+        for n in names:
+            self.skill(n)
+        self.write(usage={n: {"created_by": "agent", "use_count": i + 1} for i, n in enumerate(names)})
+        o = extract.skills_origin(self.skills)
+        self.assertEqual(o["counts"]["agent"], 12)
+        self.assertEqual([r["name"] for r in o["top_used"]["agent"]], ["auto-11", "auto-10", "auto-09"])
+        self.assertEqual(o["installed"], [])
+        self.assertEqual(sum(n in json.dumps(o) for n in names), 3)
+        self.assertEqual(set(o), {"counts", "installed", "top_used", "agent_archived", "rule"})
+
+    def test_missing_provenance_files_means_no_key(self):
+        self.skill("cokolwiek")
+        self.assertIsNone(extract.skills_origin(self.skills))
+        self.assertIsNone(extract.skills_origin(None))
+        self.assertIsNone(extract.skills_origin(self.d / "brak"))
+        db = self.d / "state.db"
+        build_db(db)
+        self.assertNotIn("skills_origin", extract.extract(str(db), self.skills))
+        self.write(manifest=["cokolwiek"])
+        self.assertIn("skills_origin", extract.extract(str(db), self.skills))
+
+    def test_cli_flags(self):
+        db = self.d / "state.db"
+        build_db(db)
+        self.skill("s1")
+        self.write(usage={"s1": {"created_by": "agent"}})
+        (self.d / "plugins" / "p1").mkdir(parents=True)
+        lib = self.d / "lib.txt"
+        lib.write_text("s1\n")
+        out = self.d / "o.json"
+        base = [sys.executable, "-I", str(HERMES / "extract.py"), "--db", str(db), "--out", str(out),
+                "--skills-dir", str(self.skills)]
+        r = subprocess.run(base + ["--plugins-dir", str(self.d / "plugins"), "--library-list", str(lib)],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        c = json.loads(out.read_text(encoding="utf-8"))["skills_origin"]["counts"]
+        self.assertEqual((c["library"], c["agent"], c["installed_plugins"]), (1, 0, 1))
+        r = subprocess.run(base + ["--library-list", str(self.d / "brak.txt")], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 2)
+
+
 if __name__ == "__main__":
     unittest.main()

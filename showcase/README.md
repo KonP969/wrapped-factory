@@ -10,6 +10,7 @@ python3 scripts/build_showcase.py --published showcase --out dist
 |---|---|
 | `hermes.json` | gotowy `data.json` z `adapters/hermes_state/extract.py` (prawdziwy sezon autora) — trafia 1:1 do `dist/hermes/` |
 | `youtube.json` | **nie commitujemy** — YouTube na publicznej stronie zostaje fikcyjny (fixture); test pilnuje, że plik, jeśli jest, ma `synthetic: true` |
+| `hermes_library.txt` | lokalna lista nazw skilli z własnej biblioteki autora (`--library-list`) — **ignorowana przez git** |
 | `*_exclude.txt` | lokalne listy wykluczeń (nazwy kanałów / frazy tytułów) — **ignorowane przez git**, nigdy nie trafiają do repo |
 
 Brak pliku `<teczka>.json` → ta teczka jest budowana z fikcyjnego fixture'a (oznaczenie „DANE TESTOWE”).
@@ -23,6 +24,16 @@ Przygotowanie `hermes.json` (na kopii bazy, prywatne frazy w pliku poza gitem):
 
 ```bash
 python3 -I adapters/hermes_state/extract.py --db ~/kopia/state.db --out showcase/hermes.json \
+    --skills-dir ~/.hermes/skills --plugins-dir ~/.hermes/plugins \
+    --library-list showcase/hermes_library.txt \
     --exclude-titles showcase/hermes_exclude.txt
 python3 scripts/publish_guard.py showcase/hermes.json --exclude-list showcase/hermes_exclude.txt
 ```
+
+`--skills-dir` + pliki pochodzenia Hermesa (`.bundled_manifest`, `.hub/lock.json`, `.usage.json`) dają
+klucz `skills_origin` i slajd „Twój podpis pod nakazem” (strona ma wtedy 13 slajdów, katalog liczy to sam).
+`--plugins-dir` dolicza wtyczki (bez wtyczek dostawców: „directsdk”/„subscription” w nazwie).
+`--library-list` to prywatny plik (jedna nazwa skilla na linię) z nazwami skilli z własnej biblioteki
+autora — leży w `showcase/hermes_library.txt`, który jest w `.gitignore`. Do JSON-a trafiają tylko liczby,
+top 3 na kubełek i lista świadomie zainstalowanych skilli/wtyczek, nie pełna lista biblioteki.
+Przed commitem przejrzyj `skills_origin.installed` i `top_used` — to nazwy, które będą publiczne.

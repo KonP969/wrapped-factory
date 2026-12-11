@@ -17,7 +17,15 @@ after passing the title filter (see is_safe_title).
 
 Usage (wrapped-factory):
   python3 -I adapters/hermes_state/extract.py --db PATH --out PATH [--skills-dir DIR]
+         [--plugins-dir DIR] [--library-list FILE]
          [--denylist FILE] [--exclude-titles FILE] [--tz Europe/Warsaw] [--edition TEXT] [--synthetic]
+
+Skill provenance (`skills_origin`, optional): with --skills-dir holding Hermes'
+.bundled_manifest / .hub/lock.json / .usage.json, every ACTIVE skill (SKILL.md not
+under a hidden dir such as .archive/) lands in exactly one bucket — see
+classify_skill(): installed > bundled > library > agent. Only SKILL.md frontmatter
+`author:` is read. Output carries counts, top-3 per bucket and the list of
+installed skills/plugins — never full library or agent lists.
 
 --db is required (no default pointing at a live Hermes database). Synthetic
 fixture databases carry an empty marker table `wrapped_fixture_marker`; the
@@ -233,6 +241,174 @@ def count_skills(skills_dir: Path | None) -> int:
     return n
 
 
+# ------------------------------------------------------ skill provenance --
+PROVENANCE_RULE = (
+    "Twoje = skille z Twojej biblioteki i te zainstalowane na Twoje polecenie (z huba albo od obcego "
+    "autora); Hermes sam = napisane przez agenta; fabryczne = przyszły razem z Hermesem. Każdy aktywny "
+    "skill liczony raz, przy konflikcie: zainstalowane > fabryczne > biblioteka > agent.")
+PROVIDER_PLUGIN_MARKERS = ("directsdk", "subscription")
+_DATE = re.compile(r"^(\d{4}-\d{2}-\d{2})")
+
+
+def _read_json(path: Path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def _date_only(v) -> str | None:
+    """ISO string / epoch → 'YYYY-MM-DD' (UTC) or None."""
+    if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0:
+        try:
+            return datetime.fromtimestamp(float(v), tz=timezone.utc).strftime("%Y-%m-%d")
+        except (OverflowError, OSError, ValueError):
+            return None
+    if isinstance(v, str):
+        m = _DATE.match(v.strip())
+        return m.group(1) if m else None
+    return None
+
+
+def _frontmatter_author(skill_md: Path) -> str | None:
+    """Value of `author:` in the leading --- frontmatter block (nothing else is read)."""
+    try:
+        with skill_md.open(encoding="utf-8", errors="replace") as fh:
+            if fh.readline().strip() != "---":
+                return None
+            for i, line in enumerate(fh):
+                if line.strip() == "---" or i > 80:
+                    return None
+                m = re.match(r"^author\s*:\s*(.*)$", line)
+                if m:
+                    return m.group(1).strip().strip("\"'") or None
+    except OSError:
+        return None
+    return None
+
+
+def active_skills(skills_dir: Path) -> dict[str, Path]:
+    """name (= parent dir) → SKILL.md for active skills.
+
+    Skips anything under a hidden directory (.archive/, .curator*, .hub/ caches…),
+    i.e. archived or not-installed copies."""
+    out: dict[str, Path] = {}
+    for root, dirs, files in os.walk(skills_dir):
+        dirs[:] = sorted(d for d in dirs if not d.startswith("."))
+        if "SKILL.md" in files and Path(root) != skills_dir:
+            out.setdefault(Path(root).name, Path(root) / "SKILL.md")
+    return out
+
+
+def load_name_list(path: Path | None) -> set[str]:
+    if not path or not path.is_file():
+        return set()
+    return {ln.strip() for ln in path.read_text(encoding="utf-8").splitlines()
+            if ln.strip() and not ln.strip().startswith("#")}
+
+
+def installed_plugins(plugins_dir: Path | None) -> list[str]:
+    """Plugin directories, minus hidden ones and provider plugins (name contains directsdk/subscription)."""
+    if not plugins_dir or not plugins_dir.is_dir():
+        return []
+    return sorted(p.name for p in plugins_dir.iterdir()
+                  if p.is_dir() and not p.name.startswith(".")
+                  and not any(m in p.name.lower() for m in PROVIDER_PLUGIN_MARKERS))
+
+
+def classify_skill(name: str, *, hub: set, bundled: set, library: set,
+                   created_by, author: str | None) -> str:
+    """One bucket per active skill. Precedence (first match wins):
+      1. installed — in .hub/lock.json or usage created_by == 'installed'
+      2. bundled   — listed in .bundled_manifest (shipped with Hermes)
+      3. library   — in the owner's library list (--library-list)
+      4. agent     — usage created_by == 'agent'
+      5. no created_by: author contains 'Hermes' → agent, otherwise (absent or
+         external author) → installed (an external skill the owner brought in).
+    """
+    if name in hub or created_by == "installed":
+        return "installed"
+    if name in bundled:
+        return "bundled"
+    if name in library:
+        return "library"
+    if created_by == "agent":
+        return "agent"
+    if author and "hermes" in author.lower():
+        return "agent"
+    return "installed"
+
+
+def skills_origin(skills_dir: Path | None, plugins_dir: Path | None = None,
+                  library_list: Path | None = None) -> dict | None:
+    """Who brought each active skill in: the owner (library/installed), Hermes itself
+    (agent) or the Hermes release (bundled). None when the skills dir has no
+    provenance files (.bundled_manifest, .hub/lock.json, .usage.json).
+
+    Only counts, top-3 per bucket and the full list of consciously installed
+    skills/plugins are returned — never the full library or agent name lists."""
+    if not skills_dir or not skills_dir.is_dir():
+        return None
+    manifest, lock_f, usage_f = (skills_dir / ".bundled_manifest", skills_dir / ".hub" / "lock.json",
+                                 skills_dir / ".usage.json")
+    if not (manifest.is_file() or lock_f.is_file() or usage_f.is_file()):
+        return None
+    bundled = set()
+    if manifest.is_file():
+        for ln in manifest.read_text(encoding="utf-8", errors="replace").splitlines():
+            n = ln.split(":", 1)[0].strip()
+            if n and not n.startswith("#"):
+                bundled.add(n)
+    lock = _read_json(lock_f) if lock_f.is_file() else None
+    hub_entries = (lock or {}).get("installed") if isinstance(lock, dict) else None
+    hub_entries = hub_entries if isinstance(hub_entries, dict) else {}
+    usage = _read_json(usage_f) if usage_f.is_file() else None
+    usage = usage if isinstance(usage, dict) else {}
+    library = load_name_list(library_list)
+
+    def u(name):
+        v = usage.get(name)
+        return v if isinstance(v, dict) else {}
+
+    buckets: dict[str, list[str]] = {"library": [], "installed": [], "agent": [], "bundled": []}
+    for name, md in active_skills(skills_dir).items():
+        b = classify_skill(name, hub=set(hub_entries), bundled=bundled, library=library,
+                           created_by=u(name).get("created_by"), author=_frontmatter_author(md))
+        buckets[b].append(name)
+
+    installed = []
+    for name in buckets["installed"]:
+        if name in hub_entries:
+            e = hub_entries[name] if isinstance(hub_entries[name], dict) else {}
+            installed.append({"name": name, "source": "hub", "installed_at": _date_only(e.get("installed_at"))})
+        else:
+            installed.append({"name": name, "source": "external",
+                              "installed_at": _date_only(u(name).get("created_at"))})
+    plugins = installed_plugins(plugins_dir)
+    installed += [{"name": p, "source": "plugin", "installed_at": None} for p in plugins]
+    installed.sort(key=lambda r: (r["installed_at"] is None, r["installed_at"] or "", r["name"]))
+
+    def top(names):
+        rows = []
+        for n in names:
+            c = u(n).get("use_count")
+            if isinstance(c, (int, float)) and not isinstance(c, bool) and c > 0:
+                rows.append({"name": n, "use_count": int(c)})
+        return sorted(rows, key=lambda r: (-r["use_count"], r["name"]))[:3]
+
+    archived = sum(1 for v in usage.values() if isinstance(v, dict)
+                   and v.get("created_by") == "agent" and v.get("state") == "archived")
+    return {
+        "counts": {"library": len(buckets["library"]), "installed": len(buckets["installed"]),
+                   "installed_plugins": len(plugins), "agent": len(buckets["agent"]),
+                   "bundled": len(buckets["bundled"])},
+        "installed": installed,
+        "top_used": {k: top(buckets[k]) for k in ("library", "installed", "agent")},
+        "agent_archived": archived,
+        "rule": PROVENANCE_RULE,
+    }
+
+
 def season_label(first: datetime | None, last: datetime | None) -> str:
     """'Sezon 1 · sierpień–listopad 2026' computed from the data range."""
     if not first or not last:
@@ -247,7 +423,8 @@ def season_label(first: datetime | None, last: datetime | None) -> str:
 
 def extract(db_path: str, skills_dir: Path | None = None,
             denylist: Sequence[str] = (), tz_name: str = "Europe/Warsaw",
-            edition: str | None = None, synthetic: bool = False) -> dict:
+            edition: str | None = None, synthetic: bool = False,
+            plugins_dir: Path | None = None, library_list: Path | None = None) -> dict:
     tz = ZoneInfo(tz_name)
     uri = f"file:{Path(db_path).resolve()}?mode=ro"
     con = sqlite3.connect(uri, uri=True)
@@ -384,7 +561,7 @@ def extract(db_path: str, skills_dir: Path | None = None,
                          HUMAN_SOURCES + ("cron", "subagent")),
     }
 
-    return {
+    out = {
         "synthetic": bool(synthetic or marker),
         "edition": edition or season_label(first, last),
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
@@ -422,6 +599,10 @@ def extract(db_path: str, skills_dir: Path | None = None,
         "quiz": quiz,
         "archetype": derive_archetype(dict(by_source), top_tool, skill_manage),
     }
+    origin = skills_origin(skills_dir, plugins_dir, library_list)
+    if origin is not None:          # brak plików pochodzenia → brak klucza → brak slajdu
+        out["skills_origin"] = origin
+    return out
 
 
 def main(argv=None) -> int:
@@ -430,6 +611,12 @@ def main(argv=None) -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--skills-dir", default=None, help="count SKILL.md files here (optional)")
     ap.add_argument("--denylist", default=str(HERE / "title_denylist.txt"))
+    ap.add_argument("--plugins-dir", default=None,
+                    help="Hermes plugins dir: each subdir = a plugin you installed (provider plugins "
+                         "whose name contains 'directsdk'/'subscription' are skipped); optional")
+    ap.add_argument("--library-list", metavar="FILE", default=None,
+                    help="private file, one skill name per line = skills from your own library; "
+                         "keep it out of git (e.g. showcase/hermes_library.txt); optional")
     ap.add_argument("--tz", default="Europe/Warsaw")
     ap.add_argument("--edition", default=None, help="override the edition label")
     ap.add_argument("--synthetic", action="store_true", help="flag output as DANE TESTOWE")
@@ -446,8 +633,15 @@ def main(argv=None) -> int:
             print(f"BŁĄD: nie ma pliku listy wykluczeń: {a.exclude_titles}", file=sys.stderr)
             return 2
         deny += load_denylist(Path(a.exclude_titles))
+    for flag, val, ok in (("--plugins-dir", a.plugins_dir, Path.is_dir),
+                          ("--library-list", a.library_list, Path.is_file)):
+        if val and not ok(Path(val)):
+            print(f"BŁĄD: {flag}: nie ma {val}", file=sys.stderr)
+            return 2
     data = extract(a.db, Path(a.skills_dir) if a.skills_dir else None,
-                   deny, a.tz, a.edition, a.synthetic)
+                   deny, a.tz, a.edition, a.synthetic,
+                   Path(a.plugins_dir) if a.plugins_dir else None,
+                   Path(a.library_list) if a.library_list else None)
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")

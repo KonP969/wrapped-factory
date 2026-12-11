@@ -70,8 +70,10 @@ class HermesFixture(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         d = Path(cls.tmp.name)
-        cls.db = h_fixture.build(d / "state.db", skills_out=d / "skills")
-        cls.data = h_extract.extract(str(cls.db), d / "skills")
+        cls.db = h_fixture.build(d / "state.db", skills_out=d / "skills", plugins_out=d / "plugins",
+                                 library_out=d / "library.txt")
+        cls.data = h_extract.extract(str(cls.db), d / "skills", plugins_dir=d / "plugins",
+                                     library_list=d / "library.txt")
         cls.raw = json.dumps(cls.data, ensure_ascii=False)
 
     @classmethod
@@ -94,7 +96,22 @@ class HermesFixture(unittest.TestCase):
         self.assertEqual([m["key"] for m in d["per_month"]], ["2026-08", "2026-09", "2026-10", "2026-11"])
         counts = [m["count"] for m in d["per_month"]]
         self.assertEqual(counts, sorted(counts))
-        self.assertEqual(d["skills_count"], 37)
+        self.assertEqual(d["skills_count"], 108)     # 93 aktywne + 15 w .archive/
+
+    def test_skill_provenance_buckets(self):
+        o = self.data["skills_origin"]
+        self.assertEqual(o["counts"], {"library": 32, "installed": 6, "installed_plugins": 3,
+                                       "agent": 30, "bundled": 25})
+        self.assertEqual(o["agent_archived"], 15)
+        src = [i["source"] for i in o["installed"]]
+        self.assertEqual((src.count("hub"), src.count("external"), src.count("plugin")), (3, 3, 3))
+        dates = [i["installed_at"] for i in o["installed"] if i["installed_at"]]
+        self.assertEqual(dates, sorted(dates))
+        self.assertNotIn("directsdk", self.raw)
+        for b in ("library", "installed", "agent"):
+            self.assertLessEqual(len(o["top_used"][b]), 3)
+        leaked = [n for n in h_fixture.LIBRARY + h_fixture.AGENT + h_fixture.BUNDLED if f'"{n}"' in self.raw]
+        self.assertLessEqual(len(leaked), 6)          # tylko top-3 biblioteki i top-3 agenta
 
     def test_titles_are_fictional_and_filtered(self):
         titles = [t["title"] for t in self.data["case_titles"]]

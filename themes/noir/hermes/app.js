@@ -62,6 +62,7 @@
       longest_date: lh.date || "—",
       longest_meta: lh.messages ? `${fmt(lh.tool_calls)} użyć narzędzi · kanał: ${lh.source}` : "",
     };
+    Object.assign(K, originKeys(D.skills_origin));
     $$("[data-k]").forEach((e) => { e.textContent = K[e.dataset.k] ?? ""; });
     $$("[data-count]").forEach((e) => {
       const v = get(D, e.dataset.count) || 0;
@@ -75,6 +76,7 @@
     tools(D.top_tools);
     models(D.models);
     cases(D.case_titles);
+    origin(D.skills_origin);
     waffle(D.crews);
     quiz(D.quiz);
     finale(D, K);
@@ -197,6 +199,83 @@
     });
   }
 
+  /* pochodzenie skilli: Ty (biblioteka + zainstalowane) vs Hermes sam vs fabryczne */
+  const plural = (n, one, few, many) => {
+    const d = n % 10, t = n % 100;
+    return n === 1 ? one : d >= 2 && d <= 4 && (t < 12 || t > 14) ? few : many;
+  };
+  function originKeys(o) {
+    if (!o) return {};
+    const c = o.counts;
+    const you = [];
+    if (c.library) you.push(`${fmt(c.library)} z Twojej biblioteki`);
+    if (c.installed) you.push(`${fmt(c.installed)} ${plural(c.installed, "zainstalowany", "zainstalowane", "zainstalowanych")}`);
+    if (c.installed_plugins) you.push(`+${fmt(c.installed_plugins)} ${plural(c.installed_plugins, "wtyczka", "wtyczki", "wtyczek")}`);
+    return {
+      origin_you: fmt(c.library + c.installed),
+      origin_you_note: you.join(" · ") || "jeszcze nic",
+      origin_agent: fmt(c.agent),
+      origin_agent_note: o.agent_archived
+        ? `napisał sam · ${fmt(o.agent_archived)} kolejnych kurator odesłał do archiwum`
+        : "napisał sam, bez zlecenia",
+      origin_bundled: fmt(c.bundled),
+    };
+  }
+  function origin(o) {
+    const slide = $("#s-origin");
+    if (!o) { slide.remove(); return; }
+    const c = o.counts;
+    const parts = [["library", c.library, "biblioteka"], ["installed", c.installed, "zainstalowane"],
+                   ["agent", c.agent, "Hermes sam"], ["bundled", c.bundled, "fabryczne"]];
+    const total = parts.reduce((a, p) => a + p[1], 0) || 1;
+    const bar = $("#origin-bar");
+    parts.forEach(([k, v, label]) => {
+      if (!v) return;
+      const s = el("span", { class: k });
+      s.dataset.w = ((100 * v) / total).toFixed(2) + "%";
+      s.title = `${label}: ${fmt(v)}`;
+      bar.append(s);
+    });
+    bar.setAttribute("aria-label", parts.map(([, v, l]) => `${l}: ${fmt(v)}`).join(", "));
+    // dowody: świadomie sprowadzone skille i wtyczki, chronologicznie
+    const ul = $("#origin-tags");
+    const limit = innerWidth < 600 ? 6 : 10;
+    const list = o.installed || [];
+    list.slice(0, limit).forEach((it, i) => {
+      const li = el("li", { class: it.source });
+      li.style.transitionDelay = `${0.4 + i * 0.06}s`;
+      li.innerHTML = `<b></b><span></span>`;
+      $("b", li).textContent = it.name;
+      $("span", li).textContent = it.source === "plugin" ? "wtyczka"
+        : (it.installed_at ? it.installed_at.slice(5).split("-").reverse().join(".") : "bez daty")
+          + (it.source === "hub" ? " · hub" : "");
+      ul.append(li);
+    });
+    if (list.length > limit) {
+      const li = el("li", { class: "more" });
+      li.textContent = `+${fmt(list.length - limit)} w aktach`;
+      ul.append(li);
+    }
+    if (!list.length) ul.append(Object.assign(el("li", { class: "more" }), { textContent: "brak — wszystko przyszło samo" }));
+    const tu = o.top_used || {};
+    const mine = [...(tu.library || []), ...(tu.installed || [])]
+      .sort((a, b) => b.use_count - a.use_count || a.name.localeCompare(b.name)).slice(0, 3);
+    const fillTop = (sel, rows) => {
+      const ol = $(sel);
+      if (!rows.length) { ol.append(Object.assign(el("li"), { textContent: "—" })); return; }
+      rows.forEach((r) => {
+        const li = el("li");
+        li.innerHTML = `<span class="n"></span><span class="c num"></span>`;
+        $(".n", li).textContent = r.name;
+        $(".c", li).textContent = `${fmt(r.use_count)}×`;
+        ol.append(li);
+      });
+    };
+    fillTop("#top-you", mine);
+    fillTop("#top-agent", tu.agent || []);
+    $("#origin-rule").textContent = `Jak to policzyłem: ${o.rule}`;
+  }
+
   function waffle(crews) {
     const order = ["human", "subagent", "cron", "other"];
     const total = order.reduce((a, k) => a + (crews[k] || 0), 0) || 1;
@@ -295,7 +374,7 @@
   function enter(s) {
     s.classList.add("in");
     $$("[data-count]", s).forEach(countUp);
-    $$(".fill, .stack span", s).forEach((f) => { f.style.width = f.dataset.w; });
+    $$(".fill, .stack span, .origin-bar span", s).forEach((f) => { f.style.width = f.dataset.w; });
     $$(".spoke", s).forEach((sp) => { sp.style.strokeDashoffset = 0; });
     const tt = $("#longest-title", s); if (tt) typeTitle(tt);
     const line = $(".line", s);

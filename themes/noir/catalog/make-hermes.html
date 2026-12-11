@@ -44,8 +44,9 @@
     <pre><code>python3 scripts/build_showcase.py \
     --hermes-db ~/kopia/state.db \
     --hermes-skills-dir ~/.hermes/skills \
+    --hermes-plugins-dir ~/.hermes/plugins \
     --out ~/hermes-wrapped-prywatne</code></pre>
-    <p class="mono">Katalog wyjściowy musi być poza repozytorium i pusty. <code>--hermes-skills-dir</code> jest opcjonalny (liczy tylko pliki SKILL.md).</p>
+    <p class="mono">Katalog wyjściowy musi być poza repozytorium i pusty. <code>--hermes-skills-dir</code> jest opcjonalny: liczy pliki SKILL.md, a jeśli Hermes zostawił tam pliki pochodzenia (<code>.bundled_manifest</code>, <code>.hub/lock.json</code>, <code>.usage.json</code>), dokłada slajd „kto sprowadził skille”: Ty, Hermes sam czy fabryka. <code>--hermes-plugins-dir</code> dolicza Twoje wtyczki, a <code>--hermes-library-list plik.txt</code> (jedna nazwa na linię, trzymaj poza repo) oznacza skille z Twojej własnej biblioteki.</p>
   </section>
   <section class="chapter" id="r3">
     <p class="mono kicker">Rozdział III · protokół</p>

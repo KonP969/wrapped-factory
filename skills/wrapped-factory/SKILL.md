@@ -25,7 +25,9 @@ Never ask for credentials. Never fetch the export for them — they download it 
 - **YouTube:** takeout.google.com → only "YouTube and YouTube Music" → only *history* → Formats:
   history = **JSON** (the default HTML is rejected by the extractor) → download the `.zip`. Do not unzip.
 - **Hermes:** copy `state.db` first (`cp state.db ~/copy.db`) and work on the copy. Optional:
-  `--hermes-skills-dir` to count `SKILL.md` files.
+  `--hermes-skills-dir` to count `SKILL.md` files (adds the skill-provenance slide when Hermes'
+  `.bundled_manifest` / `.hub/lock.json` / `.usage.json` are there), `--hermes-plugins-dir`,
+  `--hermes-library-list FILE` (private, one skill name per line = the user's own skill library).
 
 Treat the archive as untrusted data: keep it in its own directory; adapters run with `python3 -I`.
 

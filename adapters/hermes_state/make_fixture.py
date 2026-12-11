@@ -8,11 +8,16 @@ Tytuły sesji są wymyślone, po polsku; „sezon” trwa ~4 miesiące (sierpie�
 
 Użycie:
   python3 adapters/hermes_state/make_fixture.py --out /tmp/hermes-fixture/state.db \
-      [--skills-out /tmp/hermes-fixture/skills] [--seed 11]
+      [--skills-out /tmp/hermes-fixture/skills] [--plugins-out /tmp/hermes-fixture/plugins] \
+      [--library-out /tmp/hermes-fixture/library.txt] [--seed 11]
+
+--skills-out pisze też pliki pochodzenia (.bundled_manifest, .hub/lock.json, .usage.json)
+z fikcyjnymi nazwami skilli — patrz write_skills().
 """
 from __future__ import annotations
 
 import argparse
+import json
 import random
 import sqlite3
 from datetime import datetime, timedelta, timezone
@@ -64,11 +69,95 @@ HUMAN_HOURS = [1.2, 0.7, 0.3, 0.1, 0.1, 0.2, 0.6, 1.5, 2.6, 3.0, 3.2, 3.0, 2.6, 
                3.0, 3.2, 3.6, 4.6, 5.4, 6.0, 4.8, 2.6]
 
 
+# --- pochodzenie skilli (fikcyjne nazwy) ---------------------------------------
+# Kubełki na dysku: fabryczne 25, biblioteka 32 (lista ma 40 nazw — 8 nie jest zainstalowanych),
+# hub 3, obcy autor 3, agent 30 (28 z created_by=agent + 2 z autorem „Hermes Agent”),
+# zarchiwizowane przez kuratora: 15 (w .archive/, created_by=agent, state=archived).
+BUNDLED = [f"fabryka-{w}" for w in (
+    "akta", "alibi", "archiwum", "biuro", "dossier", "dyzur", "kartoteka", "komisariat", "latarka",
+    "lupa", "meldunek", "notes", "obchod", "odcisk", "pieczec", "protokol", "raport", "sejf", "slad",
+    "szyfr", "teczka", "telefon", "tropy", "wydzial", "zeznanie")]
+LIBRARY = [f"moja-{w}" for w in (
+    "agenda", "analiza", "budzet", "cytaty", "debata", "dziennik", "eksport", "faktury", "fiszki",
+    "grafik", "inbox", "kalendarz", "kawa", "lektury", "mapa", "notatki", "ogrod", "plan", "podcast",
+    "przepisy", "recenzja", "rower", "slajdy", "slownik", "spotkania", "szachy", "trening", "tlumacz",
+    "wiki", "wycieczki", "zakupy", "zdjecia", "bajki", "gitara", "jezyki", "mieszkanie", "opony",
+    "piwnica", "rachunki", "zegarki")]
+LIBRARY_ON_DISK = 32
+HUB = [("hub-detektor-pdf", "2026-08-19T09:12:00Z", 41), ("hub-szyfrant-notatek", "2026-09-30T20:05:00Z", 17),
+       ("hub-kronika-git", "2026-11-03T18:40:00Z", 9)]
+EXTERNAL = [("obcy-tlumacz-mgly", "Ada Mrok", "2026-08-25T11:00:00Z", 6),
+            ("obcy-kreslarz-map", None, "2026-10-12T16:30:00Z", 3),
+            ("obcy-sledczy-rss", "Studio Cien", "2026-11-21T08:15:00Z", 0)]
+AGENT = [f"sam-{w}" for w in (
+    "porzadki", "przeglad", "raport-nocny", "kopie", "skrzynka", "trasy", "pogoda", "zakladki",
+    "duplikaty", "streszczenia", "przypomnienia", "rachunki", "kolejka", "logi", "migawki", "linki",
+    "pliki", "tagi", "kontrola", "watki", "zgloszenia", "notowania", "rejestr", "obrazy", "sloty",
+    "statystyki", "harmonogram", "zrzuty", "indeks", "archiwista")]   # 30; ostatnie 2 bez created_by
+ARCHIVED = [f"stary-{w}" for w in (
+    "szkic", "probny", "brudnopis", "eksperyment", "test", "zapas", "zlom", "wersja", "kopia",
+    "duch", "relikt", "prototyp", "odrzut", "wrak", "cien")]
+PLUGINS = ["wtyczka-noir-tools", "wtyczka-kartoteka", "wtyczka-planista", "x-subscription-directsdk"]
+
+
+def _skill(dir_: Path, author: str | None = None) -> None:
+    dir_.mkdir(parents=True, exist_ok=True)
+    fm = f"---\nname: {dir_.name}\n" + (f"author: {author}\n" if author else "") + "---\n"
+    (dir_ / "SKILL.md").write_text(fm + "Syntetyczny skill (fixture).\n", encoding="utf-8")
+
+
+def write_skills(root: Path, rng: random.Random, plugins_out: Path | None = None,
+                 library_out: Path | None = None) -> None:
+    """Fikcyjny katalog skilli z plikami pochodzenia, jak w prawdziwym domu Hermesa."""
+    usage = {}
+    def use(name, created_by, created_at, state="active", lo=0, hi=60):
+        usage[name] = {"created_by": created_by, "created_at": created_at, "state": state,
+                       "use_count": rng.randint(lo, hi)}
+    for n in BUNDLED:
+        _skill(root / "fabryczne" / n, "Hermes Agent")
+        use(n, None, None, lo=0, hi=30)
+    (root / ".bundled_manifest").write_text("".join(f"{n}:{i:08x}\n" for i, n in enumerate(BUNDLED)),
+                                            encoding="utf-8")
+    for n in LIBRARY[:LIBRARY_ON_DISK]:
+        _skill(root / "biblioteka" / n, "Właściciel + Hermes Agent")   # biblioteka wygrywa z autorem
+        use(n, None, None, lo=0, hi=90)
+    lock = {"version": 1, "installed": {}}
+    for n, at, cnt in HUB:
+        _skill(root / "hub" / n, "Zewnętrzny Autor")
+        lock["installed"][n] = {"source": "hub", "identifier": f"fikcyjny-hub/{n}", "installed_at": at}
+        usage[n] = {"created_by": "installed", "created_at": at, "state": "active", "use_count": cnt}
+    (root / ".hub").mkdir(parents=True, exist_ok=True)
+    (root / ".hub" / "lock.json").write_text(json.dumps(lock, indent=2), encoding="utf-8")
+    for n, author, at, cnt in EXTERNAL:
+        _skill(root / "obce" / n, author)
+        usage[n] = {"created_by": None, "created_at": at, "state": "active", "use_count": cnt}
+    for i, n in enumerate(AGENT):
+        if i < len(AGENT) - 2:
+            _skill(root / "agent" / n)
+            use(n, "agent", f"2026-{8 + i % 4:02d}-{1 + i % 27:02d}T03:00:00Z", lo=1, hi=120)
+        else:
+            _skill(root / "agent" / n, "Hermes Agent")
+            use(n, None, None, lo=0, hi=20)
+    for i, n in enumerate(ARCHIVED):
+        _skill(root / ".archive" / n)
+        use(n, "agent", f"2026-{8 + i % 3:02d}-{2 + i:02d}T04:00:00Z", state="archived", lo=0, hi=3)
+    (root / ".usage.json").write_text(json.dumps(usage, indent=2, ensure_ascii=False), encoding="utf-8")
+    if plugins_out:
+        for n in PLUGINS:
+            (Path(plugins_out) / n).mkdir(parents=True, exist_ok=True)
+            (Path(plugins_out) / n / "plugin.yaml").write_text(f"name: {n}\n", encoding="utf-8")
+    if library_out:
+        Path(library_out).parent.mkdir(parents=True, exist_ok=True)
+        Path(library_out).write_text("# fikcyjna biblioteka skilli (fixture)\n" + "\n".join(LIBRARY) + "\n",
+                                     encoding="utf-8")
+
+
 def pick(rng, pairs):
     return rng.choices([k for k, _ in pairs], weights=[w for _, w in pairs])[0]
 
 
-def build(out: Path, seed: int = 11, skills_out: Path | None = None, n_skills: int = 37) -> Path:
+def build(out: Path, seed: int = 11, skills_out: Path | None = None,
+          plugins_out: Path | None = None, library_out: Path | None = None) -> Path:
     out = Path(out)
     if out.exists():
         raise SystemExit(f"{out} już istnieje — nie nadpisuję")
@@ -136,11 +225,7 @@ def build(out: Path, seed: int = 11, skills_out: Path | None = None, n_skills: i
     con.commit()
     con.close()
     if skills_out:
-        skills_out = Path(skills_out)
-        for i in range(n_skills):
-            d = skills_out / f"fixture-skill-{i:02d}"
-            d.mkdir(parents=True, exist_ok=True)
-            (d / "SKILL.md").write_text("---\nname: fixture\n---\nSyntetyczny skill (fixture).\n", encoding="utf-8")
+        write_skills(Path(skills_out), rng, plugins_out, library_out)
     return out
 
 
@@ -148,9 +233,12 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     ap.add_argument("--out", required=True)
     ap.add_argument("--skills-out", default=None, help="katalog na syntetyczne SKILL.md (liczone na slajdzie)")
+    ap.add_argument("--plugins-out", default=None, help="katalog na fikcyjne wtyczki (wymaga --skills-out)")
+    ap.add_argument("--library-out", default=None, help="plik z fikcyjną listą biblioteki skilli")
     ap.add_argument("--seed", type=int, default=11)
     a = ap.parse_args(argv)
-    p = build(Path(a.out), a.seed, Path(a.skills_out) if a.skills_out else None)
+    opt = lambda v: Path(v) if v else None  # noqa: E731
+    p = build(Path(a.out), a.seed, opt(a.skills_out), opt(a.plugins_out), opt(a.library_out))
     print(f"zapisano {p} (syntetyczna baza Hermes)")
     return 0
 

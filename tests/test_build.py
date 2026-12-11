@@ -79,6 +79,8 @@ class DemoBuild(unittest.TestCase):
         self.assertEqual(html.count("<svg"), 2)                  # dowody: słupki lat + zegar
         self.assertNotIn("{{", html)
         self.assertNotIn("Ściśle jawne", html)
+        self.assertIn("13 slajdów · jeden sezon", html)            # Hermes z pochodzeniem skilli
+        self.assertRegex(html, r"<dt>slajdów</dt><dd[^>]*>38<")      # 25 + 13
 
     @unittest.skipUnless(CHROME, "brak lokalnego Chromium")
     def test_catalog_and_howto_render(self):
@@ -105,7 +107,11 @@ class DemoBuild(unittest.TestCase):
             dom = dump_dom(CHROME, f"{self.origin}/hermes/?static=1&check=1", size)
             self.assertNotIn("load-error", dom)
             overflow_report(self, dom, w)
-            self.assertEqual(dom.count('class="slide'), 12)
+            self.assertEqual(dom.count('class="slide'), 13)
+            self.assertIn('id="s-origin"', dom)
+            self.assertIn("pod nakazem", dom)
+            self.assertRegex(dom, r'id="origin-tags"><li class="hub"')
+            self.assertRegex(dom, r'id="origin-bar"[^>]*><span class="library"')
             self.assertIn("DANE TESTOWE", dom)
             self.assertNotRegex(dom, r'id="testdata"[^>]*hidden')
             self.assertRegex(dom, r'id="tools"><li')
@@ -228,6 +234,7 @@ class PublishedBuild(unittest.TestCase):
         self.assertNotIn("fikcyjn", h.lower())
         self.assertIn("Ściśle jawne", h)
         self.assertIn("Sezon 1 · próbny", h)
+        self.assertIn("12 slajdów · jeden sezon", h)
         self.assertNotIn('class="testdata', self.html)          # globalny pasek tylko gdy wszystko fikcyjne
         self.assertIn("prawdziwe akta autora", self.html)
         self.assertIn("fikcyjnych danych", self.html)            # lede mówi, że YouTube jest przykładem
@@ -238,6 +245,9 @@ class PublishedBuild(unittest.TestCase):
         self.assertNotIn("load-error", dom)
         overflow_report(self, dom, 390)
         self.assertRegex(dom, r'id="testdata"[^>]*hidden')
+        # showcase bez skills_origin → slajd pochodzenia znika, zostaje 12 slajdów
+        self.assertNotIn('id="s-origin"', dom)
+        self.assertEqual(dom.count('class="slide'), 12)
         dom = dump_dom(CHROME, f"{self.origin}/youtube/?static=1", "390,844")
         self.assertNotRegex(dom, r'id="testdata"[^>]*hidden')
 

@@ -89,6 +89,31 @@
     <p class="mono note reveal d3">Agent dopisywał i poprawiał je <b class="acc num" data-count="skill_manage_calls">0</b> razy. Każda wpadka zostawia ślad w regulaminie.</p>
   </section>
 
+  <!-- 8b. POCHODZENIE SKILLI (tylko gdy data.json ma skills_origin; inaczej JS usuwa slajd) -->
+  <section class="slide heavy origin" id="s-origin" aria-label="Kto sprowadził skille">
+    <p class="mono kicker reveal">Rozdział VII bis · Kto sprowadził świadków</p>
+    <h2 class="film reveal d1">Twój podpis <span class="acc">pod nakazem</span></h2>
+    <dl class="who mono reveal d2">
+      <div class="you"><dt>Ty</dt><dd class="num" data-k="origin_you"></dd><p data-k="origin_you_note"></p></div>
+      <div class="self"><dt>Hermes sam</dt><dd class="num" data-k="origin_agent"></dd><p data-k="origin_agent_note"></p></div>
+      <div class="factory"><dt>Fabryczne</dt><dd class="num" data-k="origin_bundled"></dd><p>przyszły z Hermesem</p></div>
+    </dl>
+    <div class="origin-bar reveal d2" id="origin-bar" role="img"></div>
+    <ul class="origin-legend mono reveal d2" aria-hidden="true">
+      <li><i class="library"></i>Twoja biblioteka</li><li><i class="installed"></i>zainstalowane na polecenie</li>
+      <li><i class="agent"></i>Hermes sam</li><li><i class="bundled"></i>fabryczne</li>
+    </ul>
+    <div class="evidence reveal d3">
+      <p class="mono ev-label">Dowody rzeczowe · sprowadzone na Twoje polecenie</p>
+      <ul class="tags mono" id="origin-tags"></ul>
+    </div>
+    <div class="topused mono reveal d4">
+      <div><p class="ev-label">Twoje najczęściej</p><ol id="top-you"></ol></div>
+      <div><p class="ev-label">Hermesa najczęściej</p><ol id="top-agent"></ol></div>
+    </div>
+    <p class="mono note foot reveal d5" id="origin-rule"></p>
+  </section>
+
   <!-- 9. TY KONTRA AUTOMATY -->
   <section class="slide heavy" id="s9" aria-label="Ty kontra automaty">
     <p class="mono kicker reveal">Rozdział VIII · Ty kontra automaty</p>

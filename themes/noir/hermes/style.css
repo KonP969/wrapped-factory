@@ -200,6 +200,63 @@ html.static .chart .bar { transition: none; }
 .mini dd { font-size: 15px; font-weight: 700; }
 .small-stamp { position: absolute; right: 12px; bottom: -14px; font-size: 11px; background: var(--paper); }
 
+/* pochodzenie skilli (slajd „Twój podpis pod nakazem”) */
+.origin { gap: clamp(8px, 1.6vh, 16px); }
+.origin .film { font-size: clamp(28px, 6.4vw, 54px); }
+.who { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 12px; }
+.who div { border-top: 2px solid var(--mid); padding-top: 6px; min-width: 0; }
+.who .you { border-top-color: var(--acc); }
+.who dt { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--mid); }
+.who .you dt { color: var(--acc); }
+.who dd { font-family: var(--film); font-size: clamp(40px, 9vh, 84px); line-height: 1; margin-top: 4px; }
+.who .you dd { color: var(--acc); }
+.who .factory dd { color: var(--mid); }
+.who p { font-size: 11px; line-height: 1.35; color: #b9b5ad; margin-top: 4px; }
+.origin-bar { display: flex; height: 22px; border: 1px solid #444; }
+.origin-bar span { height: 100%; width: 0; transition: width 1s ease-out; border-right: 2px solid var(--ink); }
+.origin-bar span:last-child { border-right: 0; }
+.origin .library { background: var(--acc); }
+.origin .installed { background: repeating-linear-gradient(-45deg, var(--acc) 0 5px, #7d1218 5px 9px); }
+.origin .agent { background: var(--paper); }
+.origin .bundled { background: #4b4b4b; }
+.origin-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 11px; color: #b9b5ad; margin-top: -4px; }
+.origin-legend li { display: flex; align-items: center; gap: 6px; }
+.origin-legend i { width: 14px; height: 10px; flex: none; }
+.ev-label { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--mid); margin-bottom: 6px; }
+.tags { list-style: none; display: flex; flex-wrap: wrap; gap: 7px 8px; }
+.tags li {
+  display: inline-flex; flex-direction: column; max-width: 100%; min-width: 0;
+  background: #d9d1bf; color: var(--ink); padding: 4px 9px 4px 8px; border-left: 4px solid var(--acc);
+  font-size: 12px; line-height: 1.2; transform: rotate(-1.2deg);
+  opacity: 0; transition: opacity .4s, transform .5s cubic-bezier(.2,.8,.2,1);
+}
+.tags li:nth-child(even) { transform: rotate(1deg); }
+.in .tags li { opacity: 1; }
+.tags b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tags span { font-size: 10px; color: var(--acc); letter-spacing: .08em; text-transform: uppercase; font-weight: 700; }
+.tags .plugin { border-left-color: var(--ink); }
+.tags .plugin span { color: #4a4843; }
+.tags .more { background: transparent; color: var(--paper); border: 1px dashed var(--mid); justify-content: center; }
+.topused { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; font-size: 12px; }
+.topused > div { min-width: 0; }
+.topused ol { list-style: none; display: grid; gap: 3px; }
+.topused li { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dotted #444; padding-bottom: 2px; }
+.topused .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.topused .c { color: var(--mid); flex: none; }
+.topused > div:first-child .n { color: var(--acc); }
+.origin .foot { font-size: 11px; line-height: 1.4; color: var(--mid); }
+@media (max-width: 600px) {
+  .who { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .who dd { font-size: clamp(34px, 11vw, 48px); }
+  .who p { font-size: 10px; }
+  .topused { grid-template-columns: 1fr; gap: 8px; }
+  .tags li { font-size: 11px; }
+  .origin-legend { display: none; }
+}
+@media (max-height: 700px) {
+  .origin .foot { display: none; }
+}
+
 /* dots */
 .dots { position: fixed; right: 8px; top: 50%; transform: translateY(-50%); z-index: 60; display: grid; gap: 9px; }
 .dots a { display: block; width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--mid); background: transparent; }
@@ -223,10 +280,11 @@ html.static .chart .bar { transition: none; }
 @media (prefers-reduced-motion: reduce) {
   #deck { scroll-behavior: auto; }
   .grain, .beam, .hint { animation: none; }
-  .reveal, .case, .waffle i, .bars .fill, .stack span { transition: none !important; }
+  .reveal, .case, .waffle i, .bars .fill, .stack span, .origin-bar span, .tags li { transition: none !important; }
   .type.typing::after { animation: none; }
 }
-html.static .reveal, html.static .case, html.static .waffle i, html.static .bars .fill, html.static .stack span { transition: none !important; }
+html.static .reveal, html.static .case, html.static .waffle i, html.static .bars .fill, html.static .stack span,
+html.static .origin-bar span, html.static .tags li { transition: none !important; }
 html.static .grain, html.static .beam, html.static .hint { animation: none; }
 
 /* poza CSP-inline: komunikaty techniczne */

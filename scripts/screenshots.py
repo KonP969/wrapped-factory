@@ -4,7 +4,7 @@
 Użycie:
   python3 scripts/screenshots.py --url http://127.0.0.1:8799/youtube/ --out /tmp/shots/yt-desktop \
       --slides 25 --quiz 14 --size 1440,900
-  python3 scripts/screenshots.py --url http://127.0.0.1:8799/hermes/ --out /tmp/shots/h-mobile --slides 12 --quiz 11
+  python3 scripts/screenshots.py --url http://127.0.0.1:8799/hermes/ --out /tmp/shots/h-mobile --slides 13 --quiz 12
   python3 scripts/screenshots.py --url http://127.0.0.1:8799/ --out /tmp/shots/cat --single catalog --size 390,844
 Strony slajdów obsługują ?slide=N&static=1 (bez animacji, wszystko odsłonięte) i &reveal=1 (quiz).
 """

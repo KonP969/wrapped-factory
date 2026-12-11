@@ -14,7 +14,7 @@ pieczątka, slajd po slajdzie — budowane **lokalnie** z Twoich eksportów, jak
 | Showcase | Źródło | Slajdy |
 |---|---|---|
 | **YouTube Wrapped** | Google Takeout (historia YouTube, JSON) | 25: część I — całe akta (9), przerywnik „Rok 2026”, część II — rok (15: rytuał, quiz, kanał miesiąca, typ widza…) |
-| **Hermes Wrapped** | lokalna baza Hermes `state.db` (tylko odczyt) | 12: sezon pracy z agentem (narzędzia, modele, godziny, ty kontra automaty, typ detektywa) |
+| **Hermes Wrapped** | lokalna baza Hermes `state.db` (tylko odczyt) | 12–13: sezon pracy z agentem (narzędzia, modele, godziny, skąd się wzięły skille, ty kontra automaty, typ detektywa) |
 
 Przykład YouTube jest **fikcyjny** (oznaczony „DANE TESTOWE”, kanały bez linków do youtube.com).
 Teczka Hermes na publicznej stronie pokazuje prawdziwe agregaty autora, jeśli w repo jest
@@ -60,8 +60,24 @@ zero zewnętrznych zasobów — można ją wrzucić np. na GitHub Pages (jest `.
 ```bash
 cp ~/.hermes/state.db ~/kopia-state.db      # pracuj na kopii
 python3 scripts/build_showcase.py --hermes-db ~/kopia-state.db \
-    --hermes-skills-dir ~/.hermes/skills --out ~/hermes-wrapped-prywatne
+    --hermes-skills-dir ~/.hermes/skills --hermes-plugins-dir ~/.hermes/plugins \
+    --out ~/hermes-wrapped-prywatne
 ```
+
+**Pochodzenie skilli** (slajd „Twój podpis pod nakazem”, opcjonalny). Gdy katalog skilli ma pliki
+Hermesa `.bundled_manifest`, `.hub/lock.json` albo `.usage.json`, każdy *aktywny* skill (SKILL.md poza
+ukrytymi katalogami typu `.archive/`) trafia do dokładnie jednego kubełka — pierwsza pasująca reguła wygrywa:
+
+1. **zainstalowane** — wpis w `.hub/lock.json` albo `created_by: installed` w `.usage.json`;
+2. **fabryczne** — nazwa w `.bundled_manifest` (przyszły z Hermesem);
+3. **biblioteka** — nazwa w prywatnym pliku `--hermes-library-list` (jedna nazwa na linię; Twoja własna biblioteka skilli);
+4. **Hermes sam** — `created_by: agent`;
+5. bez `created_by`: autor we frontmatterze zawiera „Hermes” → Hermes sam; brak autora albo obcy autor → zainstalowane.
+
+Wtyczki z `--hermes-plugins-dir` liczą się osobno jako zainstalowane (pomijane są wtyczki dostawców
+z „directsdk”/„subscription” w nazwie). Do `data.json` trafiają tylko liczby, top 3 na kubełek, liczba
+skilli agenta zarchiwizowanych przez kuratora i pełna lista świadomie zainstalowanych — nigdy pełna
+lista biblioteki ani skilli agenta. Bez plików pochodzenia slajd znika (strona ma 12 slajdów).
 
 Baza jest otwierana w trybie `mode=ro`. Czytane są tylko kolumny wymienione w
 `adapters/hermes_state/extract.py` (metadane sesji, role i nazwy narzędzi) — nigdy treść wiadomości,
@@ -111,7 +127,7 @@ python3 -m unittest discover -s tests -v          # testy stron w Chromium pomij
 python3 scripts/build_showcase.py --out dist
 python3 -m http.server 8799 --bind 127.0.0.1 --directory dist &
 python3 scripts/screenshots.py --url http://127.0.0.1:8799/youtube/ --out /tmp/s/yt --slides 25 --quiz 14 --size 1440,900
-python3 scripts/screenshots.py --url http://127.0.0.1:8799/hermes/  --out /tmp/s/h  --slides 12 --quiz 11 --size 390,844
+python3 scripts/screenshots.py --url http://127.0.0.1:8799/hermes/  --out /tmp/s/h  --slides 13 --quiz 12 --size 390,844   # demo: 13 slajdów
 python3 scripts/contact_sheets.py --screens /tmp/s/yt --out evidence --prefix youtube-desktop --layout grid
 ```
 
@@ -125,7 +141,7 @@ Każda strona slajdów obsługuje `?static=1` (bez animacji), `?slide=N`, `?reve
 Wrapped Factory builds noir-styled, full-screen "Wrapped" recaps from your own exports, fully locally,
 as a static site (relative paths, meta CSP, no external requests, GitHub Pages-ready). Two showcases:
 **YouTube Wrapped** (Google Takeout JSON, 25 slides: all-time archive + current year) and
-**Hermes Wrapped** (a Hermes agent `state.db`, opened read-only, 12 slides). The demo uses fictional
+**Hermes Wrapped** (a Hermes agent `state.db`, opened read-only, 12 slides + an optional skill-provenance slide: skills you installed vs ones Hermes wrote itself vs bundled). The demo uses fictional
 fixture data: `python3 scripts/build_showcase.py --out dist`. The public site is built with
 `--published showcase`, which copies curated aggregate JSON (`showcase/hermes.json`) instead of a fixture
 and runs a structural publish guard; YouTube stays fictional. For your own data pass

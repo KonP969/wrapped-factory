@@ -12,6 +12,9 @@ data.json
 
 # showcase/: listy wykluczeń są prywatne (zawierają właśnie to, czego nie publikujemy)
 showcase/*_exclude.txt
+# lista nazw z prywatnej biblioteki skilli właściciela (--library-list) — prywatna
+showcase/hermes_library.txt
+showcase/*_library.txt
 showcase/private/
 
 # stara minimalna implementacja (zachowana lokalnie, poza historią)
