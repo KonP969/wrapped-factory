@@ -129,7 +129,7 @@ def write_skills(root: Path, rng: random.Random, plugins_out: Path | None = None
     (root / ".hub").mkdir(parents=True, exist_ok=True)
     (root / ".hub" / "lock.json").write_text(json.dumps(lock, indent=2), encoding="utf-8")
     for n, author, at, cnt in EXTERNAL:
-        _skill(root / "obce" / n, author)
+        _skill(root / n, author)  # zewnętrzne leżą na najwyższym poziomie
         usage[n] = {"created_by": None, "created_at": at, "state": "active", "use_count": cnt}
     for i, n in enumerate(AGENT):
         if i < len(AGENT) - 2:

@@ -317,14 +317,16 @@ def installed_plugins(plugins_dir: Path | None) -> list[str]:
 
 
 def classify_skill(name: str, *, hub: set, bundled: set, library: set,
-                   created_by, author: str | None) -> str:
+                   created_by, author: str | None, nested: bool = False) -> str:
     """One bucket per active skill. Precedence (first match wins):
       1. installed — in .hub/lock.json or usage created_by == 'installed'
       2. bundled   — listed in .bundled_manifest (shipped with Hermes)
       3. library   — in the owner's library list (--library-list)
       4. agent     — usage created_by == 'agent'
-      5. no created_by: author contains 'Hermes' → agent, otherwise (absent or
-         external author) → installed (an external skill the owner brought in).
+      5. no created_by: author contains 'Hermes' → agent; an explicit external author →
+         installed; no author → agent when the skill sits in a category directory
+         (skills/<category>/<name>/, where Hermes files the skills it writes), otherwise
+         installed (a top-level skill the owner brought in).
     """
     if name in hub or created_by == "installed":
         return "installed"
@@ -334,13 +336,14 @@ def classify_skill(name: str, *, hub: set, bundled: set, library: set,
         return "library"
     if created_by == "agent":
         return "agent"
-    if author and "hermes" in author.lower():
-        return "agent"
-    return "installed"
+    if author:
+        return "agent" if "hermes" in author.lower() else "installed"
+    return "agent" if nested else "installed"
 
 
 def skills_origin(skills_dir: Path | None, plugins_dir: Path | None = None,
-                  library_list: Path | None = None) -> dict | None:
+                  library_list: Path | None = None,
+                  extra_dirs: Sequence[Path] = ()) -> dict | None:
     """Who brought each active skill in: the owner (library/installed), Hermes itself
     (agent) or the Hermes release (bundled). None when the skills dir has no
     provenance files (.bundled_manifest, .hub/lock.json, .usage.json).
@@ -371,10 +374,32 @@ def skills_origin(skills_dir: Path | None, plugins_dir: Path | None = None,
         return v if isinstance(v, dict) else {}
 
     buckets: dict[str, list[str]] = {"library": [], "installed": [], "agent": [], "bundled": []}
+    seen: set[str] = set()
     for name, md in active_skills(skills_dir).items():
+        nested = md.parent.parent != skills_dir
         b = classify_skill(name, hub=set(hub_entries), bundled=bundled, library=library,
-                           created_by=u(name).get("created_by"), author=_frontmatter_author(md))
+                           created_by=u(name).get("created_by"), author=_frontmatter_author(md),
+                           nested=nested)
         buckets[b].append(name)
+        seen.add(name)
+    # Extra skill roots (e.g. ~/.agents/skills, ~/.claude/skills filled by `npx … skills install`)
+    # hold only skills the owner installed; one name counted once across all roots.
+    extra_dates: dict[str, str | None] = {}
+    for root in extra_dirs:
+        if not root or not Path(root).is_dir():
+            continue
+        for name, md in active_skills(Path(root)).items():
+            if name in seen:
+                continue
+            seen.add(name)
+            b = classify_skill(name, hub=set(hub_entries), bundled=bundled, library=library,
+                               created_by="installed", author=None)
+            buckets[b].append(name)
+            try:
+                extra_dates[name] = datetime.fromtimestamp(md.parent.stat().st_mtime,
+                                                           timezone.utc).strftime("%Y-%m-%d")
+            except OSError:
+                extra_dates[name] = None
 
     installed = []
     for name in buckets["installed"]:
@@ -382,8 +407,8 @@ def skills_origin(skills_dir: Path | None, plugins_dir: Path | None = None,
             e = hub_entries[name] if isinstance(hub_entries[name], dict) else {}
             installed.append({"name": name, "source": "hub", "installed_at": _date_only(e.get("installed_at"))})
         else:
-            installed.append({"name": name, "source": "external",
-                              "installed_at": _date_only(u(name).get("created_at"))})
+            when = extra_dates[name] if name in extra_dates else _date_only(u(name).get("created_at"))
+            installed.append({"name": name, "source": "external", "installed_at": when})
     plugins = installed_plugins(plugins_dir)
     installed += [{"name": p, "source": "plugin", "installed_at": None} for p in plugins]
     installed.sort(key=lambda r: (r["installed_at"] is None, r["installed_at"] or "", r["name"]))
@@ -424,7 +449,8 @@ def season_label(first: datetime | None, last: datetime | None) -> str:
 def extract(db_path: str, skills_dir: Path | None = None,
             denylist: Sequence[str] = (), tz_name: str = "Europe/Warsaw",
             edition: str | None = None, synthetic: bool = False,
-            plugins_dir: Path | None = None, library_list: Path | None = None) -> dict:
+            plugins_dir: Path | None = None, library_list: Path | None = None,
+            extra_skills_dirs: Sequence[Path] = ()) -> dict:
     tz = ZoneInfo(tz_name)
     uri = f"file:{Path(db_path).resolve()}?mode=ro"
     con = sqlite3.connect(uri, uri=True)
@@ -599,7 +625,7 @@ def extract(db_path: str, skills_dir: Path | None = None,
         "quiz": quiz,
         "archetype": derive_archetype(dict(by_source), top_tool, skill_manage),
     }
-    origin = skills_origin(skills_dir, plugins_dir, library_list)
+    origin = skills_origin(skills_dir, plugins_dir, library_list, extra_skills_dirs)
     if origin is not None:          # brak plików pochodzenia → brak klucza → brak slajdu
         out["skills_origin"] = origin
     return out
@@ -617,6 +643,9 @@ def main(argv=None) -> int:
     ap.add_argument("--library-list", metavar="FILE", default=None,
                     help="private file, one skill name per line = skills from your own library; "
                          "keep it out of git (e.g. showcase/hermes_library.txt); optional")
+    ap.add_argument("--extra-skills-dir", action="append", default=[], metavar="DIR",
+                    help="additional skill root with skills you installed yourself (e.g. "
+                         "~/.agents/skills); repeatable; optional")
     ap.add_argument("--tz", default="Europe/Warsaw")
     ap.add_argument("--edition", default=None, help="override the edition label")
     ap.add_argument("--synthetic", action="store_true", help="flag output as DANE TESTOWE")
@@ -641,7 +670,8 @@ def main(argv=None) -> int:
     data = extract(a.db, Path(a.skills_dir) if a.skills_dir else None,
                    deny, a.tz, a.edition, a.synthetic,
                    Path(a.plugins_dir) if a.plugins_dir else None,
-                   Path(a.library_list) if a.library_list else None)
+                   Path(a.library_list) if a.library_list else None,
+                   [Path(p) for p in a.extra_skills_dir])
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")

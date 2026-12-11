@@ -25,6 +25,7 @@ Przygotowanie `hermes.json` (na kopii bazy, prywatne frazy w pliku poza gitem):
 ```bash
 python3 -I adapters/hermes_state/extract.py --db ~/kopia/state.db --out showcase/hermes.json \
     --skills-dir ~/.hermes/skills --plugins-dir ~/.hermes/plugins \
+    --extra-skills-dir ~/.agents/skills --extra-skills-dir ~/.claude/skills \
     --library-list showcase/hermes_library.txt \
     --exclude-titles showcase/hermes_exclude.txt
 python3 scripts/publish_guard.py showcase/hermes.json --exclude-list showcase/hermes_exclude.txt
@@ -32,6 +33,10 @@ python3 scripts/publish_guard.py showcase/hermes.json --exclude-list showcase/he
 
 `--skills-dir` + pliki pochodzenia Hermesa (`.bundled_manifest`, `.hub/lock.json`, `.usage.json`) dają
 klucz `skills_origin` i slajd „Twój podpis pod nakazem” (strona ma wtedy 13 slajdów, katalog liczy to sam).
+`--extra-skills-dir` (można powtarzać) wskazuje dodatkowe katalogi skilli zainstalowanych ręcznie, np. przez
+`npx … skills install` — wszystko stamtąd liczy się jako „zainstalowane na polecenie” (data = data katalogu).
+Skill bez metryki i bez autora: w katalogu kategorii (`skills/<kategoria>/<nazwa>/`) → napisał go Hermes,
+na najwyższym poziomie → przyniesiony z zewnątrz.
 `--plugins-dir` dolicza wtyczki (bez wtyczek dostawców: „directsdk”/„subscription” w nazwie).
 `--library-list` to prywatny plik (jedna nazwa skilla na linię) z nazwami skilli z własnej biblioteki
 autora — leży w `showcase/hermes_library.txt`, który jest w `.gitignore`. Do JSON-a trafiają tylko liczby,

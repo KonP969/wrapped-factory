@@ -110,7 +110,9 @@ class DemoBuild(unittest.TestCase):
             self.assertEqual(dom.count('class="slide'), 13)
             self.assertIn('id="s-origin"', dom)
             self.assertIn("pod nakazem", dom)
-            self.assertRegex(dom, r'id="origin-tags"><li class="hub"')
+            self.assertRegex(dom, r'id="origin-tags"><li class="(hub|external|plugin)"')
+            # różne instalacje (różne daty / wtyczki) nie są sklejane w jeden tag „×N”
+            self.assertNotRegex(dom, r'<b>(obcy|hub|wtyczka)[^<]*×')
             self.assertRegex(dom, r'id="origin-bar"[^>]*><span class="library"')
             self.assertIn("DANE TESTOWE", dom)
             self.assertNotRegex(dom, r'id="testdata"[^>]*hidden')

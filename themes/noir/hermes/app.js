@@ -239,13 +239,29 @@
     bar.setAttribute("aria-label", parts.map(([, v, l]) => `${l}: ${fmt(v)}`).join(", "));
     // dowody: świadomie sprowadzone skille i wtyczki, chronologicznie
     const ul = $("#origin-tags");
-    const limit = innerWidth < 600 ? 6 : 10;
-    const list = o.installed || [];
+    const limit = innerWidth < 600 ? 6 : 12;
+    // jedna nazwa = jeden dowód (skill z huba i wtyczka o tej samej nazwie), rodziny pakietów
+    // („hyperframes-*” ×8) zwinięte w jeden tag, najświeższe instalacje na początku
+    const byName = new Map();
+    for (const it of o.installed || []) if (!byName.has(it.name) || (!byName.get(it.name).installed_at && it.installed_at)) byName.set(it.name, it);
+    // pakiet = ≥3 skille z tym samym prefiksem zainstalowane tego samego dnia (wtyczek nie łączymy)
+    const fam = (it) => it.source === "plugin" || !it.installed_at ? null : `${it.name.split("-")[0]}|${it.installed_at}`;
+    const famSize = {};
+    for (const it of byName.values()) { const f = fam(it); if (f) famSize[f] = (famSize[f] || 0) + 1; }
+    const grouped = new Map();
+    for (const it of byName.values()) {
+      const f = fam(it), key = f && famSize[f] >= 3 ? it.name.split("-")[0] : it.name;
+      const g = grouped.get(key);
+      if (g) { g.n += 1; if ((it.installed_at || "") > (g.installed_at || "")) g.installed_at = it.installed_at; }
+      else grouped.set(key, { ...it, name: key, n: 1 });
+    }
+    const list = [...grouped.values()].sort((a, b) =>
+      (b.installed_at || "0000") < (a.installed_at || "0000") ? -1 : (b.installed_at || "0000") > (a.installed_at || "0000") ? 1 : a.name.localeCompare(b.name));
     list.slice(0, limit).forEach((it, i) => {
       const li = el("li", { class: it.source });
       li.style.transitionDelay = `${0.4 + i * 0.06}s`;
       li.innerHTML = `<b></b><span></span>`;
-      $("b", li).textContent = it.name;
+      $("b", li).textContent = it.n > 1 ? `${it.name} ×${it.n}` : it.name;
       $("span", li).textContent = it.source === "plugin" ? "wtyczka"
         : (it.installed_at ? it.installed_at.slice(5).split("-").reverse().join(".") : "bez daty")
           + (it.source === "hub" ? " · hub" : "");

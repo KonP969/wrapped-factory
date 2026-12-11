@@ -266,6 +266,35 @@ class SkillsOriginTest(unittest.TestCase):
         self.assertEqual(c("n2", created_by=None, author=None, **kw), "installed")
         self.assertEqual(c("n3", created_by=None, author="Obcy Autor", **kw), "installed")
 
+    def test_untracked_skill_in_category_dir_is_agent(self):
+        """Bez created_by i bez autora: skill w katalogu kategorii pisze Hermes (agent),
+        skill na najwyższym poziomie to coś przyniesionego z zewnątrz (installed)."""
+        c = extract.classify_skill
+        kw = dict(hub=set(), bundled=set(), library=set(), created_by=None, author=None)
+        self.assertEqual(c("w-kategorii", nested=True, **kw), "agent")
+        self.assertEqual(c("na-wierzchu", nested=False, **kw), "installed")
+        self.assertEqual(c("obcy-w-kategorii", nested=True, hub=set(), bundled=set(), library=set(),
+                           created_by=None, author="Jan Obcy"), "installed")
+
+    def test_extra_skill_dirs_count_as_installed(self):
+        """Skille z dodatkowych katalogów (np. ~/.agents/skills z `npx … skills install`)
+        to świadome instalacje; ta sama nazwa w dwóch katalogach liczy się raz."""
+        self.skill("fab1", "Hermes Agent")
+        (self.skills / "kat" / "domowy").mkdir(parents=True)
+        (self.skills / "kat" / "domowy" / "SKILL.md").write_text("---\nname: domowy\n---\n")
+        self.write(manifest=["fab1"], usage={})
+        extra1, extra2 = self.d / "agents-skills", self.d / "claude-skills"
+        for root in (extra1, extra2):
+            for n in ("pakiet-a", "pakiet-b"):
+                (root / n).mkdir(parents=True)
+                (root / n / "SKILL.md").write_text(f"---\nname: {n}\n---\n")
+        o = extract.skills_origin(self.skills, extra_dirs=[extra1, extra2])
+        self.assertEqual(o["counts"]["installed"], 2)
+        self.assertEqual(o["counts"]["agent"], 1)
+        names = [r["name"] for r in o["installed"]]
+        self.assertEqual(sorted(names), ["pakiet-a", "pakiet-b"])
+        self.assertTrue(all(r["source"] == "external" and r["installed_at"] for r in o["installed"]))
+
     def test_buckets_plugins_and_dates(self):
         for n in ("fab1", "fab2"):
             self.skill(n, "Hermes Agent")
@@ -307,11 +336,12 @@ class SkillsOriginTest(unittest.TestCase):
         for hidden in ("directsdk", "subscription", "zarchiwizowany", "kurator", "ukryty", "lib2", "autorski",
                        "nie-zainstalowany", "fab1"):
             self.assertNotIn(hidden, raw)
-        # bez listy biblioteki lib1 (autor z „Hermes”) trafia do agenta, lib2 (bez autora) do zainstalowanych
+        # bez listy biblioteki lib1 (autor z „Hermes”) i lib2 (bez autora, w katalogu kategorii)
+        # trafiają do agenta
         o2 = extract.skills_origin(self.skills)
         self.assertEqual(o2["counts"]["library"], 0)
-        self.assertEqual(o2["counts"]["agent"], 3)
-        self.assertEqual(o2["counts"]["installed"], 3)
+        self.assertEqual(o2["counts"]["agent"], 4)
+        self.assertEqual(o2["counts"]["installed"], 2)
         self.assertEqual(o2["counts"]["installed_plugins"], 0)
 
     def test_top_used_capped_at_three_and_no_full_lists(self):
