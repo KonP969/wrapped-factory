@@ -21,6 +21,7 @@ HOME = str(Path.home())
 CANDIDATES = [
     # headless-shell honours --window-size exactly (new headless clamps width to >=500px)
     HOME + "/.cache/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell",
+    HOME + "/.cache/ms-playwright/chromium_headless_shell-*/chrome-linux/headless_shell",
     HOME + "/.cache/ms-playwright/chromium-*/chrome-linux64/chrome",
 ]
 

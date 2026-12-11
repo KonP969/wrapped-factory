@@ -16,5 +16,9 @@ jobs:
       - name: Headless Chromium for page tests
         run: |
           npx -y playwright@1.49.0 install --with-deps chromium-headless-shell
+          echo "WF_CHROME=$(find ~/.cache/ms-playwright -type f \( -name headless_shell -o -name chrome-headless-shell \) | head -1)" >> "$GITHUB_ENV"
       - name: Tests
-        run: python3 -m unittest discover -s tests -v
+        run: |
+          echo "Chrome: $WF_CHROME"
+          test -x "$WF_CHROME"
+          python3 -m unittest discover -s tests -v
