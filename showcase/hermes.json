@@ -8,24 +8,24 @@
     "last": "2026-12-11"
   },
   "totals": {
-    "sessions": 2619,
+    "sessions": 2626,
     "days_active": 98,
-    "user_messages": 3695,
-    "assistant_messages": 32372,
-    "tool_calls": 48019,
+    "user_messages": 3701,
+    "assistant_messages": 32446,
+    "tool_calls": 48099,
     "human_sessions": 60,
-    "titled_sessions": 341
+    "titled_sessions": 342
   },
   "by_source": [
     {
       "source": "cron",
       "label": "Automaty (cron)",
-      "count": 1854
+      "count": 1860
     },
     {
       "source": "subagent",
       "label": "Podwładni (subagenci)",
-      "count": 559
+      "count": 560
     },
     {
       "source": "oneshot",
@@ -60,8 +60,8 @@
   ],
   "crews": {
     "human": 60,
-    "cron": 1854,
-    "subagent": 559,
+    "cron": 1860,
+    "subagent": 560,
     "other": 146
   },
   "per_month": [
@@ -88,7 +88,7 @@
     {
       "key": "2026-12",
       "label": "gru",
-      "count": 1588
+      "count": 1595
     }
   ],
   "busiest_day": {
@@ -115,8 +115,8 @@
     166,
     175,
     188,
-    294,
-    320,
+    295,
+    323,
     172,
     151,
     217,
@@ -141,8 +141,8 @@
     139,
     134,
     133,
-    187,
-    155,
+    191,
+    158,
     122,
     142,
     120,
@@ -169,7 +169,7 @@
     },
     {
       "label": "pt",
-      "count": 358
+      "count": 365
     },
     {
       "label": "sob",
@@ -183,15 +183,15 @@
   "top_tools": [
     {
       "name": "read_file",
-      "count": 13652
+      "count": 13661
     },
     {
       "name": "terminal",
-      "count": 11096
+      "count": 11141
     },
     {
       "name": "patch",
-      "count": 4003
+      "count": 4008
     },
     {
       "name": "skill_view",
@@ -203,11 +203,11 @@
     },
     {
       "name": "execute_code",
-      "count": 3488
+      "count": 3496
     },
     {
       "name": "write_file",
-      "count": 2821
+      "count": 2822
     },
     {
       "name": "todo",
@@ -217,8 +217,8 @@
   "models": [
     {
       "family": "Claude Opus",
-      "sessions": 1196,
-      "share": 0.457
+      "sessions": 1203,
+      "share": 0.458
     },
     {
       "family": "GPT Sol",
@@ -252,17 +252,17 @@
     }
   ],
   "tokens": {
-    "input_tokens": 141607607,
-    "output_tokens": 15236284,
-    "cache_read_tokens": 2460408247
+    "input_tokens": 141608112,
+    "output_tokens": 15298081,
+    "cache_read_tokens": 2473540189
   },
   "longest_human": {
-    "title": "Projektowanie wieloagentowego zespołu automatyzacji",
-    "redacted": false,
-    "messages": 264,
-    "tool_calls": 152,
-    "source": "telegram",
-    "date": "30 sierpnia 2026",
+    "title": "[akta utajnione]",
+    "redacted": true,
+    "messages": 307,
+    "tool_calls": 148,
+    "source": "discord",
+    "date": "5 grudnia 2026",
     "minutes": null
   },
   "skill_manage_calls": 231,
@@ -319,12 +319,12 @@
   ],
   "quiz": {
     "options": [
-      "read_file",
       "patch",
-      "execute_code"
+      "execute_code",
+      "read_file"
     ],
     "answer": "read_file",
-    "answer_count": 13652
+    "answer_count": 13661
   },
   "archetype": {
     "key": "cron",
@@ -341,5 +341,157 @@
       "human": 0.024
     },
     "rule": "największy udział: cron (75%), drugi: subagent (23%)"
+  },
+  "skills_origin": {
+    "counts": {
+      "library": 46,
+      "installed": 15,
+      "installed_plugins": 4,
+      "agent": 36,
+      "bundled": 29
+    },
+    "installed": [
+      {
+        "name": "hyperframes",
+        "source": "external",
+        "installed_at": "2026-08-18"
+      },
+      {
+        "name": "hyperframes-animation",
+        "source": "external",
+        "installed_at": "2026-08-18"
+      },
+      {
+        "name": "hyperframes-audio",
+        "source": "external",
+        "installed_at": "2026-08-18"
+      },
+      {
+        "name": "hyperframes-cli",
+        "source": "external",
+        "installed_at": "2026-08-18"
+      },
+      {
+        "name": "hyperframes-core",
+        "source": "external",
+        "installed_at": "2026-08-18"
+      },
+      {
+        "name": "hyperframes-creative",
+        "source": "external",
+        "installed_at": "2026-08-18"
+      },
+      {
+        "name": "hyperframes-keyframes",
+        "source": "external",
+        "installed_at": "2026-08-18"
+      },
+      {
+        "name": "hyperframes-registry",
+        "source": "external",
+        "installed_at": "2026-08-18"
+      },
+      {
+        "name": "media-use",
+        "source": "external",
+        "installed_at": "2026-08-18"
+      },
+      {
+        "name": "motion-graphics",
+        "source": "external",
+        "installed_at": "2026-08-18"
+      },
+      {
+        "name": "notebooklm",
+        "source": "external",
+        "installed_at": "2026-11-03"
+      },
+      {
+        "name": "watch",
+        "source": "external",
+        "installed_at": "2026-11-03"
+      },
+      {
+        "name": "reverse-engineer-anything",
+        "source": "hub",
+        "installed_at": "2026-11-04"
+      },
+      {
+        "name": "humanizer",
+        "source": "hub",
+        "installed_at": "2026-12-01"
+      },
+      {
+        "name": "planning-with-files",
+        "source": "hub",
+        "installed_at": "2026-12-03"
+      },
+      {
+        "name": "claude-video",
+        "source": "plugin",
+        "installed_at": null
+      },
+      {
+        "name": "hermes-achievements",
+        "source": "plugin",
+        "installed_at": null
+      },
+      {
+        "name": "planning-with-files",
+        "source": "plugin",
+        "installed_at": null
+      },
+      {
+        "name": "superpowers",
+        "source": "plugin",
+        "installed_at": null
+      }
+    ],
+    "top_used": {
+      "library": [
+        {
+          "name": "self-verify-before-handoff",
+          "use_count": 374
+        },
+        {
+          "name": "general-research",
+          "use_count": 78
+        },
+        {
+          "name": "stop-slop-pl",
+          "use_count": 43
+        }
+      ],
+      "installed": [
+        {
+          "name": "hyperframes-creative",
+          "use_count": 9
+        },
+        {
+          "name": "hyperframes-animation",
+          "use_count": 6
+        },
+        {
+          "name": "hyperframes-cli",
+          "use_count": 6
+        }
+      ],
+      "agent": [
+        {
+          "name": "task-scoped-code-review",
+          "use_count": 521
+        },
+        {
+          "name": "command-verification",
+          "use_count": 470
+        },
+        {
+          "name": "subagent-crew-plan-execution",
+          "use_count": 212
+        }
+      ]
+    },
+    "agent_archived": 20,
+    "rule": "Twoje = skille z Twojej biblioteki i te zainstalowane na Twoje polecenie (z huba albo od obcego autora); Hermes sam = napisane przez agenta; fabryczne = przyszły razem z Hermesem. Każdy aktywny skill liczony raz, przy konflikcie: zainstalowane > fabryczne > biblioteka > agent."
   }
 }
