@@ -1,12 +1,12 @@
 /* GitHub Wrapped — noir: czerń, papier, jeden akcent. Ta sama typografia, ziarno i winieta co
-   Hermes/YouTube; odcień teczki GitHub: akcent przesunięty od czerwieni pieczątki ku miedzi
-   (oksydowany tusz), papier odrobinę chłodniejszy. Zmiana celowo subtelna — tylko zmienne poniżej. */
+   Hermes/YouTube; odcień teczki GitHub: stalowy błękit (nawiązanie do portalu), chłodniejszy papier
+   i ciemne tła z kroplą granatu. Zmiana celowo subtelna — tylko zmienne poniżej. */
 :root {
   --ink: #0b0b0b;
-  --paper: #ebe9e3;
-  --mid: #8a8780;
-  --acc: #c4502c;
-  --manila: #d6d1c4;
+  --paper: #e7eaed;
+  --mid: #848b93;
+  --acc: #4f8fc9;
+  --manila: #d3d8dd;
   --film: "Didot", "Bodoni 72", "Bodoni MT", "Playfair Display", Georgia, "DejaVu Serif", serif;
   --mono: "Courier Prime", "Courier New", Courier, "DejaVu Sans Mono", ui-monospace, monospace;
   --pad: clamp(20px, 6vw, 56px);
@@ -32,7 +32,7 @@ body { font-family: var(--mono); -webkit-font-smoothing: antialiased; }
   max-width: 100vw;
 }
 .slide > * { max-width: 720px; width: 100%; margin-inline: auto; position: relative; z-index: 2; }
-.heavy { background: radial-gradient(120% 80% at 70% 0%, #222 0%, var(--ink) 60%); color: var(--paper); }
+.heavy { background: radial-gradient(120% 80% at 70% 0%, #1d2530 0%, #0a0c10 60%); color: var(--paper); }
 .calm  { background: var(--paper); color: var(--ink); }
 .calm .note, .calm dt { color: #4a4843; }
 

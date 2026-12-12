@@ -34,7 +34,7 @@ a { color: inherit; }
 
 /* odcienie teczek — tylko zmienne; Hermes = :root bez zmian */
 [data-tint="youtube"] { --acc: #cc2b2b; --paper: #efe8dc; --aged: #e5d7bd; }
-[data-tint="github"]  { --acc: #c4502c; --paper: #ebe9e3; --aged: #dfdbd0; }
+[data-tint="github"]  { --acc: #4f8fc9; --paper: #e7eaed; --aged: #d8dde2; }
 
 /* slajdy */
 .slide {
