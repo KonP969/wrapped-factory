@@ -339,12 +339,18 @@ class Hues(unittest.TestCase):
         self.assertNotEqual(g["acc"], y["acc"])
         for k in ("ink", "mid", "film", "mono", "pad"):
             self.assertEqual(h[k], y[k], k)
+        for k in ("ink", "film", "mono", "pad"):   # GitHub: szarość może być chłodniejsza
             self.assertEqual(h[k], g[k], k)
 
         def rgb(x):
             return [int(x[i:i + 2], 16) for i in (1, 3, 5)]
-        for other in (y, g):                      # subtelnie: papier prawie ten sam
-            self.assertLess(max(abs(a - b) for a, b in zip(rgb(other["paper"]), rgb(h["paper"]))), 10)
+        # YouTube subtelnie; GitHub z wyraźną domieszką błękitu (nawiązanie do portalu)
+        self.assertLess(max(abs(a - b) for a, b in zip(rgb(y["paper"]), rgb(h["paper"]))), 10)
+        self.assertLess(max(abs(a - b) for a, b in zip(rgb(g["paper"]), rgb(h["paper"]))), 16)
+        r, _, b = rgb(g["acc"])
+        self.assertGreater(b, r + 40, "akcent GitHub ma być niebieski")
+        pr, _, pb = rgb(g["paper"])
+        self.assertGreater(pb, pr, "papier GitHub chłodniejszy (niebieskawy)")
         cat = (THEME / "catalog" / "style.css").read_text(encoding="utf-8")
         self.assertIn(f'[data-tint="youtube"] {{ --acc: {y["acc"]}; --paper: {y["paper"]};', cat)
         self.assertIn(f'[data-tint="github"]  {{ --acc: {g["acc"]}; --paper: {g["paper"]};', cat)
