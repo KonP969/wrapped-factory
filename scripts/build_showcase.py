@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
-"""Wrapped Factory — buduje statyczną stronę: katalog + YouTube Wrapped + Hermes Wrapped.
+"""Wrapped Factory — buduje statyczną stronę: katalog + YouTube Wrapped + Hermes Wrapped + GitHub Wrapped.
 
 Demo (dane fikcyjne, generowane w katalogu tymczasowym):
   python3 scripts/build_showcase.py --out dist
 
 Publikacja (GitHub Pages): kuratorowane agregaty z showcase/ zamiast fixture'ów:
   python3 scripts/build_showcase.py --published showcase --out dist
-  showcase/youtube.json, showcase/hermes.json — gotowe data.json z ekstraktorów; brak pliku → fixture.
+  showcase/youtube.json, showcase/hermes.json, showcase/github.json — gotowe data.json z ekstraktorów;
+  brak pliku → fixture.
   Każdy plik i cały wynik przechodzą scripts/publish_guard.py (fail-closed).
 
 Własne dane (katalog wyjściowy POZA repozytorium, pusty albo nieistniejący):
   python3 scripts/build_showcase.py --youtube ~/takeout.zip --out ~/wrapped-prywatne
   python3 scripts/build_showcase.py --hermes-db ~/kopia/state.db [--hermes-skills-dir DIR] \
       [--hermes-plugins-dir DIR] [--hermes-library-list FILE] --out ~/hermes-prywatne
+  python3 scripts/build_showcase.py --github-user LOGIN [--github-exclude-repos FILE] --out ~/github-prywatne
+  python3 scripts/build_showcase.py --github-input ~/gh-zrzut --out ~/github-prywatne   # zrzut z extract.py --dump
 
-Wynik: OUT/index.html (katalog), OUT/make-*.html (instrukcje), OUT/youtube/ i/lub OUT/hermes/
+Wynik: OUT/index.html (katalog), OUT/make-*.html (instrukcje), OUT/youtube/, OUT/hermes/ i/lub OUT/github/
 (index.html, app.js, style.css, data.json). Wyłącznie ścieżki względne, zero zewnętrznych
 zasobów, CSP w <meta> — działa z GitHub Pages albo `python3 -m http.server`.
 
@@ -41,6 +44,9 @@ import publish_guard as guard  # noqa: E402
 THEME = REPO / "themes" / "noir"
 YT_ADAPTER = REPO / "adapters" / "youtube_takeout"
 HERMES_ADAPTER = REPO / "adapters" / "hermes_state"
+GH_ADAPTER = REPO / "adapters" / "github_public"
+KINDS = ("youtube", "hermes", "github")
+ROMANS = ("I", "II", "III")
 BUILD_MARKER = ".wrapped-factory-demo"
 DEMO_YEAR = 2026
 PAGE_FILES = ("index.html", "app.js", "style.css")
@@ -128,16 +134,35 @@ def build_hermes(work: Path, out: Path, db: Path | None, skills: Path | None, tz
     return copy_page("hermes", out / "hermes", data)
 
 
+def build_github(work: Path, out: Path, user: str | None, dump: Path | None, year: int | None, tz: str,
+                 excl: dict | None = None) -> dict:
+    """Demo: syntetyczny zrzut z make_fixture.py; własne: --github-user (sieć) albo --github-input (zrzut)."""
+    if user is None and dump is None:
+        dump = work / "github-fixture"
+        run([GH_ADAPTER / "make_fixture.py", "--out", dump])
+        year = DEMO_YEAR
+    data = work / "github-data.json"
+    args = [GH_ADAPTER / "extract.py", *((["--user", user]) if user else ["--input", dump]), "--out", data, "--tz", tz]
+    if year:
+        args += ["--year", str(year)]
+    if (excl or {}).get("github_repos"):
+        args += ["--exclude-repos", excl["github_repos"]]
+    print(run(args))
+    return copy_page("github", out / "github", data)
+
+
 def short_num(n: int) -> str:
     return str(n) if n < 1000 else f"{n / 1000:.1f}k".replace(".", ",").replace(",0k", "k")
 
 
-def years_svg(d: dict) -> str:
-    """Dowód A: filmy rok po roku (całe archiwum) — statyczny SVG, kolory w CSS."""
-    rows = [r for r in d.get("per_year") or [] if isinstance(r, dict)]
+def years_svg(d: dict, rows: list | None = None, what: str = "Filmy") -> str:
+    """Dowód A: filmy (albo commity) rok po roku (całe archiwum) — statyczny SVG, kolory w CSS."""
+    rows = [r for r in (d.get("per_year") if rows is None else rows) or [] if isinstance(r, dict)]
     if not rows:
         return ""
     step, bw, h = 44, 30, 200
+    if len(rows) <= 5:                     # mało lat (GitHub): szersze słupki, ta sama wysokość
+        step, bw = 64, 40
     top = max(r["count"] for r in rows) or 1
     peak = max(rows, key=lambda r: (r["count"], -r["year"]))["year"]
     partial = (d.get("range") or {}).get("mode") == "year" and not str((d.get("range") or {}).get("last", "")).endswith("12-31")
@@ -154,7 +179,7 @@ def years_svg(d: dict) -> str:
                    f'<text class="val" x="{x + bw / 2:g}" y="{h - bh - 7}">{short_num(r["count"])}</text>'
                    f'<text class="lbl" x="{x + bw / 2:g}" y="{h + 20}">\u2019{str(r["year"])[2:]}</text>')
     w = len(rows) * step
-    label = f"Filmy rok po roku, {rows[0]['year']}–{rows[-1]['year']}"
+    label = f"{what} rok po roku, {rows[0]['year']}–{rows[-1]['year']}"
     return (f'<svg class="years-svg" viewBox="0 -24 {w} {h + 54}" role="img" aria-label="{html.escape(label)}">'
             f'<line class="axis" x1="0" y1="{h}" x2="{w}" y2="{h}"/>{"".join(out)}</svg>')
 
@@ -186,10 +211,11 @@ STAMPS = {"synthetic": "Dane testowe", "published": "Ściśle jawne", "own": "Ś
 
 
 def folder(*, anchor, roman, tab, paper, kicker, title, mode, desc, stats, meta, show, make, exhibit,
-           ex_label, ex_caption, ex_stamp) -> str:
+           ex_label, ex_caption, ex_stamp, tint=None) -> str:
     dl = "\n".join(f'          <div><dt>{html.escape(k)}</dt><dd class="num">{html.escape(v)}</dd></div>'
                     for k, v in stats)
-    return f"""  <section class="slide heavy case" id="{anchor}" aria-label="Teczka {roman}: {html.escape(title)}">
+    tint_attr = f' data-tint="{tint}"' if tint else ""
+    return f"""  <section class="slide heavy case" id="{anchor}"{tint_attr} aria-label="Teczka {roman}: {html.escape(title)}">
     <p class="part mono">● Teczka {roman} · {html.escape(title)}</p>
     <article class="teczka {paper}">
       <p class="tab mono">{html.escape(tab)}</p>
@@ -236,7 +262,7 @@ def youtube_card(d: dict, mode: str, roman: str = "I") -> str:
                (f"w {d.get('period_label', '')}", fmt((d.get("totals") or {}).get("videos", 0))),
                ("rok do roku", yoy)],
         meta="25 slajdów · część I: całe akta · część II: rok",
-        show="youtube/", make="make-youtube.html", exhibit=years_svg(d),
+        show="youtube/", make="make-youtube.html", exhibit=years_svg(d), tint="youtube",
         ex_label=f"Dowód A · filmy rok po roku", ex_stamp="Nr 1",
         ex_caption=(f"Rekordowy rok: <b>{html.escape(str(py.get('year', '—')))}</b> · "
                     f"{fmt(py.get('count', 0))} filmów.") if py else "")
@@ -265,23 +291,59 @@ def hermes_card(d: dict, mode: str, roman: str = "II") -> str:
                    + (f" · rekord: {fmt(b['count'])} sesji jednego dnia." if b.get("count") else "."))
 
 
+GITHUB_SLIDES = 12
+
+
+def slides_of(kind: str, d: dict) -> int:
+    return {"youtube": 25, "github": GITHUB_SLIDES}.get(kind) or hermes_slides(d)
+
+
+def github_card(d: dict, mode: str, roman: str = "III") -> str:
+    a = d.get("all_time") or {}
+    at, t = a.get("totals") or {}, d.get("totals") or {}
+    fy, ly = a.get("first_year", "?"), a.get("last_year", "?")
+    py = a.get("peak_year") or {}
+    top = (a.get("top_repos") or [{}])[0]
+    return folder(
+        anchor="gh", roman=roman, tab=f"Teczka {roman} · nr GH/{str(fy)[2:]}–{str(ly)[2:]}", paper="fresh",
+        kicker=f"Akta jawne · publiczne repozytoria · {fy}–{ly}", title="GitHub Wrapped", mode=mode,
+        desc=(f"Wyłącznie publiczne repozytoria (bez prywatnych i forków): kronika commitów od {fy}, "
+              f"podejrzany nr 1, języki zeznań, godziny i serie, repo miesiąca w {d.get('year', '')}, "
+              "quiz i typ programisty."),
+        stats=[("commitów w aktach", fmt(at.get("commits", 0))), ("publicznych repo", fmt(at.get("repos", 0))),
+               (f"w {d.get('year', '')}", fmt(t.get("commits", 0)))],
+        meta=f"{GITHUB_SLIDES} slajdów · całe jawne archiwum + rok {d.get('year', '')}",
+        show="github/", make="make-github.html",
+        exhibit=years_svg(d, a.get("per_year"), "Commity"), tint="github",
+        ex_label="Dowód C · commity rok po roku", ex_stamp="Jawne",
+        ex_caption=((f"Rekordowy rok: <b>{html.escape(str(py.get('year', '—')))}</b> · {fmt(py.get('count', 0))} commitów"
+                     if py else "Commity rok po roku")
+                    + (f" · najgrubsza teczka: <b>{html.escape(str(top['name']))}</b>." if top.get("name") else ".")))
+
+
+CARDS = {"youtube": youtube_card, "hermes": hermes_card, "github": github_card}
+NAMES = {"youtube": "YouTube", "hermes": "Hermes", "github": "GitHub"}
+
+
 def cover_stats(parts: dict) -> str:
-    rows = [("teczek", str(len(parts))), ("slajdów", str(sum(25 if k == "youtube" else hermes_slides(parts[k]) for k in parts)))]
+    rows = [("teczek", str(len(parts))), ("slajdów", str(sum(slides_of(k, parts[k]) for k in parts)))]
     if "youtube" in parts:
         rows.append(("filmów w aktach", fmt(((parts["youtube"].get("all_time") or {}).get("totals") or {}).get("videos", 0))))
     if "hermes" in parts:
         rows.append(("sesji z agentem", fmt((parts["hermes"].get("totals") or {}).get("sessions", 0))))
+    if "github" in parts:
+        rows.append(("commitów jawnych", fmt(((parts["github"].get("all_time") or {}).get("totals") or {}).get("commits", 0))))
     return "\n".join(f'      <div><dt>{k}</dt><dd class="num">{v}</dd></div>' for k, v in rows)
 
 
 def toc(parts: dict) -> str:
     out = []
-    for roman, k in zip(("I", "II"), parts):
+    for roman, k in zip(ROMANS, parts):
         d = parts[k]
-        if k == "youtube":
+        if k in ("youtube", "github"):
             a = d.get("all_time") or {}
-            out.append(f'      <li><a href="#yt"><span>Teczka {roman}</span> YouTube Wrapped '
-                       f'<b>{a.get("first_year", "")}–{a.get("last_year", "")}</b></a></li>')
+            out.append(f'      <li><a href="#{"yt" if k == "youtube" else "gh"}"><span>Teczka {roman}</span> '
+                       f'{NAMES[k]} Wrapped <b>{a.get("first_year", "")}–{a.get("last_year", "")}</b></a></li>')
         else:
             out.append(f'      <li><a href="#hermes"><span>Teczka {roman}</span> Hermes Wrapped '
                        f'<b>{html.escape(str(d.get("edition", "")))}</b></a></li>')
@@ -289,11 +351,11 @@ def toc(parts: dict) -> str:
 
 
 def write_catalog(out: Path, parts: dict, modes: dict) -> None:
-    """parts: {"youtube": data, "hermes": data} (kolejność = kolejność teczek); modes: klucz → synthetic|published|own."""
+    """parts: {"youtube": …, "hermes": …, "github": …} (kolejność = kolejność teczek); modes: klucz → synthetic|published|own."""
     tpl = (THEME / "catalog" / "index.html").read_text(encoding="utf-8")
     vals = set(modes.values())
     today = datetime.now().strftime("%Y-%m-%d")
-    names = {"youtube": "YouTube", "hermes": "Hermes"}
+    names = NAMES
     if vals == {"synthetic"}:
         stamp, kicker = STAMPS["synthetic"], "Archiwum WF · przykładowe akta"
         lede = ("Pełnoekranowe podsumowania w stylu filmu noir, slajd po slajdzie. Teczki poniżej to "
@@ -308,22 +370,32 @@ def write_catalog(out: Path, parts: dict, modes: dict) -> None:
                 f"Zbudowano {today}.")
     else:
         stamp, kicker = STAMPS["published"], "Archiwum WF · akta odtajnione"
-        real = [names[k] for k, m in modes.items() if m == "published"]
+        real_k = [k for k, m in modes.items() if m == "published"]
+        real = [names[k] for k in real_k]
         fict = [names[k] for k, m in modes.items() if m == "synthetic"]
-        lede = (f"Pełnoekranowe podsumowania w stylu filmu noir, slajd po slajdzie. Teczka {' i '.join(real)} "
+        lede = (f"Pełnoekranowe podsumowania w stylu filmu noir, slajd po slajdzie. "
+                f"{'Teczki' if len(real) > 1 else 'Teczka'} {' i '.join(real)} "
                 f"to <b>prawdziwe akta autora</b>")
-        lede += (f"; teczka {' i '.join(fict)} to przykład na <b>fikcyjnych danych</b>." if fict else ".")
+        lede += (f"; {'teczki' if len(fict) > 1 else 'teczka'} {' i '.join(fict)} to przykład na "
+                 "<b>fikcyjnych danych</b>." if fict else ".")
         lede += " Własne zbudujesz lokalnie, z własnego eksportu."
-        foot = (f"Teczka {' i '.join(real)}: opublikowane są wyłącznie <b>agregaty</b> — liczby, nazwy narzędzi "
-                "i modeli, przefiltrowane tytuły spraw; bez treści rozmów, promptów i identyfikatorów. "
-                "Wybrane tytuły zostały świadomie utajnione.")
+        foot_parts = []
+        if "hermes" in real_k:
+            foot_parts.append("Teczka Hermes: opublikowane są wyłącznie <b>agregaty</b> — liczby, nazwy narzędzi "
+                              "i modeli, przefiltrowane tytuły spraw; bez treści rozmów, promptów i identyfikatorów. "
+                              "Wybrane tytuły zostały świadomie utajnione.")
+        if "github" in real_k:
+            foot_parts.append("Teczka GitHub: wyłącznie <b>publiczne repozytoria</b> (bez prywatnych i forków) — "
+                              "liczby commitów, daty, języki i nazwy repo; bez treści commitów.")
+        if "youtube" in real_k:
+            foot_parts.append("Teczka YouTube: wyłącznie <b>agregaty</b> z historii oglądania, po filtrach wykluczeń.")
+        foot = " ".join(foot_parts)
         if fict:
-            foot += (f" Teczka {' i '.join(fict)}: wszystkie liczby, kanały i tytuły są <b>fikcyjne</b> "
+            foot += (f" {'Teczki' if len(fict) > 1 else 'Teczka'} {' i '.join(fict)}: wszystkie liczby i nazwy są <b>fikcyjne</b> "
                      "(DANE TESTOWE) — wygenerowane przez adaptery fixture'ów.")
         foot += f" Zbudowano {today}."
-    romans = dict(zip(parts, ("I", "II")))
-    folders = [youtube_card(parts[k], modes[k], romans[k]) if k == "youtube" else hermes_card(parts[k], modes[k], romans[k])
-               for k in parts]
+    romans = dict(zip(parts, ROMANS))
+    folders = [CARDS[k](parts[k], modes[k], romans[k]) for k in parts]
     synthetic_all = vals == {"synthetic"}
     page = (tpl.replace("{{FOLDERS}}", "\n".join(folders)).replace("{{STAMP}}", stamp)
             .replace("{{KICKER}}", kicker).replace("{{LEDE}}", lede).replace("{{FOOT}}", foot)
@@ -332,11 +404,12 @@ def write_catalog(out: Path, parts: dict, modes: dict) -> None:
                      if synthetic_all else "")
             .replace("{{BODYCLASS}}", "testdata-on" if synthetic_all else ""))
     (out / "index.html").write_text(page, encoding="utf-8")
-    for f in ("style.css", "make-youtube.html", "make-hermes.html"):
+    for f in ("style.css", "make-youtube.html", "make-hermes.html", "make-github.html"):
         shutil.copyfile(THEME / "catalog" / f, out / f)
 
 
-REQUIRED = {"youtube": ("all_time", "totals", "per_year"), "hermes": ("totals", "edition")}
+REQUIRED = {"youtube": ("all_time", "totals", "per_year"), "hermes": ("totals", "edition"),
+            "github": ("all_time", "totals", "per_month", "user")}
 
 
 def load_published(src: Path, kind: str) -> dict | None:
@@ -361,20 +434,29 @@ def load_published(src: Path, kind: str) -> dict | None:
 def build(out: Path, youtube: Path | None = None, hermes_db: Path | None = None,
           hermes_skills: Path | None = None, year: int | None = None, tz: str = "Europe/Warsaw",
           published: Path | None = None, excl: dict | None = None,
-          hermes_plugins: Path | None = None, hermes_library: Path | None = None) -> dict:
-    if published is not None and (youtube or hermes_db):
-        raise BuildError("--published łączy się tylko z --out (bez --youtube/--hermes-db).")
+          hermes_plugins: Path | None = None, hermes_library: Path | None = None,
+          github_user: str | None = None, github_input: Path | None = None) -> dict:
+    if published is not None and (youtube or hermes_db or github_user or github_input):
+        raise BuildError("--published łączy się tylko z --out (bez --youtube/--hermes-db/--github-*).")
+    if github_user and github_input:
+        raise BuildError("Podaj --github-user albo --github-input, nie oba.")
     if published is not None and not Path(published).is_dir():
         raise BuildError(f"Nie ma katalogu showcase: {published}")
-    demo = youtube is None and hermes_db is None
+    demo = youtube is None and hermes_db is None and github_user is None and github_input is None
     for p in (youtube, hermes_db, *(excl or {}).values()):
         if p is not None and not Path(p).is_file():
             raise BuildError(f"Nie ma pliku wejściowego: {p}")
-    pub = {k: load_published(Path(published), k) for k in ("youtube", "hermes")} if published else {}
+    if github_input is not None and not Path(github_input).is_dir():
+        raise BuildError(f"Nie ma katalogu zrzutu GitHub: {github_input}")
+    pub = {k: load_published(Path(published), k) for k in KINDS} if published else {}
     out = Path(out).resolve()
     prepare_out(out, demo)
     parts, modes = {}, {}
     summary = {"out": str(out), "demo": demo, "mode": "published" if published else ("demo" if demo else "own")}
+
+    def mode_of(d: dict) -> str:
+        return "synthetic" if d.get("synthetic") else ("published" if published else "own")
+
     with tempfile.TemporaryDirectory(prefix="wrapped-factory-") as tmp:
         work = Path(tmp)
         if demo or youtube:
@@ -385,7 +467,7 @@ def build(out: Path, youtube: Path | None = None, hermes_db: Path | None = None,
                 yd = build_youtube(work, out, Path(youtube) if youtube else None,
                                    year if year is not None else (None if demo else datetime.now().year), tz, excl)
             parts["youtube"] = yd
-            modes["youtube"] = "synthetic" if yd.get("synthetic") else ("published" if published else "own")
+            modes["youtube"] = mode_of(yd)
             summary["youtube"] = {"all_time": yd["all_time"]["totals"]["videos"], "year": yd["totals"]["videos"],
                                   "yoy_same_period": (yd.get("yoy") or {}).get("change_same_period"),
                                   "synthetic": bool(yd.get("synthetic")), "source": modes["youtube"]}
@@ -399,15 +481,28 @@ def build(out: Path, youtube: Path | None = None, hermes_db: Path | None = None,
                                   Path(hermes_plugins) if hermes_plugins else None,
                                   Path(hermes_library) if hermes_library else None)
             parts["hermes"] = hd
-            modes["hermes"] = "synthetic" if hd.get("synthetic") else ("published" if published else "own")
+            modes["hermes"] = mode_of(hd)
             summary["hermes"] = {"sessions": hd["totals"]["sessions"], "edition": hd.get("edition"),
                                  "synthetic": bool(hd.get("synthetic")), "source": modes["hermes"]}
+        if demo or github_user or github_input:
+            if pub.get("github") is not None:
+                gd = pub["github"]
+                copy_page("github", out / "github", Path(published) / "github.json")
+            else:
+                gd = build_github(work, out, github_user, Path(github_input) if github_input else None,
+                                  year if not demo else None, tz, excl)
+            parts["github"] = gd
+            modes["github"] = mode_of(gd)
+            summary["github"] = {"user": gd.get("user"), "repos": gd["all_time"]["totals"]["repos"],
+                                 "commits": gd["all_time"]["totals"]["commits"], "year": gd.get("year"),
+                                 "year_commits": gd["totals"]["commits"],
+                                 "synthetic": bool(gd.get("synthetic")), "source": modes["github"]}
     write_catalog(out, parts, modes)
     if demo:
         (out / BUILD_MARKER).write_text("build demo/showcase — katalog można bezpiecznie odtworzyć\n",
                                         encoding="utf-8")
         (out / ".nojekyll").write_text("", encoding="utf-8")   # GitHub Pages: serwuj pliki 1:1
-        excluded = [n for k in ("youtube", "hermes") if published
+        excluded = [n for k in KINDS if published
                     for n in guard.load_exclude(Path(published) / f"{k}_exclude.txt")]
         hits = guard.check_path(out, excluded)
         if hits:
@@ -424,10 +519,16 @@ def main(argv=None) -> int:
     ap.add_argument("--hermes-plugins-dir", type=Path, help="katalog wtyczek Hermesa (pochodzenie skilli, opcjonalnie)")
     ap.add_argument("--hermes-library-list", type=Path, metavar="FILE",
                     help="prywatna lista nazw skilli z Twojej biblioteki (opcjonalnie, poza gitem)")
-    ap.add_argument("--year", type=int, help="rok edycji YouTube (domyślnie bieżący; demo: 2026)")
+    ap.add_argument("--github-user", metavar="LOGIN",
+                    help="login GitHub — pobiera WYŁĄCZNIE publiczne repo przez GitHub REST (token opcjonalnie w GH_TOKEN)")
+    ap.add_argument("--github-input", type=Path, metavar="DIR",
+                    help="zrzut z adapters/github_public/extract.py --dump (offline, zamiast --github-user)")
+    ap.add_argument("--github-exclude-repos", type=Path, metavar="FILE",
+                    help="przekazywane do ekstraktora GitHub jako --exclude-repos")
+    ap.add_argument("--year", type=int, help="rok edycji YouTube/GitHub (domyślnie bieżący; demo: 2026)")
     ap.add_argument("--tz", default="Europe/Warsaw")
     ap.add_argument("--published", type=Path, metavar="DIR",
-                    help="tryb publikacji: DIR/youtube.json i DIR/hermes.json (kuratorowane data.json) trafiają "
+                    help="tryb publikacji: DIR/youtube.json, DIR/hermes.json, DIR/github.json (kuratorowane data.json) trafiają "
                          "do OUT zamiast fixture'ów; brakujący plik → fikcyjny przykład dla tej teczki")
     ap.add_argument("--youtube-exclude-channels", type=Path, metavar="FILE",
                     help="przekazywane do ekstraktora YouTube jako --exclude-channels")
@@ -437,10 +538,10 @@ def main(argv=None) -> int:
                     help="przekazywane do ekstraktora Hermes jako --exclude-titles")
     a = ap.parse_args(argv)
     excl = {k: v for k, v in (("yt_channels", a.youtube_exclude_channels), ("yt_titles", a.youtube_exclude_titles),
-                              ("hermes_titles", a.hermes_exclude_titles)) if v}
+                              ("hermes_titles", a.hermes_exclude_titles), ("github_repos", a.github_exclude_repos)) if v}
     try:
         s = build(Path(a.out), a.youtube, a.hermes_db, a.hermes_skills_dir, a.year, a.tz, a.published, excl,
-                  a.hermes_plugins_dir, a.hermes_library_list)
+                  a.hermes_plugins_dir, a.hermes_library_list, a.github_user, a.github_input)
     except BuildError as e:
         print(f"BŁĄD: {e}", file=sys.stderr)
         return 2

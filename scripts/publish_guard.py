@@ -3,7 +3,10 @@
 
 Nie zna żadnych prawdziwych danych; sprawdza tylko KSZTAŁT tego, co nie może wyciec:
   * linki do filmów (watch?v=, youtu.be, /shorts/);
-  * jakiekolwiek URL-e w JSON — wyjątek: klucz `url` == https://www.youtube.com/channel/UC + 22 znaki;
+  * jakiekolwiek URL-e w JSON — wyjątki wyłącznie pod kluczem `url`:
+    https://www.youtube.com/channel/UC + 22 znaki (strona kanału) albo
+    https://github.com/<login>/<repo> (publiczne repo; gdy JSON ma `kind: github` i `user`,
+    login w adresie musi być dokładnie tym użytkownikiem);
   * ciągi ≥ 9 cyfr (ID czatów, telefony) i numery w stylu +48 600 123 456 — tylko w napisach;
   * tunele Cloudflare (trycloud…), ścieżki w katalogu opt, adresy e-mail, tokeny (gho_/ghp_…, sk-…, xox?-…);
   * opcjonalnie: nazwy z listy wykluczeń (np. showcase/youtube_exclude.txt — plik lokalny, poza gitem).
@@ -20,6 +23,7 @@ import sys
 from pathlib import Path
 
 CHANNEL_URL_RE = re.compile(r"^https://www\.youtube\.com/channel/UC[A-Za-z0-9_-]{22}$")
+GITHUB_REPO_URL_RE = re.compile(r"^https://github\.com/([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))/[A-Za-z0-9._-]{1,100}$")
 VIDEO_RE = re.compile(r"watch\?v=|youtu\.be|/shorts/", re.I)
 URL_RE = re.compile(r"https?://|www\.|youtube\.com/", re.I)
 COMMON = [
@@ -58,21 +62,36 @@ def check_string(s: str, where: str, excluded=(), ci: bool = True) -> list[str]:
     return hits
 
 
-def check_json(obj, where: str = "$", excluded=()) -> list[str]:
-    """Rekurencyjnie: każdy napis (klucze też). URL dozwolony wyłącznie jako `url` strony kanału."""
+def allowed_url(v, gh_user: str | None = None) -> bool:
+    """`url` może być tylko stroną kanału YouTube albo https://github.com/<login>/<repo>."""
+    if not isinstance(v, str):
+        return False
+    if CHANNEL_URL_RE.fullmatch(v):
+        return True
+    m = GITHUB_REPO_URL_RE.fullmatch(v)
+    return bool(m) and (gh_user is None or m.group(1).lower() == gh_user.lower())
+
+
+def check_json(obj, where: str = "$", excluded=(), gh_user: str | None = None, _root: bool = True) -> list[str]:
+    """Rekurencyjnie: każdy napis (klucze też). URL dozwolony wyłącznie pod kluczem `url` (allowed_url)."""
     hits = []
+    if _root:                                            # korzeń: JSON GitHub Wrapped zna swojego użytkownika
+        if isinstance(obj, dict) and obj.get("kind") == "github" and isinstance(obj.get("user"), str):
+            gh_user = obj["user"]
     if isinstance(obj, dict):
         for k, v in obj.items():
             p = f"{where}.{k}"
             hits += check_string(str(k), p + "(klucz)", excluded)
             if k == "url":
-                if not (isinstance(v, str) and CHANNEL_URL_RE.fullmatch(v)):
+                if not allowed_url(v, gh_user):
                     hits.append(f"{p}: niedozwolony url")
+                elif GITHUB_REPO_URL_RE.fullmatch(v):    # nazwa repo w adresie też podlega wykluczeniom
+                    hits += [h for h in check_string(v.rsplit("/", 1)[1], p, excluded) if "wykluczona" in h]
                 continue
-            hits += check_json(v, p, excluded)
+            hits += check_json(v, p, excluded, gh_user, False)
     elif isinstance(obj, list):
         for i, v in enumerate(obj):
-            hits += check_json(v, f"{where}[{i}]", excluded)
+            hits += check_json(v, f"{where}[{i}]", excluded, gh_user, False)
     elif isinstance(obj, str):
         hits += check_string(obj, where, excluded)
         if URL_RE.search(obj):

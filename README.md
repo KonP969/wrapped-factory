@@ -15,6 +15,7 @@ pieczątka, slajd po slajdzie — budowane **lokalnie** z Twoich eksportów, jak
 |---|---|---|
 | **YouTube Wrapped** | Google Takeout (historia YouTube, JSON) | 25: część I — całe akta (9), przerywnik „Rok 2026”, część II — rok (15: rytuał, quiz, kanał miesiąca, typ widza…) |
 | **Hermes Wrapped** | lokalna baza Hermes `state.db` (tylko odczyt) | 12–13: sezon pracy z agentem (narzędzia, modele, godziny, skąd się wzięły skille, ty kontra automaty, typ detektywa) |
+| **GitHub Wrapped** | GitHub REST — **wyłącznie publiczne repozytoria** (bez prywatnych i forków) | 12: kronika commitów, pierwsze repo, podejrzany nr 1, języki, seria i rekordowy dzień, zegar, repo miesiąca, nowe repo, quiz, typ programisty |
 
 Przykład YouTube jest **fikcyjny** (oznaczony „DANE TESTOWE”, kanały bez linków do youtube.com).
 Teczka Hermes na publicznej stronie pokazuje prawdziwe agregaty autora, jeśli w repo jest
@@ -37,8 +38,10 @@ python3 -m http.server 8799 --bind 127.0.0.1 --directory dist
 # otwórz http://127.0.0.1:8799/
 ```
 
-`dist/` to gotowa strona statyczna: `index.html` (katalog z dwiema teczkami), `youtube/`, `hermes/`
-oraz instrukcje `make-youtube.html` / `make-hermes.html`. Same ścieżki względne, CSP w `<meta>`,
+`dist/` to gotowa strona statyczna: `index.html` (katalog z trzema teczkami), `youtube/`, `hermes/`, `github/`
+oraz instrukcje `make-youtube.html` / `make-hermes.html` / `make-github.html`. Teczki mają ten sam noir,
+różnią się tylko subtelnym odcieniem (zmienne CSS `--acc`/`--paper`): Hermes — czerwień pieczątki,
+YouTube — odrobinę cieplejsza czerwień i sepiowy papier, GitHub — miedziany akcent i chłodniejszy papier. Same ścieżki względne, CSP w `<meta>`,
 zero zewnętrznych zasobów — można ją wrzucić np. na GitHub Pages (jest `.nojekyll`).
 
 ## Zrób własny — YouTube {#youtube}
@@ -54,6 +57,20 @@ zero zewnętrznych zasobów — można ją wrzucić np. na GitHub Pages (jest `.
 
    Rok edycji to domyślnie bieżący rok (`--year 2026` żeby wymusić); bez danych z tego roku strona
    pokazuje ostatnie 12 miesięcy. Strefa czasowa: `--tz Europe/Warsaw`.
+
+## Zrób własny — GitHub {#github}
+
+```bash
+export GH_TOKEN=…   # opcjonalnie: tylko na limit zapytań (bez tokenu 60/h); nigdy nie trafia do plików
+python3 -I adapters/github_public/extract.py --user TWOJ-LOGIN --dump ~/gh-zrzut --out ~/gh-data.json
+python3 scripts/build_showcase.py --github-input ~/gh-zrzut --out ~/github-prywatne   # albo --github-user LOGIN
+```
+
+Pobierane są tylko publiczne endpointy (`/users/{u}`, `/users/{u}/repos`, `/repos/{u}/{r}/languages`,
+`/repos/{u}/{r}/commits?author={u}`) — nigdy `/user`, `/search`, zdarzenia ani GraphQL (sumy z
+`contributionsCollection` obejmują prywatne repo). Z commitów zapisywana jest wyłącznie data autora;
+treści commitów, e-maile, SHA — nigdzie. `--github-exclude-repos plik.txt` ukrywa wybrane repo,
+`--year` wybiera rok edycji. Zrzut (`--dump`) pozwala przeliczać offline.
 
 ## Zrób własny — Hermes {#hermes}
 

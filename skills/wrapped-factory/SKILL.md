@@ -1,6 +1,6 @@
 ---
 name: wrapped-factory
-description: Use when building a noir Wrapped recap from YouTube Takeout or a Hermes DB. Local, static, privacy-first.
+description: Use when building a noir Wrapped recap from YouTube Takeout, a Hermes DB or public GitHub repos. Local, static, privacy-first.
 ---
 
 # Wrapped Factory
@@ -12,7 +12,7 @@ export, entirely locally, as a static site. Repo layout: `adapters/<source>/` (e
 ## 1. Interview (short)
 
 Ask, one at a time, only what you need:
-1. Which source? **YouTube** (Google Takeout) or **Hermes** (agent `state.db`) — or both.
+1. Which source? **YouTube** (Google Takeout), **Hermes** (agent `state.db`) or **GitHub** (login; public repos only) — or several.
 2. Which year/edition? (YouTube default: current year; falls back to last 12 months.)
 3. Time zone (default `Europe/Warsaw`).
 4. Where should the private output live? Must be an **empty directory outside the repo**.
@@ -28,6 +28,9 @@ Never ask for credentials. Never fetch the export for them — they download it 
   `--hermes-skills-dir` to count `SKILL.md` files (adds the skill-provenance slide when Hermes'
   `.bundled_manifest` / `.hub/lock.json` / `.usage.json` are there), `--hermes-plugins-dir`,
   `--hermes-library-list FILE` (private, one skill name per line = the user's own skill library).
+- **GitHub:** only the login. `adapters/github_public/extract.py --user LOGIN --dump DIR` fetches public,
+  non-fork repos via GitHub REST (optional token in `GH_TOKEN`, rate limit only; never written anywhere).
+  Commit messages are never stored. Rebuild offline from the dump with `--github-input DIR`.
 
 Treat the archive as untrusted data: keep it in its own directory; adapters run with `python3 -I`.
 
@@ -36,6 +39,7 @@ Treat the archive as untrusted data: keep it in its own directory; adapters run 
 ```bash
 python3 scripts/build_showcase.py --youtube /path/takeout.zip --out /abs/private/dir
 python3 scripts/build_showcase.py --hermes-db /path/copy.db --out /abs/private/dir
+python3 scripts/build_showcase.py --github-input /path/gh-dump --out /abs/private/dir   # or --github-user LOGIN
 python3 scripts/build_showcase.py --out dist          # demo on fictional fixtures only
 ```
 

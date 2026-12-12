@@ -1,9 +1,11 @@
-/* YouTube Wrapped — noir: czerń, biel papieru, jeden akcent (czerwień pieczątki) */
+/* YouTube Wrapped — noir: czerń, biel papieru, jeden akcent (czerwień pieczątki).
+   Odcień teczki YouTube: czerwień odrobinę cieplejsza i głębsza niż w Hermes (#d8262f), papier o włos
+   bardziej sepiowy (#eeeae2 → #efe8dc). Zmiana celowo subtelna — tylko zmienne poniżej. */
 :root {
   --ink: #0b0b0b;
-  --paper: #eeeae2;
+  --paper: #efe8dc;
   --mid: #8a8780;
-  --acc: #d8262f;
+  --acc: #cc2b2b;
   --film: "Didot", "Bodoni 72", "Bodoni MT", "Playfair Display", Georgia, "DejaVu Serif", serif;
   --mono: "Courier Prime", "Courier New", Courier, "DejaVu Sans Mono", ui-monospace, monospace;
   --pad: clamp(20px, 6vw, 56px);

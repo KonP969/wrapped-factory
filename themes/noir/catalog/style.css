@@ -1,5 +1,6 @@
-/* Wrapped Factory — katalog i instrukcje (noir). Tokeny 1:1 z themes/noir/youtube|hermes/style.css:
-   czerń, papier, pożółkły papier archiwum, jedna czerwień pieczątki. */
+/* Wrapped Factory — katalog i instrukcje (noir). Tokeny 1:1 z themes/noir/hermes/style.css:
+   czerń, papier, pożółkły papier archiwum, jedna czerwień pieczątki. Teczki YouTube i GitHub dostają
+   subtelny odcień swojego raportu przez [data-tint] (te same wartości co :root w ich style.css). */
 :root {
   --ink: #0b0b0b;
   --paper: #eeeae2;
@@ -30,6 +31,10 @@ a { color: inherit; }
   position: fixed; inset: 0; z-index: 49; pointer-events: none;
   background: radial-gradient(ellipse at center, transparent 62%, rgba(0,0,0,.38) 100%);
 }
+
+/* odcienie teczek — tylko zmienne; Hermes = :root bez zmian */
+[data-tint="youtube"] { --acc: #cc2b2b; --paper: #efe8dc; --aged: #e5d7bd; }
+[data-tint="github"]  { --acc: #c4502c; --paper: #ebe9e3; --aged: #dfdbd0; }
 
 /* slajdy */
 .slide {
@@ -76,7 +81,7 @@ h1 .small { display: block; font-size: .3em; letter-spacing: .5em; color: var(--
   transform: rotate(18deg); animation: sweep 7s ease-in-out infinite;
 }
 @keyframes sweep { 0%,100% { left: -50% } 50% { left: 90% } }
-.coverstats { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 8px; }
+.coverstats { display: grid; grid-auto-flow: column; grid-auto-columns: auto; justify-content: space-between; gap: 8px; }
 .coverstats dt { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--mid); }
 .coverstats dd { font-family: var(--film); font-size: clamp(22px, 6.6vw, 40px); line-height: 1.05; }
 .coverstats div:first-child dd { color: var(--acc); }
@@ -100,6 +105,8 @@ h1 .small { display: block; font-size: .3em; letter-spacing: .5em; color: var(--
   position: absolute; top: 14%; left: 8%; font-family: var(--film); font-weight: 400; font-size: clamp(40px, 9vw, 120px);
   color: rgba(11,11,11,.82); letter-spacing: .04em;
 }
+.pile .f0 { transform: rotate(-21deg) translate(-44%, -30%); background: #dfdbd0; filter: brightness(.24); }
+.pile .f0 b { top: 6%; left: 5%; font-size: clamp(30px, 6vw, 84px); }
 .pile .f1 { transform: rotate(-11deg) translate(-12%, 2%); background: var(--aged); filter: brightness(.34); }
 .pile .f2 { transform: rotate(5deg) translate(6%, 16%); filter: brightness(.3); }
 .pile .f2::after {  /* pieczątka na wierzchniej teczce */
@@ -222,7 +229,7 @@ html.testdata-on .cover { padding-bottom: calc(9vh + 22px); }
 }
 @media (max-width: 560px) {
   .pile { top: 7vh; right: -24vw; width: 78vw; opacity: .8; }
-  .coverstats { grid-template-columns: repeat(2, auto); justify-content: start; gap: 8px 36px; }
+  .coverstats { grid-auto-flow: row; grid-template-columns: repeat(2, auto); justify-content: start; gap: 8px 36px; }
   .stats3 { gap: 10px; }
   .stats3 dd { font-size: clamp(22px, 7.4vw, 34px); }
   .stats3 dt { font-size: 9px; letter-spacing: .08em; }

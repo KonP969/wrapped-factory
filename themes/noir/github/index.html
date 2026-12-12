@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Akta: GitHub Wrapped</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<nav class="dots" id="dots" aria-label="Nawigacja po slajdach"></nav>
+<p class="testdata mono" id="testdata" hidden>DANE TESTOWE · fikcyjne repozytoria</p>
+
+<main id="deck">
+
+  <!-- 1. OKŁADKA -->
+  <section class="slide heavy cover" id="s1" aria-label="Okładka">
+    <div class="beam" aria-hidden="true"></div>
+    <p class="mono kicker reveal">Teczka nr GH/<span data-k="year"></span> · <span data-k="user"></span></p>
+    <h1 class="film reveal d1"><span class="small">Akta:</span> GitHub<br>Wrapped</h1>
+    <p class="stamp reveal d2">Ściśle jawne</p>
+    <p class="mono lede reveal d3">Raport z <b data-k="repos"></b> publicznych repozytoriów i <b data-k="commits"></b> commitów, <span data-k="years_span"></span>. Wyłącznie jawne akta: bez prywatnych repo i bez forków.</p>
+    <p class="mono hint reveal d4">przewiń w dół ↓</p>
+  </section>
+
+  <!-- 2. LICZBY -->
+  <section class="slide calm" id="s2" aria-label="Liczby">
+    <p class="mono kicker reveal">Rozdział I · Materiał dowodowy</p>
+    <h2 class="film reveal d1">Całe jawne archiwum</h2>
+    <dl class="stats">
+      <div class="reveal d1"><dt>commitów</dt><dd class="num" data-count="all_time.totals.commits">0</dd></div>
+      <div class="reveal d2"><dt>publicznych repo</dt><dd class="num" data-count="all_time.totals.repos">0</dd></div>
+      <div class="reveal d3"><dt>dni z commitem</dt><dd class="num" data-count="all_time.totals.active_days">0</dd></div>
+      <div class="reveal d4"><dt>języków</dt><dd class="num" data-count="all_time.totals.languages">0</dd></div>
+    </dl>
+    <p class="mono note reveal d5" data-k="year_note"></p>
+  </section>
+
+  <!-- 3. ROK PO ROKU -->
+  <section class="slide heavy" id="s3" aria-label="Commity rok po roku">
+    <p class="mono kicker reveal">Rozdział II · Kronika</p>
+    <h2 class="film reveal d1">Od <span class="acc" data-k="first_year"></span> do <span class="acc" data-k="last_year"></span></h2>
+    <figure class="chart reveal d2"><svg id="years" viewBox="0 0 340 260" role="img" aria-label="Commity w kolejnych latach"></svg></figure>
+    <p class="mono note reveal d3" data-k="peak_note"></p>
+  </section>
+
+  <!-- 4. PIERWSZY ŚLAD -->
+  <section class="slide calm" id="s4" aria-label="Pierwsze repozytorium">
+    <p class="mono kicker reveal">Rozdział III · Pierwszy ślad</p>
+    <p class="big num reveal d1" data-k="first_repo_year"></p>
+    <h2 class="film reveal d2">pierwsza jawna teczka</h2>
+    <div class="folder reveal d3">
+      <p class="mono tab">Sprawa nr 001 · <span data-k="first_repo_label"></span></p>
+      <p class="type" id="first-repo"></p>
+      <p class="mono meta" data-k="first_repo_meta"></p>
+    </div>
+  </section>
+
+  <!-- 5. PODEJRZANY NR 1 -->
+  <section class="slide heavy" id="s5" aria-label="Najważniejsze repozytorium">
+    <p class="mono kicker reveal">Rozdział IV · Podejrzany nr 1</p>
+    <h2 class="film reveal d1 suspect" id="top-name"></h2>
+    <p class="mono note reveal d2" data-k="top_note"></p>
+    <ol class="bars" id="repos"></ol>
+  </section>
+
+  <!-- 6. JĘZYKI -->
+  <section class="slide calm" id="s6" aria-label="Języki">
+    <p class="mono kicker reveal">Rozdział V · Języki zeznań</p>
+    <p class="big num reveal d1" data-k="lang_top_share"></p>
+    <h2 class="film reveal d2">kodu to <span class="acc" data-k="lang_top"></span></h2>
+    <div class="stack reveal d3" id="langstack" role="img" aria-label="Udział języków"></div>
+    <ul class="legend mono reveal d4" id="langlegend"></ul>
+    <p class="mono note reveal d5">Liczone w bajtach kodu, zsumowanych ze wszystkich publicznych repozytoriów.</p>
+  </section>
+
+  <!-- 7. SERIA I REKORDOWY DZIEŃ -->
+  <section class="slide heavy" id="s7" aria-label="Seria i rekordowy dzień">
+    <p class="mono kicker reveal">Rozdział VI · Na posterunku</p>
+    <p class="big num reveal d1" data-count="longest_streak.days">0</p>
+    <h2 class="film reveal d2"><span data-k="streak_word"></span> z commitem z rzędu</h2>
+    <p class="mono note reveal d3" data-k="streak_note"></p>
+    <div class="record reveal d4">
+      <p class="mono tab">Rekordowy dzień · <span data-k="busiest_label"></span></p>
+      <p class="rec-num"><b class="num" data-k="busiest_count"></b> <span data-k="busiest_word"></span></p>
+      <p class="mono meta" data-k="busiest_repos"></p>
+    </div>
+  </section>
+
+  <!-- 8. ZEGAR -->
+  <section class="slide calm" id="s8" aria-label="Kiedy commitujesz">
+    <p class="mono kicker reveal">Rozdział VII · Godziny przesłuchań</p>
+    <h2 class="film reveal d1">Najczęściej commitujesz o <span class="acc" data-k="peak_hour"></span></h2>
+    <figure class="clock reveal d2"><svg id="clock" viewBox="-130 -130 260 260" role="img" aria-label="Commity według godziny"></svg></figure>
+    <div class="weekdays reveal d3" id="weekdays" aria-label="Commity według dnia tygodnia"></div>
+    <p class="mono note reveal d4" data-k="clock_note"></p>
+  </section>
+
+  <!-- 9. REPO MIESIĄCA -->
+  <section class="slide heavy" id="s9" aria-label="Repo miesiąca">
+    <p class="mono kicker reveal">Rozdział VIII · Repo miesiąca · <span data-k="year"></span></p>
+    <h2 class="film reveal d1">Sprawa miesiąca</h2>
+    <ol class="months mono" id="months"></ol>
+  </section>
+
+  <!-- 10. NOWE REPO -->
+  <section class="slide calm" id="s10" aria-label="Nowe repozytoria w roku">
+    <p class="mono kicker reveal">Rozdział IX · Nowe teczki</p>
+    <p class="big num reveal d1" data-count="totals.new_repos">0</p>
+    <h2 class="film reveal d2"><span data-k="new_word"></span> w <span data-k="year"></span></h2>
+    <div class="cases" id="newrepos"></div>
+  </section>
+
+  <!-- 11. QUIZ -->
+  <section class="slide heavy" id="s11" aria-label="Quiz">
+    <p class="mono kicker reveal">Rozdział X · Przesłuchanie</p>
+    <h2 class="film reveal d1" data-k="quiz_q"></h2>
+    <div class="quiz reveal d2" id="quiz" role="group" aria-label="Odpowiedzi"></div>
+    <p class="mono note quiz-out" id="quiz-out" aria-live="polite"></p>
+  </section>
+
+  <!-- 12. TYP PROGRAMISTY -->
+  <section class="slide calm finale" id="s12" aria-label="Twój typ programisty">
+    <p class="mono kicker reveal">Zamknięcie akt</p>
+    <article class="card reveal d1">
+      <p class="mono tab">Typ programisty</p>
+      <h2 class="film" id="arch-name"></h2>
+      <p class="mono arch-tag" id="arch-tag"></p>
+      <ul class="badges mono" id="arch-badges"></ul>
+      <dl class="mini mono" id="summary"></dl>
+      <p class="stamp small-stamp">Sprawa zamknięta</p>
+    </article>
+    <p class="mono note reveal d2" id="arch-rule"></p>
+  </section>
+
+</main>
+<noscript><p class="mono noscript">Ta strona potrzebuje JavaScriptu, żeby otworzyć akta.</p></noscript>
+<script src="app.js"></script>
+</body>
+</html>
