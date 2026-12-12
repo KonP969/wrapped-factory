@@ -1,0 +1,620 @@
+{
+ "schema": 1,
+ "kind": "github",
+ "synthetic": false,
+ "generated_at": "2026-12-12T14:16:23Z",
+ "tz": "Europe/Warsaw",
+ "user": "KonP969",
+ "year": 2026,
+ "year_fallback": false,
+ "edition": "Rok 2026 · 1 sty – 12 gru 2026",
+ "period_label": "2026",
+ "range": {
+  "mode": "year",
+  "first": "2026-01-01",
+  "last": "2026-12-12",
+  "days": 346,
+  "label": "1 sty – 12 gru 2026"
+ },
+ "source": {
+  "api": "GitHub REST (publiczne repozytoria)",
+  "public_only": true,
+  "forks_excluded": true,
+  "skipped_forks": 1,
+  "commit_cap": 5000,
+  "capped_repos": 0
+ },
+ "all_time": {
+  "totals": {
+   "commits": 605,
+   "active_days": 88,
+   "repos_touched": 8,
+   "languages_touched": 3,
+   "repos": 9,
+   "languages": 8,
+   "archived": 0
+  },
+  "hours": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   27,
+   28,
+   1,
+   11,
+   12,
+   19,
+   25,
+   17,
+   31,
+   34,
+   51,
+   98,
+   34,
+   45,
+   89,
+   45,
+   34,
+   3
+  ],
+  "peak_hour": 17,
+  "weekdays": [
+   {
+    "label": "pon",
+    "count": 103
+   },
+   {
+    "label": "wt",
+    "count": 51
+   },
+   {
+    "label": "śr",
+    "count": 70
+   },
+   {
+    "label": "czw",
+    "count": 85
+   },
+   {
+    "label": "pt",
+    "count": 43
+   },
+   {
+    "label": "sob",
+    "count": 119
+   },
+   {
+    "label": "nd",
+    "count": 134
+   }
+  ],
+  "night_share": 0.0,
+  "weekend_share": 0.4182,
+  "longest_streak": {
+   "days": 10,
+   "from": "2026-04-05",
+   "to": "2026-04-14"
+  },
+  "busiest_day": {
+   "date": "2026-03-30",
+   "label": "30 marca 2026",
+   "count": 47,
+   "repos": [
+    "knowledge-map-vs-naive-rag",
+    "rag-learning-lab",
+    "visual-product-recommender"
+   ]
+  },
+  "top_repos": [
+   {
+    "name": "knowledge-map-vs-naive-rag",
+    "commits": 273,
+    "share": 0.4512,
+    "language": "Python",
+    "created_year": 2026,
+    "archived": false,
+    "url": "https://github.com/KonP969/knowledge-map-vs-naive-rag"
+   },
+   {
+    "name": "visual-product-recommender",
+    "commits": 139,
+    "share": 0.2298,
+    "language": "TypeScript",
+    "created_year": 2026,
+    "archived": false,
+    "url": "https://github.com/KonP969/visual-product-recommender"
+   },
+   {
+    "name": "rag-learning-lab",
+    "commits": 105,
+    "share": 0.1736,
+    "language": "Jupyter Notebook",
+    "created_year": 2026,
+    "archived": false,
+    "url": "https://github.com/KonP969/rag-learning-lab"
+   },
+   {
+    "name": "cursed-battle-cards-jujutsu",
+    "commits": 38,
+    "share": 0.0628,
+    "language": "TypeScript",
+    "created_year": 2025,
+    "archived": false,
+    "url": "https://github.com/KonP969/cursed-battle-cards-jujutsu"
+   },
+   {
+    "name": "google-stitch-fintech-ui-prototype",
+    "commits": 18,
+    "share": 0.0298,
+    "language": "TypeScript",
+    "created_year": 2026,
+    "archived": false,
+    "url": "https://github.com/KonP969/google-stitch-fintech-ui-prototype"
+   },
+   {
+    "name": "youtube-ai-research-workspace",
+    "commits": 16,
+    "share": 0.0264,
+    "language": "Python",
+    "created_year": 2026,
+    "archived": false,
+    "url": "https://github.com/KonP969/youtube-ai-research-workspace"
+   },
+   {
+    "name": "dbt-pipeline",
+    "commits": 9,
+    "share": 0.0149,
+    "language": "Python",
+    "created_year": 2026,
+    "archived": false,
+    "url": "https://github.com/KonP969/dbt-pipeline"
+   },
+   {
+    "name": "ai-event-aggregation-pipeline",
+    "commits": 7,
+    "share": 0.0116,
+    "language": "Python",
+    "created_year": 2026,
+    "archived": false,
+    "url": "https://github.com/KonP969/ai-event-aggregation-pipeline"
+   }
+  ],
+  "first_year": 2025,
+  "last_year": 2026,
+  "years": 2,
+  "per_year": [
+   {
+    "year": 2025,
+    "count": 23
+   },
+   {
+    "year": 2026,
+    "count": 582
+   }
+  ],
+  "peak_year": {
+   "year": 2026,
+   "count": 582
+  },
+  "languages": [
+   {
+    "name": "Python",
+    "bytes": 1305704,
+    "share": 0.4752
+   },
+   {
+    "name": "TypeScript",
+    "bytes": 1045710,
+    "share": 0.3806
+   },
+   {
+    "name": "Jupyter Notebook",
+    "bytes": 209121,
+    "share": 0.0761
+   },
+   {
+    "name": "CSS",
+    "bytes": 79911,
+    "share": 0.0291
+   },
+   {
+    "name": "JavaScript",
+    "bytes": 53504,
+    "share": 0.0195
+   },
+   {
+    "name": "HTML",
+    "bytes": 37802,
+    "share": 0.0138
+   },
+   {
+    "name": "PowerShell",
+    "bytes": 10255,
+    "share": 0.0037
+   },
+   {
+    "name": "Shell",
+    "bytes": 5523,
+    "share": 0.002
+   }
+  ],
+  "first_repo": {
+   "name": "cursed-battle-cards-jujutsu",
+   "date": "2025-06-24",
+   "label": "24 czerwca 2025",
+   "language": "TypeScript",
+   "url": "https://github.com/KonP969/cursed-battle-cards-jujutsu"
+  },
+  "first_commit": {
+   "date": "2025-06-24",
+   "label": "24 czerwca 2025",
+   "repo": "cursed-battle-cards-jujutsu"
+  }
+ },
+ "per_month": [
+  {
+   "month": 1,
+   "label": "sty",
+   "name": "styczeń",
+   "count": 0,
+   "repo": null,
+   "repo_commits": 0,
+   "future": false
+  },
+  {
+   "month": 2,
+   "label": "lut",
+   "name": "luty",
+   "count": 0,
+   "repo": null,
+   "repo_commits": 0,
+   "future": false
+  },
+  {
+   "month": 3,
+   "label": "mar",
+   "name": "marzec",
+   "count": 72,
+   "repo": "visual-product-recommender",
+   "repo_commits": 24,
+   "future": false
+  },
+  {
+   "month": 4,
+   "label": "kwi",
+   "name": "kwiecień",
+   "count": 238,
+   "repo": "knowledge-map-vs-naive-rag",
+   "repo_commits": 94,
+   "future": false
+  },
+  {
+   "month": 5,
+   "label": "maj",
+   "name": "maj",
+   "count": 84,
+   "repo": "knowledge-map-vs-naive-rag",
+   "repo_commits": 81,
+   "future": false
+  },
+  {
+   "month": 6,
+   "label": "cze",
+   "name": "czerwiec",
+   "count": 37,
+   "repo": "knowledge-map-vs-naive-rag",
+   "repo_commits": 37,
+   "future": false
+  },
+  {
+   "month": 7,
+   "label": "lip",
+   "name": "lipiec",
+   "count": 60,
+   "repo": "visual-product-recommender",
+   "repo_commits": 44,
+   "future": false
+  },
+  {
+   "month": 8,
+   "label": "sie",
+   "name": "sierpień",
+   "count": 46,
+   "repo": "visual-product-recommender",
+   "repo_commits": 43,
+   "future": false
+  },
+  {
+   "month": 9,
+   "label": "wrz",
+   "name": "wrzesień",
+   "count": 26,
+   "repo": "knowledge-map-vs-naive-rag",
+   "repo_commits": 25,
+   "future": false
+  },
+  {
+   "month": 10,
+   "label": "paź",
+   "name": "październik",
+   "count": 0,
+   "repo": null,
+   "repo_commits": 0,
+   "future": false
+  },
+  {
+   "month": 11,
+   "label": "lis",
+   "name": "listopad",
+   "count": 19,
+   "repo": "knowledge-map-vs-naive-rag",
+   "repo_commits": 10,
+   "future": false
+  },
+  {
+   "month": 12,
+   "label": "gru",
+   "name": "grudzień",
+   "count": 0,
+   "repo": null,
+   "repo_commits": 0,
+   "future": false
+  }
+ ],
+ "new_repos": [
+  {
+   "name": "youtube-ai-research-workspace",
+   "date": "2026-03-29",
+   "label": "29 marca 2026",
+   "language": "Python",
+   "commits": 16,
+   "archived": false,
+   "url": "https://github.com/KonP969/youtube-ai-research-workspace"
+  },
+  {
+   "name": "rag-learning-lab",
+   "date": "2026-03-30",
+   "label": "30 marca 2026",
+   "language": "Jupyter Notebook",
+   "commits": 105,
+   "archived": false,
+   "url": "https://github.com/KonP969/rag-learning-lab"
+  },
+  {
+   "name": "visual-product-recommender",
+   "date": "2026-03-30",
+   "label": "30 marca 2026",
+   "language": "TypeScript",
+   "commits": 139,
+   "archived": false,
+   "url": "https://github.com/KonP969/visual-product-recommender"
+  },
+  {
+   "name": "google-stitch-fintech-ui-prototype",
+   "date": "2026-04-07",
+   "label": "7 kwietnia 2026",
+   "language": "TypeScript",
+   "commits": 18,
+   "archived": false,
+   "url": "https://github.com/KonP969/google-stitch-fintech-ui-prototype"
+  },
+  {
+   "name": "knowledge-map-vs-naive-rag",
+   "date": "2026-04-26",
+   "label": "26 kwietnia 2026",
+   "language": "Python",
+   "commits": 273,
+   "archived": false,
+   "url": "https://github.com/KonP969/knowledge-map-vs-naive-rag"
+  },
+  {
+   "name": "ai-event-aggregation-pipeline",
+   "date": "2026-07-08",
+   "label": "8 lipca 2026",
+   "language": "Python",
+   "commits": 7,
+   "archived": false,
+   "url": "https://github.com/KonP969/ai-event-aggregation-pipeline"
+  },
+  {
+   "name": "dbt-pipeline",
+   "date": "2026-11-15",
+   "label": "15 listopada 2026",
+   "language": "Python",
+   "commits": 9,
+   "archived": false,
+   "url": "https://github.com/KonP969/dbt-pipeline"
+  },
+  {
+   "name": "wrapped-factory",
+   "date": "2026-12-11",
+   "label": "11 grudnia 2026",
+   "language": "Python",
+   "commits": 0,
+   "archived": false,
+   "url": "https://github.com/KonP969/wrapped-factory"
+  }
+ ],
+ "quiz": {
+  "question": "Które repozytorium miało najwięcej commitów?",
+  "options": [
+   "knowledge-map-vs-naive-rag",
+   "rag-learning-lab",
+   "youtube-ai-research-workspace"
+  ],
+  "answer": "knowledge-map-vs-naive-rag",
+  "answer_count": 273
+ },
+ "archetype": {
+  "key": "weekend",
+  "name": "Detektyw po godzinach",
+  "full_name": "Detektyw po godzinach z popołudniowej zmiany",
+  "tagline": "W tygodniu etat, w weekend własne śledztwa. Kod pisany z pasji.",
+  "badges": [
+   "Zakładacz teczek"
+  ],
+  "rule": "42% commitów w weekendy (próg 40%)"
+ },
+ "notes": {
+  "commits": "Liczone są commity z publicznych repozytoriów użytkownika (bez forków), przypisane do jego konta; prywatne repo i cudze projekty nie wchodzą do akt."
+ },
+ "quiz_scope": "year",
+ "totals": {
+  "commits": 582,
+  "active_days": 85,
+  "repos_touched": 8,
+  "languages_touched": 3,
+  "new_repos": 8
+ },
+ "hours": [
+  0,
+  0,
+  0,
+  0,
+  0,
+  1,
+  27,
+  28,
+  1,
+  11,
+  12,
+  19,
+  25,
+  17,
+  31,
+  34,
+  44,
+  88,
+  32,
+  43,
+  88,
+  44,
+  34,
+  3
+ ],
+ "peak_hour": 17,
+ "weekdays": [
+  {
+   "label": "pon",
+   "count": 103
+  },
+  {
+   "label": "wt",
+   "count": 49
+  },
+  {
+   "label": "śr",
+   "count": 56
+  },
+  {
+   "label": "czw",
+   "count": 85
+  },
+  {
+   "label": "pt",
+   "count": 43
+  },
+  {
+   "label": "sob",
+   "count": 112
+  },
+  {
+   "label": "nd",
+   "count": 134
+  }
+ ],
+ "night_share": 0.0,
+ "weekend_share": 0.4227,
+ "longest_streak": {
+  "days": 10,
+  "from": "2026-04-05",
+  "to": "2026-04-14"
+ },
+ "busiest_day": {
+  "date": "2026-03-30",
+  "label": "30 marca 2026",
+  "count": 47,
+  "repos": [
+   "knowledge-map-vs-naive-rag",
+   "rag-learning-lab",
+   "visual-product-recommender"
+  ]
+ },
+ "top_repos": [
+  {
+   "name": "knowledge-map-vs-naive-rag",
+   "commits": 273,
+   "share": 0.4691,
+   "language": "Python",
+   "created_year": 2026,
+   "archived": false,
+   "url": "https://github.com/KonP969/knowledge-map-vs-naive-rag"
+  },
+  {
+   "name": "visual-product-recommender",
+   "commits": 139,
+   "share": 0.2388,
+   "language": "TypeScript",
+   "created_year": 2026,
+   "archived": false,
+   "url": "https://github.com/KonP969/visual-product-recommender"
+  },
+  {
+   "name": "rag-learning-lab",
+   "commits": 105,
+   "share": 0.1804,
+   "language": "Jupyter Notebook",
+   "created_year": 2026,
+   "archived": false,
+   "url": "https://github.com/KonP969/rag-learning-lab"
+  },
+  {
+   "name": "google-stitch-fintech-ui-prototype",
+   "commits": 18,
+   "share": 0.0309,
+   "language": "TypeScript",
+   "created_year": 2026,
+   "archived": false,
+   "url": "https://github.com/KonP969/google-stitch-fintech-ui-prototype"
+  },
+  {
+   "name": "youtube-ai-research-workspace",
+   "commits": 16,
+   "share": 0.0275,
+   "language": "Python",
+   "created_year": 2026,
+   "archived": false,
+   "url": "https://github.com/KonP969/youtube-ai-research-workspace"
+  },
+  {
+   "name": "cursed-battle-cards-jujutsu",
+   "commits": 15,
+   "share": 0.0258,
+   "language": "TypeScript",
+   "created_year": 2025,
+   "archived": false,
+   "url": "https://github.com/KonP969/cursed-battle-cards-jujutsu"
+  },
+  {
+   "name": "dbt-pipeline",
+   "commits": 9,
+   "share": 0.0155,
+   "language": "Python",
+   "created_year": 2026,
+   "archived": false,
+   "url": "https://github.com/KonP969/dbt-pipeline"
+  },
+  {
+   "name": "ai-event-aggregation-pipeline",
+   "commits": 7,
+   "share": 0.012,
+   "language": "Python",
+   "created_year": 2026,
+   "archived": false,
+   "url": "https://github.com/KonP969/ai-event-aggregation-pipeline"
+  }
+ ]
+}
