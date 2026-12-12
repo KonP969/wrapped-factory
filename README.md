@@ -1,12 +1,12 @@
 # Wrapped Factory — akta w stylu noir
 
-**▶ Na żywo: https://konp969.github.io/wrapped-factory/** (Hermes: prawdziwy sezon autora, gdy jest `showcase/hermes.json`; YouTube: dane fikcyjne)
+**▶ Na żywo: https://konp969.github.io/wrapped-factory/** (Hermes i GitHub: prawdziwe, kuratorowane dane autora; YouTube: dane fikcyjne)
 
 ![Katalog](evidence/catalog-desktop.png)
 
-| YouTube Wrapped | Hermes Wrapped |
-|---|---|
-| ![YouTube Wrapped](evidence/youtube-desktop-1.png) | ![Hermes Wrapped](evidence/hermes-desktop-1.png) |
+| YouTube Wrapped (fikcyjne) | Hermes Wrapped (autor) | GitHub Wrapped (autor) |
+|---|---|---|
+| ![YouTube Wrapped](evidence/youtube-desktop-1.png) | ![Hermes Wrapped](evidence/hermes-desktop-1.png) | ![GitHub Wrapped](evidence/github-desktop-1.png) |
 
 Pełnoekranowe podsumowania „Wrapped” w stylu filmu noir — wielkie filmowe tytuły, czerwona
 pieczątka, slajd po slajdzie — budowane **lokalnie** z Twoich eksportów, jako w pełni statyczna strona.
@@ -15,11 +15,11 @@ pieczątka, slajd po slajdzie — budowane **lokalnie** z Twoich eksportów, jak
 |---|---|---|
 | **YouTube Wrapped** | Google Takeout (historia YouTube, JSON) | 25: część I — całe akta (9), przerywnik „Rok 2026”, część II — rok (15: rytuał, quiz, kanał miesiąca, typ widza…) |
 | **Hermes Wrapped** | lokalna baza Hermes `state.db` (tylko odczyt) | 12–13: sezon pracy z agentem (narzędzia, modele, godziny, skąd się wzięły skille, ty kontra automaty, typ detektywa) |
-| **GitHub Wrapped** | GitHub REST — **wyłącznie publiczne repozytoria** (bez prywatnych i forków) | 12: kronika commitów, pierwsze repo, podejrzany nr 1, języki, seria i rekordowy dzień, zegar, repo miesiąca, nowe repo, quiz, typ programisty |
+| **GitHub Wrapped** | publiczne repozytoria GitHub przez REST — **wyłącznie publiczne** (bez prywatnych i forków) | 12: kronika commitów, pierwsze repo, podejrzany nr 1, języki, seria i rekordowy dzień, zegar, repo miesiąca, nowe repo, quiz, typ programisty |
 
 Przykład YouTube jest **fikcyjny** (oznaczony „DANE TESTOWE”, kanały bez linków do youtube.com).
-Teczka Hermes na publicznej stronie pokazuje prawdziwe agregaty autora, jeśli w repo jest
-kuratorowany `showcase/hermes.json`; bez niego też jest fikcyjna.
+Teczki Hermes i GitHub na publicznej stronie pokazują **prawdziwe, kuratorowane dane autora**
+(`showcase/hermes.json`, `showcase/github.json`); bez tych plików też byłyby fikcyjne.
 
 ### Tryb publikacji
 
@@ -41,7 +41,7 @@ python3 -m http.server 8799 --bind 127.0.0.1 --directory dist
 `dist/` to gotowa strona statyczna: `index.html` (katalog z trzema teczkami), `youtube/`, `hermes/`, `github/`
 oraz instrukcje `make-youtube.html` / `make-hermes.html` / `make-github.html`. Teczki mają ten sam noir,
 różnią się tylko subtelnym odcieniem (zmienne CSS `--acc`/`--paper`): Hermes — czerwień pieczątki,
-YouTube — odrobinę cieplejsza czerwień i sepiowy papier, GitHub — miedziany akcent i chłodniejszy papier. Same ścieżki względne, CSP w `<meta>`,
+YouTube — odrobinę cieplejsza czerwień i sepiowy papier, GitHub — stalowoniebieski akcent i chłodniejszy papier. Same ścieżki względne, CSP w `<meta>`,
 zero zewnętrznych zasobów — można ją wrzucić np. na GitHub Pages (jest `.nojekyll`).
 
 ## Zrób własny — YouTube {#youtube}
