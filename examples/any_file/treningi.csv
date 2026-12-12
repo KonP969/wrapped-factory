@@ -1,0 +1,580 @@
+data;godzina;aktywnosc;trasa;czas_min;dystans_km;tetno_sr
+04.01.2024;20:51;Siłownia;Góra;55;;150
+09.01.2024;21:10;Siłownia;Całe ciało;70;;157
+11.01.2024;06:53;Bieg;Poranna pętla;39;6,7;130
+14.01.2024;16:32;Spacer z kijkami;Nad stawami;65;5,7;136
+16.01.2024;16:59;Bieg;Interwały na stadionie;40;7,1;121
+18.01.2024;21:05;Siłownia;Dół;60;;137
+20.01.2024;06:11;Bieg;Poranna pętla;41;6,6;153
+23.01.2024;17:55;Siłownia;Góra;58;;155
+29.01.2024;06:15;Bieg;Poranna pętla;37;6,2;118
+30.01.2024;20:08;Siłownia;Dół;68;;142
+31.01.2024;20:10;Basen;Kryta pływalnia;37;1,3;158
+02.02.2024;19:03;Basen;Kryta pływalnia;49;1,3;124
+03.02.2024;18:45;Siłownia;Góra;73;;143
+04.02.2024;21:11;Joga;Joga wieczorna;29;;122
+05.02.2024;21:04;Siłownia;Całe ciało;69;;135
+06.02.2024;21:26;Basen;Kryta pływalnia;30;0,8;146
+07.02.2024;06:05;Bieg;Poranna pętla;43;6,7;141
+08.02.2024;18:44;Siłownia;Całe ciało;73;;151
+10.02.2024;06:02;Bieg;Poranna pętla;39;6,4;119
+12.02.2024;06:34;Bieg;Poranna pętla;35;6,4;141
+19.02.2024;16:01;Siłownia;Dół;75;;149
+20.02.2024;19:00;Siłownia;Dół;68;;156
+21.02.2024;16:47;Bieg;Wał nad rzeką;50;8,6;155
+22.02.2024;20:48;Siłownia;Góra;66;;150
+23.02.2024;19:44;Siłownia;Góra;57;;125
+24.02.2024;19:23;Siłownia;Dół;50;;137
+25.02.2024;20:57;Siłownia;Góra;74;;139
+27.02.2024;18:12;Basen;Kryta pływalnia;42;1,4;158
+03.03.2024;07:22;Rower;Do pracy;52;16,5;120
+06.03.2024;06:24;Bieg;Poranna pętla;37;5,9;158
+07.03.2024;21:20;Siłownia;Całe ciało;64;;122
+09.03.2024;21:41;Rower;Pętla przez sady;108;37,5;154
+10.03.2024;08:50;Bieg;Długie wybieganie;97;15,7;121
+12.03.2024;06:04;Bieg;Poranna pętla;46;8,0;130
+13.03.2024;06:45;Bieg;Poranna pętla;46;7,8;120
+14.03.2024;06:48;Bieg;Poranna pętla;42;7,1;128
+18.03.2024;21:29;Basen;Kryta pływalnia;42;1,2;130
+19.03.2024;19:56;Basen;Kryta pływalnia;47;1,5;150
+23.03.2024;21:57;Bieg;Interwały na stadionie;43;7,7;142
+26.03.2024;21:32;Joga;Joga wieczorna;20;;123
+27.03.2024;06:13;Bieg;Poranna pętla;41;6,5;122
+28.03.2024;06:30;Bieg;Poranna pętla;46;7,3;127
+02.04.2024;20:28;Basen;Kryta pływalnia;32;1,1;151
+06.04.2024;06:54;Bieg;Poranna pętla;44;7,6;157
+07.04.2024;20:31;Basen;Kryta pływalnia;46;1,4;130
+09.04.2024;06:25;Bieg;Poranna pętla;34;5,7;152
+11.04.2024;06:58;Bieg;Poranna pętla;42;7,2;143
+12.04.2024;06:06;Bieg;Poranna pętla;41;6,9;130
+13.04.2024;06:02;Bieg;Poranna pętla;46;7,2;130
+14.04.2024;08:06;Bieg;Długie wybieganie;102;16,9;149
+16.04.2024;06:27;Bieg;Poranna pętla;45;7,6;119
+18.04.2024;06:13;Bieg;Poranna pętla;44;7,4;151
+19.04.2024;20:57;Bieg;Las Kabacki;60;9,7;129
+20.04.2024;06:08;Bieg;Poranna pętla;37;5,9;133
+21.04.2024;10:08;Bieg;Długie wybieganie;106;17,1;130
+24.04.2024;06:32;Bieg;Poranna pętla;39;7,1;158
+28.04.2024;10:36;Bieg;Długie wybieganie;115;19,4;148
+29.04.2024;06:59;Bieg;Poranna pętla;36;5,6;124
+30.04.2024;06:25;Bieg;Poranna pętla;46;8,4;147
+02.05.2024;06:12;Bieg;Poranna pętla;45;8,3;129
+04.05.2024;07:00;Rower;Do pracy;47;17,3;138
+09.05.2024;07:21;Rower;Do pracy;99;37,4;134
+10.05.2024;06:21;Bieg;Poranna pętla;40;7,2;152
+14.05.2024;16:00;Rower;Pętla przez sady;73;26,5;140
+17.05.2024;06:36;Bieg;Poranna pętla;37;6,1;129
+18.05.2024;07:25;Rower;Do pracy;124;39,2;154
+19.05.2024;07:32;Rower;Do pracy;67;24,1;121
+21.05.2024;06:32;Bieg;Poranna pętla;39;6,6;144
+23.05.2024;21:38;Spacer z kijkami;Nad stawami;86;6,6;120
+26.05.2024;19:03;Basen;Kryta pływalnia;47;1,5;145
+28.05.2024;20:30;Rower;Pętla przez sady;81;30,0;135
+30.05.2024;07:37;Rower;Do pracy;36;14,5;120
+01.06.2024;16:37;Rower;Pętla przez sady;130;45,9;138
+02.06.2024;19:48;Basen;Kryta pływalnia;45;1,3;133
+03.06.2024;21:07;Bieg;Las Kabacki;47;7,8;121
+04.06.2024;07:07;Rower;Do pracy;80;29,6;141
+08.06.2024;19:08;Rower;Pętla przez sady;130;48,2;136
+10.06.2024;06:17;Bieg;Poranna pętla;43;6,9;135
+11.06.2024;07:15;Rower;Do pracy;116;39,1;130
+13.06.2024;07:17;Rower;Do pracy;115;35,4;134
+15.06.2024;06:43;Bieg;Poranna pętla;46;8,4;128
+18.06.2024;17:08;Rower;Pętla przez sady;78;28,5;122
+20.06.2024;17:47;Siłownia;Dół;63;;134
+22.06.2024;06:52;Bieg;Poranna pętla;42;6,8;129
+23.06.2024;16:05;Rower;Szuter za miastem;76;23,6;145
+25.06.2024;07:58;Rower;Do pracy;44;15,0;156
+26.06.2024;06:09;Bieg;Poranna pętla;39;6,9;132
+27.06.2024;18:45;Siłownia;Góra;60;;146
+02.07.2024;18:14;Siłownia;Dół;60;;143
+06.07.2024;21:24;Joga;Joga wieczorna;32;;130
+09.07.2024;06:29;Bieg;Poranna pętla;36;6,6;136
+11.07.2024;06:51;Bieg;Poranna pętla;34;5,6;145
+12.07.2024;07:47;Rower;Do pracy;77;23,9;124
+14.07.2024;07:27;Rower;Do pracy;130;53,1;133
+16.07.2024;18:21;Basen;Kryta pływalnia;44;1,3;139
+18.07.2024;07:02;Rower;Do pracy;125;47,8;144
+21.07.2024;19:23;Bieg;Interwały na stadionie;60;11,1;118
+23.07.2024;07:40;Rower;Do pracy;129;41,5;142
+25.07.2024;20:03;Rower;Pętla przez sady;70;30,1;148
+26.07.2024;06:48;Bieg;Poranna pętla;36;5,7;147
+27.07.2024;16:22;Rower;Pętla przez sady;48;15,7;131
+30.07.2024;07:58;Rower;Do pracy;70;24,8;137
+04.08.2024;07:25;Rower;Do pracy;96;39,8;121
+05.08.2024;19:03;Bieg;Interwały na stadionie;48;7,8;133
+10.08.2024;17:09;Rower;Szuter za miastem;55;22,2;134
+13.08.2024;20:34;Siłownia;Dół;66;;121
+14.08.2024;16:52;Siłownia;Góra;54;;126
+15.08.2024;06:05;Bieg;Poranna pętla;41;6,7;155
+17.08.2024;06:52;Bieg;Poranna pętla;44;8,0;146
+18.08.2024;20:19;Rower;Szuter za miastem;55;23,4;138
+19.08.2024;18:43;Bieg;Interwały na stadionie;42;7,3;126
+20.08.2024;07:55;Rower;Do pracy;118;42,4;142
+22.08.2024;06:54;Bieg;Poranna pętla;34;5,4;131
+24.08.2024;20:35;Rower;Pętla przez sady;78;31,3;123
+25.08.2024;09:46;Bieg;Długie wybieganie;99;16,6;158
+26.08.2024;21:06;Joga;Joga wieczorna;24;;126
+29.08.2024;07:10;Rower;Do pracy;47;15,5;125
+01.09.2024;20:13;Siłownia;Góra;70;;127
+03.09.2024;07:44;Rower;Do pracy;128;45,2;138
+07.09.2024;06:06;Bieg;Poranna pętla;38;6,3;153
+08.09.2024;07:16;Rower;Do pracy;113;44,6;152
+10.09.2024;07:59;Rower;Do pracy;108;42,7;151
+14.09.2024;06:30;Bieg;Poranna pętla;35;6,3;154
+15.09.2024;16:07;Rower;Pętla przez sady;69;25,0;146
+17.09.2024;20:35;Basen;Kryta pływalnia;47;1,5;134
+18.09.2024;18:07;Siłownia;Całe ciało;54;;118
+19.09.2024;20:11;Joga;Rozciąganie;31;;156
+21.09.2024;06:48;Bieg;Poranna pętla;44;7,9;142
+25.09.2024;07:36;Rower;Do pracy;102;35,9;143
+26.09.2024;07:03;Rower;Do pracy;107;45,4;120
+29.09.2024;16:39;Rower;Szuter za miastem;79;28,0;154
+06.10.2024;09:27;Bieg;Długie wybieganie;113;19,1;144
+08.10.2024;06:38;Bieg;Poranna pętla;40;6,5;138
+10.10.2024;07:15;Rower;Do pracy;50;20,6;150
+13.10.2024;06:58;Bieg;Poranna pętla;37;5,9;141
+15.10.2024;21:07;Joga;Rozciąganie;33;;122
+16.10.2024;21:00;Joga;Rozciąganie;38;;136
+17.10.2024;06:52;Bieg;Poranna pętla;41;6,5;151
+19.10.2024;16:20;Rower;Pętla przez sady;38;13,7;137
+20.10.2024;06:12;Bieg;Poranna pętla;45;7,1;138
+22.10.2024;06:12;Bieg;Poranna pętla;45;7,0;152
+24.10.2024;16:46;Basen;Kryta pływalnia;50;1,4;138
+26.10.2024;06:05;Bieg;Poranna pętla;46;7,9;128
+27.10.2024;06:42;Bieg;Poranna pętla;45;8,0;136
+29.10.2024;16:14;Siłownia;Całe ciało;66;;137
+31.10.2024;06:04;Bieg;Poranna pętla;35;6,0;146
+02.11.2024;16:34;Basen;Kryta pływalnia;49;1,6;134
+03.11.2024;17:12;Siłownia;Dół;74;;133
+04.11.2024;16:57;Siłownia;Góra;75;;127
+06.11.2024;20:59;Siłownia;Dół;50;;149
+07.11.2024;21:33;Bieg;Wał nad rzeką;55;8,9;136
+13.11.2024;21:15;Joga;Joga wieczorna;39;;146
+14.11.2024;06:34;Bieg;Poranna pętla;37;6,5;132
+16.11.2024;06:28;Bieg;Poranna pętla;45;8,3;129
+17.11.2024;20:27;Siłownia;Dół;75;;150
+19.11.2024;21:40;Joga;Joga wieczorna;25;;152
+23.11.2024;21:47;Siłownia;Dół;69;;151
+26.11.2024;20:16;Siłownia;Góra;62;;133
+27.11.2024;20:20;Siłownia;Dół;51;;144
+28.11.2024;21:31;Siłownia;Góra;54;;156
+30.11.2024;21:15;Siłownia;Góra;50;;144
+01.12.2024;18:59;Siłownia;Dół;63;;122
+04.12.2024;06:23;Bieg;Poranna pętla;35;5,5;137
+06.12.2024;21:21;Siłownia;Góra;73;;154
+10.12.2024;20:11;Joga;Joga wieczorna;31;;153
+12.12.2024;19:40;Siłownia;Dół;65;;129
+13.12.2024;16:17;Siłownia;Góra;72;;141
+14.12.2024;21:25;Siłownia;Dół;66;;154
+21.12.2024;18:33;Basen;Kryta pływalnia;38;1,3;121
+23.12.2024;17:19;Siłownia;Góra;56;;144
+24.12.2024;06:42;Bieg;Poranna pętla;39;6,4;142
+28.12.2024;06:01;Bieg;Poranna pętla;36;6,6;158
+29.12.2024;21:42;Siłownia;Dół;71;;122
+30.12.2024;21:55;Siłownia;Góra;74;;141
+02.01.2025;18:45;Siłownia;Dół;65;;135
+08.01.2025;18:07;Basen;Kryta pływalnia;30;1,1;141
+11.01.2025;18:02;Siłownia;Góra;50;;140
+12.01.2025;06:57;Bieg;Poranna pętla;40;6,6;141
+14.01.2025;06:04;Bieg;Poranna pętla;40;7,3;147
+15.01.2025;16:17;Basen;Kryta pływalnia;34;1,1;137
+16.01.2025;06:14;Bieg;Poranna pętla;37;6,5;133
+18.01.2025;21:39;Siłownia;Całe ciało;52;;153
+20.01.2025;06:25;Bieg;Poranna pętla;45;8,0;128
+23.01.2025;18:42;Siłownia;Dół;73;;152
+25.01.2025;21:04;Basen;Kryta pływalnia;34;1,2;124
+26.01.2025;20:39;Basen;Kryta pływalnia;45;1,2;144
+27.01.2025;06:45;Bieg;Poranna pętla;45;7,8;158
+29.01.2025;20:26;Siłownia;Góra;68;;126
+31.01.2025;21:41;Siłownia;Dół;57;;129
+02.02.2025;17:17;Siłownia;Dół;72;;144
+03.02.2025;19:03;Siłownia;Całe ciało;54;;128
+04.02.2025;06:51;Bieg;Poranna pętla;39;6,4;125
+09.02.2025;19:39;Bieg;Wał nad rzeką;47;8,1;144
+12.02.2025;20:55;Siłownia;Dół;75;;127
+13.02.2025;21:07;Joga;Joga wieczorna;35;;127
+14.02.2025;06:17;Bieg;Poranna pętla;38;6,3;138
+15.02.2025;18:35;Siłownia;Całe ciało;58;;121
+16.02.2025;06:50;Bieg;Poranna pętla;39;6,6;130
+18.02.2025;06:13;Bieg;Poranna pętla;40;6,7;153
+21.02.2025;18:46;Bieg;Wał nad rzeką;58;9,3;121
+22.02.2025;06:22;Bieg;Poranna pętla;44;8,0;119
+24.02.2025;16:23;Siłownia;Góra;52;;118
+26.02.2025;06:52;Bieg;Poranna pętla;38;6,1;124
+02.03.2025;20:09;Basen;Kryta pływalnia;30;0,8;132
+03.03.2025;20:51;Siłownia;Całe ciało;58;;141
+04.03.2025;06:06;Bieg;Poranna pętla;44;7,7;134
+05.03.2025;21:19;Joga;Joga wieczorna;24;;131
+06.03.2025;06:00;Bieg;Poranna pętla;36;6,2;143
+08.03.2025;20:20;Bieg;Las Kabacki;40;6,4;122
+10.03.2025;19:49;Spacer z kijkami;Nad stawami;59;4,9;129
+12.03.2025;18:09;Bieg;Wał nad rzeką;56;8,8;158
+13.03.2025;16:22;Basen;Kryta pływalnia;36;1,2;146
+15.03.2025;20:29;Bieg;Las Kabacki;54;9,3;144
+18.03.2025;06:28;Bieg;Poranna pętla;34;5,7;146
+19.03.2025;16:16;Bieg;Las Kabacki;57;9,7;157
+20.03.2025;20:48;Joga;Joga wieczorna;21;;149
+21.03.2025;06:51;Bieg;Poranna pętla;36;5,8;124
+22.03.2025;16:16;Spacer z kijkami;Park miejski;47;4,1;151
+25.03.2025;17:41;Basen;Kryta pływalnia;45;1,3;133
+26.03.2025;19:49;Bieg;Las Kabacki;55;8,8;153
+28.03.2025;18:02;Basen;Kryta pływalnia;35;1,0;140
+30.03.2025;08:39;Bieg;Długie wybieganie;104;16,6;147
+01.04.2025;17:27;Spacer z kijkami;Nad stawami;57;4,8;142
+02.04.2025;18:13;Bieg;Wał nad rzeką;59;10,5;129
+04.04.2025;07:22;Rower;Do pracy;70;22,1;157
+05.04.2025;16:23;Bieg;Interwały na stadionie;46;7,5;137
+07.04.2025;06:29;Bieg;Poranna pętla;43;7,4;126
+08.04.2025;18:15;Basen;Kryta pływalnia;46;1,6;149
+10.04.2025;18:29;Basen;Kryta pływalnia;32;1,1;132
+12.04.2025;21:04;Joga;Joga wieczorna;34;;141
+13.04.2025;06:43;Bieg;Poranna pętla;44;7,2;157
+14.04.2025;06:17;Bieg;Poranna pętla;38;6,6;139
+15.04.2025;20:06;Basen;Kryta pływalnia;33;1,1;147
+17.04.2025;06:22;Bieg;Poranna pętla;43;7,1;119
+19.04.2025;06:41;Bieg;Poranna pętla;39;6,6;156
+20.04.2025;06:44;Bieg;Poranna pętla;37;6,1;125
+22.04.2025;06:37;Bieg;Poranna pętla;37;6,3;131
+26.04.2025;21:39;Joga;Joga wieczorna;40;;134
+29.04.2025;19:23;Basen;Kryta pływalnia;44;1,2;141
+02.05.2025;07:32;Rower;Do pracy;47;16,0;154
+03.05.2025;07:18;Rower;Do pracy;100;36,8;140
+05.05.2025;07:35;Rower;Do pracy;110;39,6;124
+06.05.2025;20:36;Joga;Rozciąganie;24;;151
+07.05.2025;07:14;Rower;Do pracy;87;35,6;127
+09.05.2025;19:33;Siłownia;Góra;59;;157
+10.05.2025;18:49;Bieg;Interwały na stadionie;60;9,7;120
+11.05.2025;10:21;Bieg;Długie wybieganie;87;13,8;149
+12.05.2025;20:59;Spacer z kijkami;Park miejski;81;7,4;124
+13.05.2025;06:27;Bieg;Poranna pętla;37;6,4;148
+14.05.2025;18:53;Rower;Szuter za miastem;49;15,0;151
+15.05.2025;20:43;Rower;Pętla przez sady;86;35,2;124
+17.05.2025;17:26;Rower;Szuter za miastem;128;38,6;155
+19.05.2025;17:53;Rower;Pętla przez sady;111;43,6;137
+20.05.2025;16:31;Siłownia;Dół;55;;125
+23.05.2025;06:27;Bieg;Poranna pętla;46;7,4;141
+24.05.2025;06:53;Bieg;Poranna pętla;40;6,3;134
+25.05.2025;17:48;Rower;Pętla przez sady;117;39,5;149
+26.05.2025;07:01;Rower;Do pracy;78;30,0;157
+29.05.2025;06:58;Bieg;Poranna pętla;39;6,4;122
+30.05.2025;06:43;Bieg;Poranna pętla;40;6,5;145
+01.06.2025;21:42;Joga;Joga wieczorna;23;;153
+03.06.2025;07:20;Rower;Do pracy;62;19,4;152
+04.06.2025;17:02;Basen;Kryta pływalnia;38;1,2;145
+06.06.2025;19:24;Rower;Szuter za miastem;90;35,3;150
+08.06.2025;17:12;Siłownia;Całe ciało;60;;118
+09.06.2025;06:24;Bieg;Poranna pętla;46;7,8;146
+10.06.2025;21:45;Joga;Rozciąganie;24;;143
+11.06.2025;17:36;Rower;Pętla przez sady;79;31,4;120
+12.06.2025;06:58;Bieg;Poranna pętla;45;8,0;157
+13.06.2025;19:14;Bieg;Wał nad rzeką;52;8,8;129
+15.06.2025;10:31;Bieg;Długie wybieganie;102;18,3;139
+17.06.2025;18:09;Spacer z kijkami;Nad stawami;51;4,0;131
+21.06.2025;06:23;Bieg;Poranna pętla;39;6,4;124
+24.06.2025;20:22;Joga;Joga wieczorna;23;;119
+25.06.2025;21:35;Joga;Joga wieczorna;29;;126
+26.06.2025;06:09;Bieg;Poranna pętla;38;6,0;142
+27.06.2025;21:51;Joga;Rozciąganie;22;;128
+28.06.2025;20:59;Rower;Pętla przez sady;74;22,7;141
+01.07.2025;07:36;Rower;Do pracy;116;42,6;140
+03.07.2025;07:06;Rower;Do pracy;73;30,7;154
+05.07.2025;07:42;Rower;Do pracy;42;17,9;122
+06.07.2025;07:11;Rower;Do pracy;90;33,3;123
+08.07.2025;07:12;Rower;Do pracy;88;28,0;123
+10.07.2025;20:19;Basen;Kryta pływalnia;32;0,9;134
+11.07.2025;07:01;Rower;Do pracy;89;37,8;156
+12.07.2025;21:33;Rower;Pętla przez sady;56;17,4;128
+14.07.2025;18:53;Bieg;Las Kabacki;53;9,8;129
+15.07.2025;07:50;Rower;Do pracy;35;12,2;131
+19.07.2025;07:23;Rower;Do pracy;68;20,8;151
+22.07.2025;07:16;Rower;Do pracy;60;19,2;146
+25.07.2025;06:16;Bieg;Poranna pętla;43;7,3;154
+27.07.2025;06:50;Bieg;Poranna pętla;37;6,1;133
+29.07.2025;17:02;Siłownia;Dół;56;;144
+31.07.2025;07:26;Rower;Do pracy;84;36,4;132
+01.08.2025;19:37;Siłownia;Dół;67;;122
+02.08.2025;16:02;Siłownia;Góra;65;;142
+05.08.2025;17:59;Bieg;Las Kabacki;50;8,7;126
+06.08.2025;07:43;Rower;Do pracy;65;20,7;133
+10.08.2025;16:04;Rower;Pętla przez sady;53;22,5;129
+12.08.2025;06:33;Bieg;Poranna pętla;35;6,2;152
+14.08.2025;18:41;Siłownia;Góra;52;;132
+15.08.2025;21:21;Basen;Kryta pływalnia;46;1,3;158
+16.08.2025;06:31;Bieg;Poranna pętla;43;6,7;147
+17.08.2025;06:34;Bieg;Poranna pętla;46;7,7;121
+18.08.2025;06:01;Bieg;Poranna pętla;37;5,8;132
+19.08.2025;20:01;Basen;Kryta pływalnia;50;1,4;129
+20.08.2025;06:44;Bieg;Poranna pętla;43;7,2;148
+21.08.2025;17:56;Siłownia;Dół;54;;155
+23.08.2025;19:31;Rower;Pętla przez sady;77;32,8;132
+28.08.2025;07:35;Rower;Do pracy;127;43,4;155
+30.08.2025;07:22;Rower;Do pracy;116;45,4;148
+31.08.2025;20:31;Rower;Szuter za miastem;122;36,6;143
+01.09.2025;21:31;Rower;Szuter za miastem;42;13,1;158
+02.09.2025;16:05;Rower;Pętla przez sady;103;37,0;135
+04.09.2025;21:32;Joga;Joga wieczorna;26;;124
+06.09.2025;19:20;Basen;Kryta pływalnia;45;1,3;150
+07.09.2025;21:28;Basen;Kryta pływalnia;36;1,2;137
+15.09.2025;18:02;Siłownia;Całe ciało;57;;119
+18.09.2025;21:42;Rower;Szuter za miastem;117;48,6;128
+19.09.2025;19:44;Spacer z kijkami;Nad stawami;61;4,8;134
+22.09.2025;16:49;Siłownia;Dół;63;;143
+25.09.2025;21:45;Basen;Kryta pływalnia;45;1,3;140
+26.09.2025;21:39;Joga;Joga wieczorna;27;;125
+27.09.2025;18:01;Rower;Szuter za miastem;69;27,1;135
+30.09.2025;16:37;Basen;Kryta pływalnia;39;1,2;157
+01.10.2025;06:31;Bieg;Poranna pętla;38;6,8;122
+02.10.2025;20:47;Basen;Kryta pływalnia;31;1,0;151
+03.10.2025;06:04;Bieg;Poranna pętla;40;7,0;139
+04.10.2025;20:26;Bieg;Interwały na stadionie;57;9,8;133
+07.10.2025;06:51;Bieg;Poranna pętla;46;7,6;150
+09.10.2025;06:03;Bieg;Poranna pętla;37;6,6;157
+10.10.2025;06:20;Bieg;Poranna pętla;43;7,0;135
+14.10.2025;16:03;Bieg;Las Kabacki;48;7,6;153
+15.10.2025;06:31;Bieg;Poranna pętla;36;5,6;154
+17.10.2025;21:02;Joga;Rozciąganie;39;;123
+18.10.2025;06:04;Bieg;Poranna pętla;40;7,4;143
+21.10.2025;06:59;Bieg;Poranna pętla;43;6,9;158
+22.10.2025;17:47;Bieg;Interwały na stadionie;56;9,4;143
+24.10.2025;06:42;Bieg;Poranna pętla;41;7,3;145
+25.10.2025;06:39;Bieg;Poranna pętla;40;6,4;123
+26.10.2025;06:50;Bieg;Poranna pętla;42;6,6;143
+28.10.2025;06:42;Bieg;Poranna pętla;43;7,1;147
+30.10.2025;06:45;Bieg;Poranna pętla;45;7,8;143
+31.10.2025;06:55;Bieg;Poranna pętla;43;7,4;143
+01.11.2025;21:37;Basen;Kryta pływalnia;43;1,2;121
+04.11.2025;21:21;Siłownia;Całe ciało;74;;141
+06.11.2025;20:10;Siłownia;Dół;67;;119
+07.11.2025;20:17;Joga;Rozciąganie;36;;154
+08.11.2025;18:50;Basen;Kryta pływalnia;35;1,3;149
+10.11.2025;20:38;Joga;Rozciąganie;24;;121
+11.11.2025;19:18;Siłownia;Całe ciało;50;;140
+13.11.2025;06:13;Bieg;Poranna pętla;45;7,8;142
+15.11.2025;20:23;Siłownia;Góra;67;;143
+17.11.2025;06:58;Bieg;Poranna pętla;36;6,6;123
+18.11.2025;06:37;Bieg;Poranna pętla;41;7,5;119
+20.11.2025;20:51;Rower;Pętla przez sady;124;42,5;131
+22.11.2025;06:14;Bieg;Poranna pętla;42;6,6;153
+23.11.2025;17:50;Siłownia;Całe ciało;60;;146
+25.11.2025;06:38;Bieg;Poranna pętla;36;6,1;140
+26.11.2025;17:14;Basen;Kryta pływalnia;45;1,4;149
+27.11.2025;06:34;Bieg;Poranna pętla;46;7,4;155
+28.11.2025;20:55;Rower;Pętla przez sady;97;36,9;142
+29.11.2025;16:02;Bieg;Interwały na stadionie;45;7,6;127
+03.12.2025;06:19;Bieg;Poranna pętla;34;6,3;144
+04.12.2025;06:34;Bieg;Poranna pętla;42;7,5;157
+06.12.2025;21:28;Joga;Rozciąganie;28;;151
+09.12.2025;21:29;Siłownia;Góra;69;;136
+10.12.2025;20:47;Basen;Kryta pływalnia;44;1,5;147
+14.12.2025;18:32;Siłownia;Całe ciało;63;;153
+18.12.2025;21:35;Siłownia;Góra;64;;145
+23.12.2025;20:00;Joga;Rozciąganie;39;;132
+25.12.2025;17:40;Bieg;Interwały na stadionie;56;10,2;129
+28.12.2025;20:47;Joga;Joga wieczorna;40;;128
+01.01.2026;06:56;Bieg;Poranna pętla;43;7,5;134
+03.01.2026;06:04;Bieg;Poranna pętla;37;6,1;134
+04.01.2026;21:24;Bieg;Interwały na stadionie;60;10,0;138
+05.01.2026;19:16;Siłownia;Góra;66;;121
+06.01.2026;20:09;Siłownia;Dół;62;;155
+08.01.2026;21:15;Siłownia;Całe ciało;70;;146
+11.01.2026;19:47;Siłownia;Całe ciało;62;;128
+14.01.2026;06:05;Bieg;Poranna pętla;44;7,6;120
+15.01.2026;16:12;Spacer z kijkami;Park miejski;59;4,7;146
+16.01.2026;17:52;Siłownia;Góra;55;;152
+17.01.2026;21:24;Siłownia;Całe ciało;53;;118
+18.01.2026;17:27;Siłownia;Dół;50;;155
+19.01.2026;06:56;Bieg;Poranna pętla;40;6,5;141
+20.01.2026;18:18;Siłownia;Dół;59;;133
+24.01.2026;06:38;Bieg;Poranna pętla;44;7,6;154
+25.01.2026;17:36;Basen;Kryta pływalnia;45;1,5;127
+28.01.2026;17:24;Siłownia;Dół;69;;130
+30.01.2026;06:16;Bieg;Poranna pętla;37;6,2;130
+31.01.2026;16:00;Siłownia;Góra;72;;158
+01.02.2026;06:51;Bieg;Poranna pętla;45;7,1;148
+02.02.2026;19:17;Siłownia;Całe ciało;63;;138
+03.02.2026;06:39;Bieg;Poranna pętla;41;6,9;127
+05.02.2026;17:43;Basen;Kryta pływalnia;49;1,6;120
+06.02.2026;21:43;Joga;Rozciąganie;26;;140
+08.02.2026;10:29;Bieg;Długie wybieganie;96;17,0;141
+10.02.2026;19:01;Siłownia;Góra;53;;155
+11.02.2026;06:52;Bieg;Poranna pętla;35;5,8;140
+13.02.2026;18:40;Siłownia;Dół;67;;155
+14.02.2026;20:40;Bieg;Wał nad rzeką;54;8,7;145
+15.02.2026;06:17;Bieg;Poranna pętla;42;7,6;121
+17.02.2026;16:04;Siłownia;Całe ciało;59;;147
+19.02.2026;06:54;Bieg;Poranna pętla;40;6,6;140
+20.02.2026;06:09;Bieg;Poranna pętla;35;5,5;146
+21.02.2026;20:09;Siłownia;Góra;74;;146
+23.02.2026;17:00;Siłownia;Całe ciało;50;;128
+24.02.2026;06:36;Bieg;Poranna pętla;45;7,3;127
+25.02.2026;20:59;Siłownia;Góra;59;;121
+26.02.2026;06:21;Bieg;Poranna pętla;34;5,3;148
+27.02.2026;17:11;Basen;Kryta pływalnia;31;1,1;148
+28.02.2026;06:26;Bieg;Poranna pętla;44;6,9;128
+03.03.2026;16:08;Siłownia;Całe ciało;57;;152
+05.03.2026;06:38;Bieg;Poranna pętla;39;6,2;134
+07.03.2026;21:32;Bieg;Las Kabacki;54;9,9;124
+08.03.2026;06:04;Bieg;Poranna pętla;39;7,0;129
+09.03.2026;07:38;Rower;Do pracy;46;18,1;151
+10.03.2026;20:41;Joga;Joga wieczorna;33;;141
+12.03.2026;06:17;Bieg;Poranna pętla;39;6,5;127
+14.03.2026;18:36;Siłownia;Dół;60;;124
+16.03.2026;20:44;Basen;Kryta pływalnia;42;1,4;127
+19.03.2026;06:30;Bieg;Poranna pętla;35;6,1;130
+23.03.2026;06:31;Bieg;Poranna pętla;46;7,4;130
+24.03.2026;06:15;Bieg;Poranna pętla;43;7,2;147
+26.03.2026;06:08;Bieg;Poranna pętla;39;6,9;141
+28.03.2026;16:51;Siłownia;Góra;60;;158
+29.03.2026;06:20;Bieg;Poranna pętla;43;7,7;154
+30.03.2026;06:08;Bieg;Poranna pętla;44;8,1;138
+31.03.2026;20:50;Bieg;Interwały na stadionie;59;9,9;146
+01.04.2026;16:29;Bieg;Wał nad rzeką;43;7,4;128
+02.04.2026;06:00;Bieg;Poranna pętla;39;6,3;149
+04.04.2026;16:49;Basen;Kryta pływalnia;41;1,2;155
+06.04.2026;06:03;Bieg;Poranna pętla;41;7,5;147
+07.04.2026;06:00;Bieg;Poranna pętla;42;7,0;131
+09.04.2026;21:13;Bieg;Las Kabacki;55;8,7;125
+10.04.2026;16:05;Bieg;Wał nad rzeką;44;7,0;133
+11.04.2026;20:29;Basen;Kryta pływalnia;41;1,3;119
+12.04.2026;19:09;Bieg;Wał nad rzeką;58;9,5;120
+14.04.2026;20:42;Basen;Kryta pływalnia;32;1,1;132
+16.04.2026;06:37;Bieg;Poranna pętla;46;8,3;157
+17.04.2026;06:14;Bieg;Poranna pętla;41;6,7;129
+18.04.2026;21:20;Joga;Joga wieczorna;26;;148
+21.04.2026;06:16;Bieg;Poranna pętla;35;5,7;122
+23.04.2026;16:21;Basen;Kryta pływalnia;35;1,2;130
+25.04.2026;06:13;Bieg;Poranna pętla;43;7,1;123
+28.04.2026;18:38;Bieg;Wał nad rzeką;52;8,2;144
+29.04.2026;06:04;Bieg;Poranna pętla;41;7,3;121
+30.04.2026;06:23;Bieg;Poranna pętla;43;7,2;119
+02.05.2026;07:00;Rower;Do pracy;69;26,4;136
+04.05.2026;06:23;Bieg;Poranna pętla;45;7,2;118
+05.05.2026;16:53;Rower;Szuter za miastem;47;16,6;153
+07.05.2026;18:46;Rower;Szuter za miastem;124;52,0;127
+09.05.2026;07:35;Rower;Do pracy;113;42,0;121
+10.05.2026;06:57;Bieg;Poranna pętla;43;7,6;149
+11.05.2026;07:46;Rower;Do pracy;77;25,4;142
+14.05.2026;06:44;Bieg;Poranna pętla;34;5,7;151
+15.05.2026;17:56;Rower;Pętla przez sady;56;17,6;142
+17.05.2026;07:26;Rower;Do pracy;58;20,0;150
+19.05.2026;07:29;Rower;Do pracy;125;41,6;148
+21.05.2026;18:13;Spacer z kijkami;Park miejski;53;4,1;120
+23.05.2026;16:17;Bieg;Wał nad rzeką;57;10,4;155
+24.05.2026;20:38;Siłownia;Dół;66;;138
+26.05.2026;06:02;Bieg;Poranna pętla;45;7,1;144
+30.05.2026;21:25;Siłownia;Góra;51;;121
+31.05.2026;16:28;Siłownia;Całe ciało;71;;130
+02.06.2026;07:51;Rower;Do pracy;83;32,9;143
+04.06.2026;07:25;Rower;Do pracy;55;16,5;133
+06.06.2026;21:43;Basen;Kryta pływalnia;48;1,7;119
+09.06.2026;06:22;Bieg;Poranna pętla;39;6,5;121
+11.06.2026;06:58;Bieg;Poranna pętla;46;8,4;147
+13.06.2026;07:03;Rower;Do pracy;113;39,4;118
+15.06.2026;07:13;Rower;Do pracy;39;15,7;147
+18.06.2026;07:17;Rower;Do pracy;107;37,7;122
+20.06.2026;06:27;Bieg;Poranna pętla;35;5,8;140
+22.06.2026;17:33;Spacer z kijkami;Nad stawami;59;4,7;137
+23.06.2026;18:44;Rower;Szuter za miastem;102;38,9;152
+24.06.2026;07:03;Rower;Do pracy;74;29,5;140
+25.06.2026;20:52;Siłownia;Całe ciało;55;;154
+26.06.2026;07:32;Rower;Do pracy;84;36,0;135
+27.06.2026;07:10;Rower;Do pracy;68;21,3;137
+28.06.2026;07:16;Rower;Do pracy;130;55,0;140
+29.06.2026;16:44;Rower;Szuter za miastem;47;17,3;126
+30.06.2026;07:56;Rower;Do pracy;51;15,7;149
+02.07.2026;07:59;Rower;Do pracy;118;43,7;147
+04.07.2026;21:53;Rower;Szuter za miastem;77;30,5;155
+05.07.2026;18:22;Rower;Pętla przez sady;123;51,5;123
+07.07.2026;06:49;Bieg;Poranna pętla;35;5,7;155
+09.07.2026;21:24;Basen;Kryta pływalnia;49;1,5;136
+10.07.2026;06:37;Bieg;Poranna pętla;34;6,1;144
+11.07.2026;18:06;Rower;Pętla przez sady;59;21,9;147
+12.07.2026;07:14;Rower;Do pracy;66;26,0;138
+16.07.2026;19:52;Bieg;Las Kabacki;57;9,7;141
+18.07.2026;06:55;Bieg;Poranna pętla;39;6,2;140
+19.07.2026;17:14;Basen;Kryta pływalnia;49;1,7;124
+20.07.2026;06:28;Bieg;Poranna pętla;46;7,5;125
+21.07.2026;07:34;Rower;Do pracy;104;38,9;133
+25.07.2026;19:32;Bieg;Las Kabacki;57;8,9;140
+26.07.2026;10:15;Bieg;Długie wybieganie;109;18,8;128
+27.07.2026;07:30;Rower;Do pracy;35;11,6;123
+28.07.2026;21:00;Joga;Joga wieczorna;23;;126
+29.07.2026;06:38;Bieg;Poranna pętla;46;7,2;126
+30.07.2026;19:55;Rower;Szuter za miastem;101;30,7;128
+01.08.2026;17:13;Rower;Szuter za miastem;128;52,2;138
+02.08.2026;19:55;Bieg;Wał nad rzeką;48;8,2;136
+06.08.2026;07:04;Rower;Do pracy;106;39,8;141
+08.08.2026;07:28;Rower;Do pracy;83;30,0;121
+10.08.2026;17:07;Rower;Szuter za miastem;127;39,2;150
+11.08.2026;07:55;Rower;Do pracy;44;16,8;146
+13.08.2026;06:34;Bieg;Poranna pętla;44;7,4;121
+14.08.2026;07:10;Rower;Do pracy;110;34,0;120
+15.08.2026;07:01;Rower;Do pracy;95;31,1;144
+16.08.2026;19:00;Siłownia;Góra;70;;140
+18.08.2026;21:18;Rower;Pętla przez sady;128;48,8;134
+20.08.2026;21:10;Joga;Joga wieczorna;37;;153
+22.08.2026;07:15;Rower;Do pracy;40;15,1;133
+23.08.2026;09:56;Bieg;Długie wybieganie;109;19,5;118
+27.08.2026;20:20;Basen;Kryta pływalnia;37;1,2;124
+28.08.2026;17:14;Rower;Szuter za miastem;56;22,2;119
+29.08.2026;17:38;Bieg;Interwały na stadionie;49;8,3;153
+30.08.2026;06:56;Bieg;Poranna pętla;43;7,4;124
+01.09.2026;20:50;Rower;Szuter za miastem;95;30,8;157
+02.09.2026;18:11;Bieg;Las Kabacki;46;7,6;151
+03.09.2026;21:18;Rower;Szuter za miastem;95;36,3;150
+05.09.2026;06:35;Bieg;Poranna pętla;38;6,3;131
+06.09.2026;19:35;Rower;Szuter za miastem;129;54,0;129
+07.09.2026;06:24;Bieg;Poranna pętla;39;6,5;146
+08.09.2026;06:49;Bieg;Poranna pętla;43;7,6;145
+10.09.2026;21:54;Joga;Rozciąganie;31;;153
+11.09.2026;21:30;Joga;Rozciąganie;21;;148
+12.09.2026;20:56;Rower;Pętla przez sady;73;23,5;127
+13.09.2026;07:54;Rower;Do pracy;72;22,5;146
+14.09.2026;19:10;Spacer z kijkami;Park miejski;85;7,5;140
+15.09.2026;06:00;Bieg;Poranna pętla;41;6,6;154
+17.09.2026;20:32;Basen;Kryta pływalnia;38;1,1;155
+18.09.2026;19:28;Rower;Pętla przez sady;71;26,0;132
+19.09.2026;06:40;Bieg;Poranna pętla;38;6,5;148
+22.09.2026;21:45;Rower;Pętla przez sady;81;27,0;145
+26.09.2026;19:09;Rower;Szuter za miastem;86;30,6;151
+28.09.2026;06:07;Bieg;Poranna pętla;35;6,1;118
+29.09.2026;21:06;Joga;Joga wieczorna;25;;147
+30.09.2026;06:31;Bieg;Poranna pętla;40;7,0;157
+01.10.2026;20:43;Basen;Kryta pływalnia;33;1,2;156
+02.10.2026;06:30;Bieg;Poranna pętla;40;6,3;132
+03.10.2026;06:39;Bieg;Poranna pętla;43;7,9;133
+04.10.2026;06:16;Bieg;Poranna pętla;45;7,1;120
+05.10.2026;19:16;Spacer z kijkami;Park miejski;77;6,6;123
+06.10.2026;16:01;Spacer z kijkami;Park miejski;50;3,8;130
+08.10.2026;07:35;Rower;Do pracy;94;36,7;157
+09.10.2026;17:53;Siłownia;Całe ciało;74;;145
+10.10.2026;16:39;Bieg;Las Kabacki;56;10,0;153
+11.10.2026;06:49;Bieg;Poranna pętla;44;7,5;118
+13.10.2026;06:20;Bieg;Poranna pętla;39;6,4;122
+15.10.2026;06:53;Bieg;Poranna pętla;41;7,2;127
+17.10.2026;16:33;Basen;Kryta pływalnia;37;1,1;145
+20.10.2026;06:48;Bieg;Poranna pętla;41;6,8;137
+21.10.2026;16:57;Rower;Pętla przez sady;54;20,3;125
+22.10.2026;21:35;Basen;Kryta pływalnia;30;0,8;137
+23.10.2026;06:49;Bieg;Poranna pętla;36;6,6;147
+24.10.2026;06:01;Bieg;Poranna pętla;37;6,3;154
+25.10.2026;09:38;Bieg;Długie wybieganie;92;15,5;149
+27.10.2026;06:34;Bieg;Poranna pętla;41;6,6;141
+31.10.2026;20:37;Siłownia;Całe ciało;57;;124
+01.11.2026;06:57;Bieg;Poranna pętla;43;7,5;133
+02.11.2026;16:20;Basen;Kryta pływalnia;34;1,0;150
+03.11.2026;21:35;Siłownia;Góra;74;;155
+05.11.2026;21:13;Siłownia;Dół;60;;135
+06.11.2026;20:17;Siłownia;Dół;61;;118
+07.11.2026;20:57;Siłownia;Góra;52;;122
+09.11.2026;06:41;Bieg;Poranna pętla;38;6,6;151
+12.11.2026;16:31;Siłownia;Dół;57;;139
+14.11.2026;17:49;Siłownia;Dół;58;;121
+17.11.2026;19:04;Siłownia;Dół;73;;154
+21.11.2026;06:21;Bieg;Poranna pętla;34;5,3;147
+22.11.2026;20:38;Basen;Kryta pływalnia;50;1,4;153
+23.11.2026;17:22;Siłownia;Dół;51;;153
+24.11.2026;06:33;Bieg;Poranna pętla;40;7,4;147
+26.11.2026;20:18;Basen;Kryta pływalnia;41;1,4;140
+28.11.2026;06:07;Bieg;Poranna pętla;36;6,6;127

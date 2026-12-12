@@ -16,6 +16,8 @@ Własne dane (katalog wyjściowy POZA repozytorium, pusty albo nieistniejący):
       [--hermes-plugins-dir DIR] [--hermes-library-list FILE] --out ~/hermes-prywatne
   python3 scripts/build_showcase.py --github-user LOGIN [--github-exclude-repos FILE] --out ~/github-prywatne
   python3 scripts/build_showcase.py --github-input ~/gh-zrzut --out ~/github-prywatne   # zrzut z extract.py --dump
+  python3 scripts/build_showcase.py --any-file eksport.csv --any-mapping mapowanie.json [--any-slug treningi] \
+      [--any-exclude-values FILE] --out ~/akta-prywatne      # Dowolne akta: na razie tylko OUT/<slug>/data.json
 
 Wynik: OUT/index.html (katalog), OUT/make-*.html (instrukcje), OUT/youtube/, OUT/hermes/ i/lub OUT/github/
 (index.html, app.js, style.css, data.json). Wyłącznie ścieżki względne, zero zewnętrznych
@@ -31,6 +33,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -45,6 +48,10 @@ THEME = REPO / "themes" / "noir"
 YT_ADAPTER = REPO / "adapters" / "youtube_takeout"
 HERMES_ADAPTER = REPO / "adapters" / "hermes_state"
 GH_ADAPTER = REPO / "adapters" / "github_public"
+ANY_ADAPTER = REPO / "adapters" / "any_file"
+ANY_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
+ANY_NOTE = ("Uwaga: ogólna strona noir dla Dowolnych akt pojawi się później — na razie powstaje tylko data.json "
+            "(bez katalogu i bez strony).")
 KINDS = ("youtube", "hermes", "github")
 ROMANS = ("I", "II", "III")
 BUILD_MARKER = ".wrapped-factory-demo"
@@ -510,6 +517,39 @@ def build(out: Path, youtube: Path | None = None, hermes_db: Path | None = None,
     return summary
 
 
+def build_any(out: Path, src: Path, mapping: Path, slug: str = "akta", year: int | None = None,
+              tz: str = "Europe/Warsaw", exclude_values: Path | None = None) -> dict:
+    """Dowolne akta: dowolny CSV/JSON + mapowanie → OUT/<slug>/data.json (strona ogólna — później)."""
+    if not ANY_SLUG_RE.fullmatch(slug or ""):
+        raise BuildError(f"--any-slug „{slug}”: dozwolone małe litery, cyfry i myślniki (do 40 znaków).")
+    for p in (src, mapping, exclude_values):
+        if p is not None and not Path(p).is_file():
+            raise BuildError(f"Nie ma pliku wejściowego: {p}")
+    out = Path(out).resolve()
+    prepare_out(out, demo=False)
+    with tempfile.TemporaryDirectory(prefix="wrapped-factory-any-") as tmp:
+        data_json = Path(tmp) / "data.json"
+        args = [ANY_ADAPTER / "extract.py", "--input", src, "--mapping", mapping, "--out", data_json, "--tz", tz]
+        if year:
+            args += ["--year", str(year)]
+        if exclude_values:
+            args += ["--exclude-values", exclude_values]
+        print(run(args))
+        data = json.loads(data_json.read_text(encoding="utf-8"))
+        hits = guard.check_json(data, "data.json")
+        if hits:
+            raise BuildError("data.json nie przeszedł strażnika publikacji:\n  " + "\n  ".join(hits[:20]))
+        (out / slug).mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(data_json, out / slug / "data.json")
+    print(ANY_NOTE)
+    t = data["totals"]
+    return {"out": str(out), "mode": "synthetic" if data.get("synthetic") else "own",
+            "any_file": {"slug": slug, "title": data.get("title"), "edition": data.get("edition"),
+                         "records": t["records"], "all_time": data["all_time"]["totals"]["records"],
+                         "available": data.get("available"), "synthetic": bool(data.get("synthetic")),
+                         "page": None, "note": ANY_NOTE}}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Wrapped Factory — statyczny build katalogu i showcase'ów")
     ap.add_argument("--out", required=True, help="katalog wyjściowy (dla własnych danych: poza repo, pusty)")
@@ -536,7 +576,29 @@ def main(argv=None) -> int:
                     help="przekazywane do ekstraktora YouTube jako --exclude-titles")
     ap.add_argument("--hermes-exclude-titles", type=Path, metavar="FILE",
                     help="przekazywane do ekstraktora Hermes jako --exclude-titles")
+    ap.add_argument("--any-file", type=Path, metavar="FILE",
+                    help="Dowolne akta: eksport CSV/TSV/JSON/JSONL z dowolnego narzędzia (razem z --any-mapping)")
+    ap.add_argument("--any-mapping", type=Path, metavar="FILE",
+                    help="mapowanie kolumn dla --any-file (schemat: adapters/any_file/MAPPING.md)")
+    ap.add_argument("--any-slug", default="akta", metavar="NAZWA",
+                    help="podkatalog wyniku: OUT/<NAZWA>/data.json (domyślnie: akta)")
+    ap.add_argument("--any-exclude-values", type=Path, metavar="FILE",
+                    help="przekazywane do ekstraktora Dowolnych akt jako --exclude-values")
     a = ap.parse_args(argv)
+    if a.any_file or a.any_mapping:
+        if not (a.any_file and a.any_mapping):
+            print("BŁĄD: --any-file wymaga --any-mapping (i odwrotnie).", file=sys.stderr)
+            return 2
+        if a.youtube or a.hermes_db or a.github_user or a.github_input or a.published:
+            print("BŁĄD: --any-file buduje osobno (bez --youtube/--hermes-db/--github-*/--published).", file=sys.stderr)
+            return 2
+        try:
+            s = build_any(Path(a.out), a.any_file, a.any_mapping, a.any_slug, a.year, a.tz, a.any_exclude_values)
+        except BuildError as e:
+            print(f"BŁĄD: {e}", file=sys.stderr)
+            return 2
+        print(json.dumps(s, ensure_ascii=False))
+        return 0
     excl = {k: v for k, v in (("yt_channels", a.youtube_exclude_channels), ("yt_titles", a.youtube_exclude_titles),
                               ("hermes_titles", a.hermes_exclude_titles), ("github_repos", a.github_exclude_repos)) if v}
     try:

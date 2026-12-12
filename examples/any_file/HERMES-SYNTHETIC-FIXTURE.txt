@@ -1,0 +1,1 @@
+Fikcyjne przykłady wygenerowane przez adapters/any_file/make_fixture.py — nie są to prawdziwe dane.

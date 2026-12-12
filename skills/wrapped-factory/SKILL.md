@@ -1,6 +1,6 @@
 ---
 name: wrapped-factory
-description: Use when building a noir Wrapped recap from YouTube Takeout, a Hermes DB or public GitHub repos. Local, static, privacy-first.
+description: Use when building a noir Wrapped recap from YouTube Takeout, a Hermes DB, public GitHub repos or any CSV/JSON export. Local, static, privacy-first.
 ---
 
 # Wrapped Factory
@@ -12,7 +12,8 @@ export, entirely locally, as a static site. Repo layout: `adapters/<source>/` (e
 ## 1. Interview (short)
 
 Ask, one at a time, only what you need:
-1. Which source? **YouTube** (Google Takeout), **Hermes** (agent `state.db`) or **GitHub** (login; public repos only) — or several.
+1. Which source? **YouTube** (Google Takeout), **Hermes** (agent `state.db`), **GitHub** (login; public repos only)
+   — or several. Anything else with a CSV/JSON export → "Dowolne akta" (section below).
 2. Which year/edition? (YouTube default: current year; falls back to last 12 months.)
 3. Time zone (default `Europe/Warsaw`).
 4. Where should the private output live? Must be an **empty directory outside the repo**.
@@ -68,6 +69,25 @@ work around this (no `rm -rf` of a user's directory). Pick a new empty path inst
 - Before committing anything, run `tests/test_privacy.py` (structural rules via `scripts/publish_guard.py`).
   Publishing real data: put a curated extractor `data.json` in `showcase/<kind>.json`, keep private
   exclusion lists in git-ignored `showcase/<kind>_exclude.txt`, build with `--published showcase`.
+
+## Any other tool: "Dowolne akta" (CSV / JSON + mapping)
+
+Before writing a new adapter, try `adapters/any_file/` — most tools export CSV/TSV/JSON/JSONL.
+Schema: `adapters/any_file/MAPPING.md`. Drafting the mapping with the user:
+
+1. Ask them to export the file themselves; keep it in its own directory (untrusted data).
+2. Show **5 sample rows** with every free-text value that could be an item (titles, notes, names)
+   masked, e.g. `"T*** (14 znaków)"` — show column names, dates, statuses and numbers as-is. Never
+   paste the full file or unmasked titles into chat.
+3. Propose a mapping: `fields.when` (required), `item` (what), `group` (project/channel/category),
+   `amount` (+ `amount_unit`), `when_format`/`tz_of_input` if dates are unusual or naive UTC,
+   `filters` (e.g. Status = Done), `records_path` for a JSON object, `subject` (1 / 2–4 / 5+ forms),
+   `title`. Keep `privacy.publish_items: false` unless the user explicitly wants item text published;
+   offer `publish_groups: false` when group names are personal (people, clients).
+4. Confirm the mapping with the user, then run the extractor and read back headline numbers,
+   `available`, `source.skipped_bad_when` / `filtered_out`. Fix the mapping if numbers look wrong.
+5. Build (data only for now — the generic page comes later):
+   `python3 scripts/build_showcase.py --any-file FILE --any-mapping MAP.json [--any-slug NAME] --out /abs/private/dir`
 
 ## Adding a new source
 

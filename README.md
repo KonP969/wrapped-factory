@@ -108,6 +108,15 @@ Wykluczenia YouTube (przed całą agregacją — sumy, rankingi, quiz liczą si�
 
 Można podać oba wejścia naraz (`--youtube … --hermes-db …`) — katalog pokaże wtedy dwie teczki.
 
+## Dowolne akta — podłącz prawie wszystko {#dowolne-akta}
+
+Nie trzeba adaptera na każdą aplikację: wyeksportuj dane z dowolnego narzędzia do **CSV/TSV/JSON/JSONL**,
+napisz krótkie mapowanie (która kolumna to „kiedy”, „co”, „w jakiej sprawie”, „ile”) i uruchom:
+`python3 scripts/build_showcase.py --any-file eksport.csv --any-mapping mapowanie.json --out ~/akta-prywatne`
+(na razie powstaje tylko `~/akta-prywatne/akta/data.json` — ogólna strona noir będzie później).
+Agent ze skillem `wrapped-factory` naszkicuje mapowanie z próbki pliku (tekst pozycji zamaskowany) i da Ci je do akceptacji.
+Schemat, reguły czasu i prywatności: [adapters/any_file/MAPPING.md](adapters/any_file/MAPPING.md); fikcyjne przykłady: `examples/any_file/`.
+
 ## Zasady prywatności
 
 - Własne dane: build **odmawia** zapisu w repozytorium i **nigdy nie nadpisuje** niepustego katalogu.
@@ -125,6 +134,8 @@ Można podać oba wejścia naraz (`--youtube … --hermes-db …`) — katalog p
 ```
 adapters/youtube_takeout/   extract.py (Takeout → data.json), make_fixture.py (syntetyczny Takeout)
 adapters/hermes_state/      extract.py (state.db → data.json), make_fixture.py (syntetyczna baza), title_denylist.txt
+adapters/any_file/          extract.py (dowolny CSV/JSON + mapowanie → data.json), make_fixture.py, MAPPING.md
+examples/any_file/          fikcyjne eksporty z mapowaniami (treningi.csv, zadania.json)
 themes/noir/youtube|hermes  index.html, app.js, style.css — oryginalne strony, vanilla JS, ścisły CSP
 themes/noir/catalog/        katalog i strony „Zrób własny”
 scripts/build_showcase.py   build statyczny (demo, publikacja z showcase/ albo własne dane)

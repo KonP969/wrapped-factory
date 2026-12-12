@@ -6,7 +6,8 @@ Nie zna żadnych prawdziwych danych; sprawdza tylko KSZTAŁT tego, co nie może 
   * jakiekolwiek URL-e w JSON — wyjątki wyłącznie pod kluczem `url`:
     https://www.youtube.com/channel/UC + 22 znaki (strona kanału) albo
     https://github.com/<login>/<repo> (publiczne repo; gdy JSON ma `kind: github` i `user`,
-    login w adresie musi być dokładnie tym użytkownikiem);
+    login w adresie musi być dokładnie tym użytkownikiem); JSON z `kind: any_file` (Dowolne akta)
+    nie może mieć ŻADNEGO klucza `url`;
   * ciągi ≥ 9 cyfr (ID czatów, telefony) i numery w stylu +48 600 123 456 — tylko w napisach;
   * tunele Cloudflare (trycloud…), ścieżki w katalogu opt, adresy e-mail, tokeny (gho_/ghp_…, sk-…, xox?-…);
   * opcjonalnie: nazwy z listy wykluczeń (np. showcase/youtube_exclude.txt — plik lokalny, poza gitem).
@@ -34,6 +35,7 @@ COMMON = [
     ("adres e-mail", re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")),
     ("token", re.compile(r"\bgh[opsur]_[A-Za-z0-9]{8,}|\bsk-[A-Za-z0-9_-]{12,}|\bxox[abposr]-")),
 ]
+NO_URLS = object()   # znacznik: JSON z `kind: any_file` nie może mieć żadnego klucza `url`
 TEXT_SUFFIXES = {".html", ".css", ".js", ".txt", ".md", ".svg", ".xml"}
 
 
@@ -78,12 +80,14 @@ def check_json(obj, where: str = "$", excluded=(), gh_user: str | None = None, _
     if _root:                                            # korzeń: JSON GitHub Wrapped zna swojego użytkownika
         if isinstance(obj, dict) and obj.get("kind") == "github" and isinstance(obj.get("user"), str):
             gh_user = obj["user"]
+        if isinstance(obj, dict) and obj.get("kind") == "any_file":
+            gh_user = NO_URLS                            # „Dowolne akta”: żadnych URL-i, nawet pod `url`
     if isinstance(obj, dict):
         for k, v in obj.items():
             p = f"{where}.{k}"
             hits += check_string(str(k), p + "(klucz)", excluded)
             if k == "url":
-                if not allowed_url(v, gh_user):
+                if gh_user is NO_URLS or not allowed_url(v, gh_user):
                     hits.append(f"{p}: niedozwolony url")
                 elif GITHUB_REPO_URL_RE.fullmatch(v):    # nazwa repo w adresie też podlega wykluczeniom
                     hits += [h for h in check_string(v.rsplit("/", 1)[1], p, excluded) if "wykluczona" in h]

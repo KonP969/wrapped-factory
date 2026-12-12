@@ -1,0 +1,23 @@
+{
+  "title": "Akta: treningi",
+  "subject": {
+    "one": "trening",
+    "few": "treningi",
+    "many": "treningów"
+  },
+  "fields": {
+    "when": [
+      "data",
+      "godzina"
+    ],
+    "item": "trasa",
+    "group": "aktywnosc",
+    "amount": "czas_min"
+  },
+  "amount_unit": "min",
+  "when_format": "%d.%m.%Y %H:%M",
+  "privacy": {
+    "publish_items": true,
+    "publish_groups": true
+  }
+}

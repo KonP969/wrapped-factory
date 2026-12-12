@@ -1,0 +1,25 @@
+{
+  "title": "Akta: zadania",
+  "subject": {
+    "one": "zadanie",
+    "few": "zadania",
+    "many": "zadań"
+  },
+  "records_path": "results",
+  "fields": {
+    "when": "created_time",
+    "item": "properties.Nazwa",
+    "group": "properties.Projekt"
+  },
+  "filters": [
+    {
+      "field": "properties.Status",
+      "in": [
+        "Done"
+      ]
+    }
+  ],
+  "privacy": {
+    "publish_items": false
+  }
+}

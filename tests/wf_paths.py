@@ -45,6 +45,17 @@ def gh_fixture():
     return load("gh_make_fixture", GH / "make_fixture.py")
 
 
+ANY = ROOT / "adapters" / "any_file"
+
+
+def any_extract():
+    return load("any_extract", ANY / "extract.py")
+
+
+def any_fixture():
+    return load("any_make_fixture", ANY / "make_fixture.py")
+
+
 def screenshots():
     return load("wf_screenshots", SCRIPTS / "screenshots.py")
 
