@@ -29,3 +29,7 @@ evidence/screens/
 __pycache__/
 *.pyc
 .DS_Store
+
+# konektory: zdarzenia to prywatne dane użytkownika (connectors/CONTRACT.md)
+events.jsonl
+*.events.jsonl

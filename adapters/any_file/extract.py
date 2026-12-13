@@ -480,8 +480,9 @@ def to_records(rows, mapping, tz_out, exclude=()):
             continue
         amount = None
         if "amount" in f:
-            amount = parse_amount(scalar(get_path(r, f["amount"])))
-            if amount is None:
+            raw_amount = scalar(get_path(r, f["amount"]))
+            amount = parse_amount(raw_amount)
+            if amount is None and raw_amount is not None:   # pusta komórka / null = brak, nie błąd
                 stats["skipped_bad_amount"] += 1
         recs.append({"src_date": w[0], "t": w[1], "midnight": w[2], "amount": amount,
                      "item": clean_text(item, 80), "group": clean_text(group, 60)})
