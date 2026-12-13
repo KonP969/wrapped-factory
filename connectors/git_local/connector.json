@@ -1,0 +1,26 @@
+{
+  "name": "git_local",
+  "version": "0.1.0",
+  "tool": "Git (dowolne lokalne repozytorium)",
+  "access": "local",
+  "fields": [
+    "when",
+    "group",
+    "amount"
+  ],
+  "privacy": {
+    "reads": [
+      "czas autora commita (ISO z przesunięciem)",
+      "ścieżki zmienionych plików — zapisywany jest tylko najczęstszy katalog najwyższego poziomu",
+      "liczba zmienionych plików"
+    ],
+    "does_not_read": [
+      "wiadomości commitów",
+      "nazwiska i e-maile autorów (filtr --author działa w git, wartość nie trafia do wyniku)",
+      "hashe commitów",
+      "zawartość plików i diffy",
+      "nazwy plików (w wyniku tylko katalog najwyższego poziomu)",
+      "zdalne repozytoria i sieć"
+    ]
+  }
+}

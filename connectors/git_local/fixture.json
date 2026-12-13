@@ -1,0 +1,44 @@
+[
+ {
+  "when": "2026-02-02T09:10:00+01:00",
+  "files": [
+   "src/app.py",
+   "src/util.py",
+   "README.md"
+  ]
+ },
+ {
+  "when": "2026-02-03T22:45:00+01:00",
+  "files": [
+   "docs/guide.md"
+  ]
+ },
+ {
+  "when": "2026-02-03T23:15:00+01:00",
+  "files": [
+   "src/app.py"
+  ]
+ },
+ {
+  "when": "2026-02-05T08:00:00+01:00",
+  "files": [
+   "tests/test_app.py",
+   "src/app.py",
+   "tests/conftest.py"
+  ]
+ },
+ {
+  "when": "2026-02-06T12:30:00+01:00",
+  "files": [
+   "README.md",
+   "LICENSE"
+  ]
+ },
+ {
+  "when": "2026-02-09T07:50:00+01:00",
+  "files": [
+   "src/app.py",
+   "docs/guide.md"
+  ]
+ }
+]

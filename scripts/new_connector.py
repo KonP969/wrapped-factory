@@ -263,7 +263,7 @@ python3 -I connectors/{name}/connector.py {usage} --out /prywatny/katalog/events
 python3 -I connectors/{name}/connector.py {usage} --out /prywatny/katalog/events.jsonl [--since 2026-01-01] [--until 2026-12-31]
 python3 -I scripts/check_connector.py connectors/{name} --events /prywatny/katalog/events.jsonl --sample 5
 python3 scripts/build_showcase.py --any-file /prywatny/katalog/events.jsonl \\
-    --any-mapping connectors/STANDARD.mapping.json --any-slug {name} --out /prywatny/katalog/strona
+    --any-mapping connectors/STANDARD.mapping.json --any-slug {slug} --out /prywatny/katalog/strona
 ```
 
 {access_note}
@@ -316,7 +316,8 @@ def scaffold(name: str, access: str, root: Path) -> list[Path]:
         raise FileNotFoundError(f"brak {root / 'connectors' / '_kit.py'} — to nie jest repo wrapped-factory")
     upper = name.upper()
     usage = "--input PLIK" if access != "api" else ""
-    ctx = {"name": name, "access": access, "access_label": ACCESS_LABEL[access], "usage": usage,
+    ctx = {"name": name, "slug": name.replace("_", "-"),     # --any-slug: litery, cyfry, myślniki
+           "access": access, "access_label": ACCESS_LABEL[access], "usage": usage,
            "extra_imports": EXTRA_IMPORTS[access], "camel": "".join(w.capitalize() for w in name.split("_")),
            "UPPER": upper}
     files = {
