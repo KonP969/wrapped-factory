@@ -130,7 +130,7 @@ html.static .chart .bar { transition: none; }
 .bars .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bars .cnt { color: var(--mid); }
 .bars .track { grid-column: 1 / -1; height: 10px; background: #1c1c1c; }
-.bars .fill { height: 100%; width: 0; background: var(--paper); transition: width 1.2s cubic-bezier(.2,.8,.2,1); }
+.bars .fill { display: block; height: 100%; width: 0; background: var(--paper); transition: width 1.2s cubic-bezier(.2,.8,.2,1); }
 .bars li:first-child .fill { background: var(--acc); }
 .bars li:first-child .name { color: var(--acc); font-weight: 700; }
 
