@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Wrapped Factory — buduje statyczną stronę: katalog + YouTube Wrapped + Hermes Wrapped + GitHub Wrapped.
+"""Wrapped Factory — buduje statyczną stronę: katalog + YouTube, Hermes i GitHub Wrapped + Dowolne akta.
 
 Demo (dane fikcyjne, generowane w katalogu tymczasowym):
   python3 scripts/build_showcase.py --out dist
@@ -20,7 +20,8 @@ Własne dane (katalog wyjściowy POZA repozytorium, pusty albo nieistniejący):
       [--any-exclude-values FILE] --out ~/akta-prywatne      # Dowolne akta: na razie tylko OUT/<slug>/data.json
 
 Wynik: OUT/index.html (katalog), OUT/make-*.html (instrukcje), OUT/youtube/, OUT/hermes/ i/lub OUT/github/
-(index.html, app.js, style.css, data.json). Wyłącznie ścieżki względne, zero zewnętrznych
+(index.html, app.js, style.css, data.json); demo i --published dodają OUT/any/ (teczka IV: strona + treningi/ i
+zadania/ z data.json i oczyszczonym mapping.json z examples/any_file, zawsze --synthetic). Wyłącznie ścieżki względne, zero zewnętrznych
 zasobów, CSP w <meta> — działa z GitHub Pages albo `python3 -m http.server`.
 
 Zasady bezpieczeństwa:
@@ -50,10 +51,29 @@ HERMES_ADAPTER = REPO / "adapters" / "hermes_state"
 GH_ADAPTER = REPO / "adapters" / "github_public"
 ANY_ADAPTER = REPO / "adapters" / "any_file"
 ANY_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
-ANY_NOTE = ("Uwaga: ogólna strona noir dla Dowolnych akt pojawi się później — na razie powstaje tylko data.json "
-            "(bez katalogu i bez strony).")
+ANY_NOTE = ("Uwaga: dla własnego pliku powstaje na razie tylko data.json (bez katalogu i bez strony); ogólna strona "
+            "noir themes/noir/any działa w katalogu demo na fikcyjnych przykładach, własny plik dołączy do niej później.")
 KINDS = ("youtube", "hermes", "github")
-ROMANS = ("I", "II", "III")
+ROMANS = ("I", "II", "III", "IV")
+ANY_EXAMPLES = REPO / "examples" / "any_file"
+# Teczka IV (Dowolne akta): zawsze fikcyjne przykłady — (slug, plik, mapowanie); etykiety zakładek w themes/noir/any.
+ANY_SOURCES = (("treningi", "treningi.csv", "treningi.mapping.json"),
+               ("zadania", "zadania.json", "zadania.mapping.json"))
+# Plan slajdów strony Dowolnych akt — lustro SLIDES w themes/noir/any/app.js: slajd zostaje tylko,
+# gdy wszystkie jego sekcje są w `available` (rytuały dodatkowo: niepusta lista w danym oknie).
+ANY_SLIDE_PLAN = (
+    ("s-cover", ()), ("s-map", ()),
+    ("s-years", ("per_year",)), ("s-allgroups", ("top_groups",)), ("s-allsuspect", ("top_group",)),
+    ("s-allritual", ("rituals",)), ("s-allrecords", ("streak", "busiest_day")), ("s-allclock", ("clock", "weekdays")),
+    ("s-first", ("first_record",)),
+    ("s-year", ()), ("s-total", ()), ("s-months", ("per_month",)), ("s-amount", ("amount",)), ("s-clock", ("clock",)),
+    ("s-quiz", ("quiz",)), ("s-suspect", ("top_group",)), ("s-groups", ("top_groups",)), ("s-ritual", ("rituals",)),
+    ("s-new", ("new_groups",)), ("s-gom", ("group_of_month",)), ("s-weekdays", ("weekdays",)),
+    ("s-repeats", ("repeats",)), ("s-firstlast", ("first_record",)), ("s-night", ("streak",)),
+    ("s-finale", ("archetype",)),
+)
+MAPPING_KEYS = ("title", "subject", "records_path", "fields", "filters", "amount_unit", "when_format",
+                "tz_of_input", "privacy", "delimiter")
 BUILD_MARKER = ".wrapped-factory-demo"
 DEMO_YEAR = 2026
 PAGE_FILES = ("index.html", "app.js", "style.css")
@@ -156,6 +176,121 @@ def build_github(work: Path, out: Path, user: str | None, dump: Path | None, yea
         args += ["--exclude-repos", excl["github_repos"]]
     print(run(args))
     return copy_page("github", out / "github", data)
+
+
+def any_slides(d: dict) -> int:
+    """Liczba slajdów strony Dowolnych akt dla danego data.json (ta sama reguła co w app.js)."""
+    av = set(d.get("available") or [])
+    n = 0
+    for sid, needs in ANY_SLIDE_PLAN:
+        if not all(k in av for k in needs):
+            continue
+        if sid == "s-allritual" and not (d.get("all_time") or {}).get("rituals"):
+            continue
+        if sid == "s-ritual" and not d.get("rituals"):
+            continue
+        n += 1
+    return n
+
+
+def _paths(obj, pre: str = "") -> list:
+    """Kropkowane ścieżki kluczy rekordu JSON (bez wartości); listy = liść."""
+    out = []
+    for k, v in obj.items():
+        path = f"{pre}{k}"
+        if isinstance(v, dict) and v:
+            out += _paths(v, path + ".")
+        else:
+            out.append(path)
+    return out
+
+
+def file_columns(src: Path, data: dict, mapping: dict) -> list:
+    """Same nazwy kolumn (CSV: nagłówek) albo ścieżek (JSON: klucze rekordów) — nigdy wartości."""
+    fmt = (data.get("source") or {}).get("format")
+    text = src.read_text(encoding="utf-8-sig")
+    if fmt in ("csv", "tsv"):
+        import csv
+        delim = (data.get("source") or {}).get("delimiter") or ","
+        header = next(csv.reader(text.splitlines()[:1], delimiter=delim), [])
+        return [h.strip() for h in header]
+    if fmt == "jsonl":
+        recs = [json.loads(line) for line in text.splitlines()[:50] if line.strip()]
+    else:
+        recs = json.loads(text)
+        for k in (mapping.get("records_path") or "").split(".") if mapping.get("records_path") else []:
+            recs = recs[k]
+    cols = []
+    for r in recs[:50]:
+        if isinstance(r, dict):
+            for c in _paths(r):
+                if c not in cols:
+                    cols.append(c)
+    return cols
+
+
+def sanitized_mapping(src: Path, mapping_path: Path, data: dict) -> dict:
+    """Kopia mapowania do dist: dozwolone klucze + typ pliku + nazwy kolumn. Zero wierszy, zero wartości."""
+    raw = json.loads(mapping_path.read_text(encoding="utf-8"))
+    s = data.get("source") or {}
+    return {"file": {"name": src.name, "format": s.get("format"), "delimiter": s.get("delimiter")},
+            "columns": file_columns(src, data, raw),
+            "mapping": {k: raw[k] for k in MAPPING_KEYS if k in raw}}
+
+
+def build_any_examples(work: Path, out: Path) -> dict:
+    """Teczka IV: strona themes/noir/any + OUT/any/<slug>/{data,mapping}.json z examples/any_file (--synthetic)."""
+    dest = out / "any"
+    dest.mkdir(parents=True, exist_ok=True)
+    for f in PAGE_FILES:
+        shutil.copyfile(THEME / "any" / f, dest / f)
+    sources = {}
+    for slug, fname, mname in ANY_SOURCES:
+        src, mp = ANY_EXAMPLES / fname, ANY_EXAMPLES / mname
+        data_json = work / f"any-{slug}.json"
+        print(run([ANY_ADAPTER / "extract.py", "--input", src, "--mapping", mp, "--out", data_json,
+                   "--year", str(DEMO_YEAR), "--synthetic"]))
+        data = json.loads(data_json.read_text(encoding="utf-8"))
+        smap = sanitized_mapping(src, mp, data)
+        for obj, name in ((data, "data.json"), (smap, "mapping.json")):
+            hits = guard.check_json(obj, f"any/{slug}/{name}")
+            if hits:
+                raise BuildError("Dowolne akta nie przeszły strażnika publikacji:\n  " + "\n  ".join(hits[:20]))
+        (dest / slug).mkdir(exist_ok=True)
+        shutil.copyfile(data_json, dest / slug / "data.json")
+        (dest / slug / "mapping.json").write_text(json.dumps(smap, ensure_ascii=False, indent=1) + "\n",
+                                                  encoding="utf-8")
+        sources[slug] = data
+    return {"sources": sources, "synthetic": all(d.get("synthetic") for d in sources.values())}
+
+
+def any_svg(sources: dict) -> str:
+    """Dowód D: rekordy rok po roku — dwa pliki obok siebie, wspólna skala."""
+    panels = [(slug, [r for r in (d.get("all_time") or {}).get("per_year") or d.get("per_year") or []
+                      if isinstance(r, dict)]) for slug, d in sources.items()]
+    panels = [(s, rows) for s, rows in panels if rows]
+    if not panels:
+        return ""
+    top = max(r["count"] for _, rows in panels for r in rows) or 1
+    step, bw, h, gap = 48, 32, 170, 40
+    out, x0 = [], 0
+    for slug, rows in panels:
+        peak = max(rows, key=lambda r: (r["count"], -r["year"]))["year"]
+        w = len(rows) * step
+        out.append(f'<text class="pn" x="{x0}" y="-30">{html.escape(slug)}</text>'
+                   f'<line class="axis" x1="{x0}" y1="{h}" x2="{x0 + w}" y2="{h}"/>')
+        for i, r in enumerate(rows):
+            bh = max(2, round(h * r["count"] / top))
+            x = x0 + i * step + (step - bw) // 2
+            out.append(f'<rect class="bar{" peak" if r["year"] == peak else ""}" x="{x}" y="{h - bh}" width="{bw}" height="{bh}"/>'
+                       f'<text class="val" x="{x + bw / 2:g}" y="{h - bh - 7}">{short_num(r["count"])}</text>'
+                       f'<text class="lbl" x="{x + bw / 2:g}" y="{h + 20}">\u2019{str(r["year"])[2:]}</text>')
+        x0 += w + gap
+    W = x0 - gap
+    label = "Rekordy rok po roku: " + "; ".join(
+        f"{s}: " + ", ".join(f"{r['year']} {r['count']}" for r in rows) for s, rows in panels)
+    return (f'<svg class="years-svg any-svg" viewBox="0 -48 {W} {h + 78}" role="img" aria-label="{html.escape(label)}">'
+            f'{"".join(out)}</svg>')
 
 
 def short_num(n: int) -> str:
@@ -302,6 +437,8 @@ GITHUB_SLIDES = 12
 
 
 def slides_of(kind: str, d: dict) -> int:
+    if kind == "any":
+        return sum(any_slides(x) for x in (d.get("sources") or {}).values())
     return {"youtube": 25, "github": GITHUB_SLIDES}.get(kind) or hermes_slides(d)
 
 
@@ -328,8 +465,30 @@ def github_card(d: dict, mode: str, roman: str = "III") -> str:
                     + (f" · najgrubsza teczka: <b>{html.escape(str(top['name']))}</b>." if top.get("name") else ".")))
 
 
-CARDS = {"youtube": youtube_card, "hermes": hermes_card, "github": github_card}
-NAMES = {"youtube": "YouTube", "hermes": "Hermes", "github": "GitHub"}
+def any_card(d: dict, mode: str, roman: str = "IV") -> str:
+    src = d.get("sources") or {}
+    t, z = src.get("treningi") or {}, src.get("zadania") or {}
+
+    def at(x):
+        return ((x.get("all_time") or {}).get("totals") or {}).get("records", 0)
+    counts = " + ".join(str(any_slides(x)) for x in src.values())
+    zs = z.get("source") or {}
+    return folder(
+        anchor="any", roman=roman, tab=f"Teczka {roman} · nr DA/CSV+JSON", paper="fresh",
+        kicker="Akta dowolne · CSV · TSV · JSON · JSONL · jeden silnik", title="Dowolne akta", mode=mode,
+        desc=("Jeden silnik dla każdego eksportu: CSV z arkusza albo JSON z Notion. Mały plik mapowania mówi, "
+              "co jest datą, co pozycją, co grupą i co liczbą — slajdy powstają tylko z tego, co plik naprawdę "
+              "zawiera. Na stronie przełączasz dwie fikcyjne teczki."),
+        stats=[("plików w teczce", str(len(src))), ("treningów w aktach", fmt(at(t))), ("zadań w aktach", fmt(at(z)))],
+        meta=f"{counts} slajdów · dwie teczki, przełącznik u góry strony",
+        show="any/", make="make-any.html", exhibit=any_svg(src), tint="any",
+        ex_label="Dowód D · dwa pliki rok po roku", ex_stamp="2 pliki",
+        ex_caption=(f"Ten sam silnik, dwa formaty: <b>treningi.csv</b> ({fmt(at(t))} wierszy) i "
+                    f"<b>zadania.json</b> ({fmt(at(z))} ukończonych z {fmt(zs.get('rows', 0))} rekordów)."))
+
+
+CARDS = {"youtube": youtube_card, "hermes": hermes_card, "github": github_card, "any": any_card}
+NAMES = {"youtube": "YouTube", "hermes": "Hermes", "github": "GitHub", "any": "Dowolne akta"}
 
 
 def cover_stats(parts: dict) -> str:
@@ -347,7 +506,9 @@ def toc(parts: dict) -> str:
     out = []
     for roman, k in zip(ROMANS, parts):
         d = parts[k]
-        if k in ("youtube", "github"):
+        if k == "any":
+            out.append(f'      <li><a href="#any"><span>Teczka {roman}</span> Dowolne akta <b>CSV · JSON</b></a></li>')
+        elif k in ("youtube", "github"):
             a = d.get("all_time") or {}
             out.append(f'      <li><a href="#{"yt" if k == "youtube" else "gh"}"><span>Teczka {roman}</span> '
                        f'{NAMES[k]} Wrapped <b>{a.get("first_year", "")}–{a.get("last_year", "")}</b></a></li>')
@@ -411,7 +572,7 @@ def write_catalog(out: Path, parts: dict, modes: dict) -> None:
                      if synthetic_all else "")
             .replace("{{BODYCLASS}}", "testdata-on" if synthetic_all else ""))
     (out / "index.html").write_text(page, encoding="utf-8")
-    for f in ("style.css", "make-youtube.html", "make-hermes.html", "make-github.html"):
+    for f in ("style.css", "make-youtube.html", "make-hermes.html", "make-github.html", "make-any.html"):
         shutil.copyfile(THEME / "catalog" / f, out / f)
 
 
@@ -504,6 +665,14 @@ def build(out: Path, youtube: Path | None = None, hermes_db: Path | None = None,
                                  "commits": gd["all_time"]["totals"]["commits"], "year": gd.get("year"),
                                  "year_commits": gd["totals"]["commits"],
                                  "synthetic": bool(gd.get("synthetic")), "source": modes["github"]}
+        if demo:                                  # demo i --published: teczka IV zawsze z fikcyjnych przykładów
+            ad = build_any_examples(work, out)
+            parts["any"] = ad
+            modes["any"] = "synthetic"
+            summary["any"] = {slug: {"records": d["totals"]["records"],
+                                     "all_time": d["all_time"]["totals"]["records"],
+                                     "slides": any_slides(d), "synthetic": bool(d.get("synthetic"))}
+                              for slug, d in ad["sources"].items()}
     write_catalog(out, parts, modes)
     if demo:
         (out / BUILD_MARKER).write_text("build demo/showcase — katalog można bezpiecznie odtworzyć\n",

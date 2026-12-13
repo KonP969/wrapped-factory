@@ -75,7 +75,7 @@ def main():
         cmd = [chrome, *mode, "--no-sandbox", "--disable-gpu", f"--user-data-dir={profile}",
                "--hide-scrollbars", f"--window-size={size}",
                "--force-device-scale-factor=1", "--virtual-time-budget=3000",
-               f"--screenshot={path}", f"{a.url}?{q}" if q else a.url]
+               f"--screenshot={path}", f"{a.url}{'&' if '?' in a.url else '?'}{q}" if q else a.url]
         subprocess.run(cmd, capture_output=True, timeout=60)
         print(path, "OK" if path.exists() else "BRAK")
     shutil.rmtree(profile, ignore_errors=True)

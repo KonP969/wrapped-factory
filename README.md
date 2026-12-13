@@ -1,12 +1,12 @@
 # Wrapped Factory — akta w stylu noir
 
-**▶ Na żywo: https://konp969.github.io/wrapped-factory/** (Hermes i GitHub: prawdziwe, kuratorowane dane autora; YouTube: dane fikcyjne)
+**▶ Na żywo: https://konp969.github.io/wrapped-factory/** (Hermes i GitHub: prawdziwe, kuratorowane dane autora; YouTube i Dowolne akta: dane fikcyjne)
 
 ![Katalog](evidence/catalog-desktop.png)
 
-| YouTube Wrapped (fikcyjne) | Hermes Wrapped (autor) | GitHub Wrapped (autor) |
-|---|---|---|
-| ![YouTube Wrapped](evidence/youtube-desktop-1.png) | ![Hermes Wrapped](evidence/hermes-desktop-1.png) | ![GitHub Wrapped](evidence/github-desktop-1.png) |
+| YouTube Wrapped (fikcyjne) | Hermes Wrapped (autor) | GitHub Wrapped (autor) | Dowolne akta (fikcyjne) |
+|---|---|---|---|
+| ![YouTube Wrapped](evidence/youtube-desktop-1.png) | ![Hermes Wrapped](evidence/hermes-desktop-1.png) | ![GitHub Wrapped](evidence/github-desktop-1.png) | ![Dowolne akta](evidence/any-desktop-1.png) |
 
 Pełnoekranowe podsumowania „Wrapped” w stylu filmu noir — wielkie filmowe tytuły, czerwona
 pieczątka, slajd po slajdzie — budowane **lokalnie** z Twoich eksportów, jako w pełni statyczna strona.
@@ -16,6 +16,7 @@ pieczątka, slajd po slajdzie — budowane **lokalnie** z Twoich eksportów, jak
 | **YouTube Wrapped** | Google Takeout (historia YouTube, JSON) | 25: część I — całe akta (9), przerywnik „Rok 2026”, część II — rok (15: rytuał, quiz, kanał miesiąca, typ widza…) |
 | **Hermes Wrapped** | lokalna baza Hermes `state.db` (tylko odczyt) | 12–13: sezon pracy z agentem (narzędzia, modele, godziny, skąd się wzięły skille, ty kontra automaty, typ detektywa) |
 | **GitHub Wrapped** | publiczne repozytoria GitHub przez REST — **wyłącznie publiczne** (bez prywatnych i forków) | 12: kronika commitów, pierwsze repo, podejrzany nr 1, języki, seria i rekordowy dzień, zegar, repo miesiąca, nowe repo, quiz, typ programisty |
+| **Dowolne akta** | dowolny CSV/TSV/JSON/JSONL + plik mapowania; na stronie dwie fikcyjne teczki z przełącznikiem: `treningi.csv` i `zadania.json` (eksport w stylu Notion) | tyle, ile sekcji plik umie zasilić (treningi 25, zadania 24 — bez kolumny „ile” znika „Rachunek”); slajd 2 „Rozdział 0 · Jak czytamy plik” pokazuje typ pliku, zamazane kolumny i mapowanie |
 
 Przykład YouTube jest **fikcyjny** (oznaczony „DANE TESTOWE”, kanały bez linków do youtube.com).
 Teczki Hermes i GitHub na publicznej stronie pokazują **prawdziwe, kuratorowane dane autora**
@@ -38,10 +39,11 @@ python3 -m http.server 8799 --bind 127.0.0.1 --directory dist
 # otwórz http://127.0.0.1:8799/
 ```
 
-`dist/` to gotowa strona statyczna: `index.html` (katalog z trzema teczkami), `youtube/`, `hermes/`, `github/`
-oraz instrukcje `make-youtube.html` / `make-hermes.html` / `make-github.html`. Teczki mają ten sam noir,
+`dist/` to gotowa strona statyczna: `index.html` (katalog z czterema teczkami), `youtube/`, `hermes/`, `github/`,
+`any/` (Dowolne akta: `any/treningi/` i `any/zadania/` z `data.json` + oczyszczonym `mapping.json` — same nazwy kolumn,
+zero wierszy) oraz instrukcje `make-youtube.html` / `make-hermes.html` / `make-github.html` / `make-any.html`. Teczki mają ten sam noir,
 różnią się tylko subtelnym odcieniem (zmienne CSS `--acc`/`--paper`): Hermes — czerwień pieczątki,
-YouTube — odrobinę cieplejsza czerwień i sepiowy papier, GitHub — stalowoniebieski akcent i chłodniejszy papier. Same ścieżki względne, CSP w `<meta>`,
+YouTube — odrobinę cieplejsza czerwień i sepiowy papier, GitHub — stalowoniebieski akcent i chłodniejszy papier, Dowolne akta — przygaszona oliwka. Same ścieżki względne, CSP w `<meta>`,
 zero zewnętrznych zasobów — można ją wrzucić np. na GitHub Pages (jest `.nojekyll`).
 
 ## Zrób własny — YouTube {#youtube}
@@ -113,7 +115,8 @@ Można podać oba wejścia naraz (`--youtube … --hermes-db …`) — katalog p
 Nie trzeba adaptera na każdą aplikację: wyeksportuj dane z dowolnego narzędzia do **CSV/TSV/JSON/JSONL**,
 napisz krótkie mapowanie (która kolumna to „kiedy”, „co”, „w jakiej sprawie”, „ile”) i uruchom:
 `python3 scripts/build_showcase.py --any-file eksport.csv --any-mapping mapowanie.json --out ~/akta-prywatne`
-(na razie powstaje tylko `~/akta-prywatne/akta/data.json` — ogólna strona noir będzie później).
+(dla własnego pliku powstaje na razie tylko `~/akta-prywatne/akta/data.json`). Ogólną stronę noir `themes/noir/any/`
+widać w katalogu jako teczkę IV — przełącza dwa fikcyjne pliki z `examples/any_file/` i pokazuje, jak każdy został przeczytany.
 Agent ze skillem `wrapped-factory` naszkicuje mapowanie z próbki pliku (tekst pozycji zamaskowany) i da Ci je do akceptacji.
 Schemat, reguły czasu i prywatności: [adapters/any_file/MAPPING.md](adapters/any_file/MAPPING.md); fikcyjne przykłady: `examples/any_file/`.
 
@@ -137,6 +140,7 @@ adapters/hermes_state/      extract.py (state.db → data.json), make_fixture.py
 adapters/any_file/          extract.py (dowolny CSV/JSON + mapowanie → data.json), make_fixture.py, MAPPING.md
 examples/any_file/          fikcyjne eksporty z mapowaniami (treningi.csv, zadania.json)
 themes/noir/youtube|hermes  index.html, app.js, style.css — oryginalne strony, vanilla JS, ścisły CSP
+themes/noir/any/            ogólna strona Dowolnych akt: slajdy z `available`, przełącznik teczek, slajd mapowania
 themes/noir/catalog/        katalog i strony „Zrób własny”
 scripts/build_showcase.py   build statyczny (demo, publikacja z showcase/ albo własne dane)
 scripts/publish_guard.py    strażnik publikacji (struktura, nie treść) — używany przez build i testy

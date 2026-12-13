@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Zrób własne akta: Dowolne akta</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-tint="any">
+<div class="grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<header class="slide heavy cover howto-cover" aria-label="Instrukcja: Dowolne akta">
+  <p class="part mono">▤ Instrukcja · Teczka IV · Dowolne akta</p>
+  <div class="beam" aria-hidden="true"></div>
+  <div class="inner">
+    <p><a class="mono back" href="index.html">← katalog akt</a></p>
+    <p class="mono kicker">Instrukcja · teczka nr DA · CSV, TSV, JSON albo JSONL</p>
+    <h1 class="film"><span class="small">Zrób własne:</span> Dowolne<br>akta</h1>
+    <p class="stamp mono">Jeden silnik</p>
+    <p class="mono lede">Dowolny eksport z datą w każdym wierszu — arkusz treningów, baza Notion, menedżer zadań, dziennik czytania — plus mały plik mapowania. Silnik liczy lata, miesiące, godziny, serie, grupy i rytuały; slajdy, których plik nie umie zasilić, po prostu znikają.</p>
+    <ol class="toc mono">
+      <li><a href="#r1"><span>Rozdział I</span> Wyeksportuj plik</a></li>
+      <li><a href="#r2"><span>Rozdział II</span> Napisz mapowanie</a></li>
+      <li><a href="#r3"><span>Rozdział III</span> Zbuduj akta</a></li>
+      <li><a href="#r4"><span>Rozdział IV</span> Co trafia do akt</a></li>
+    </ol>
+  </div>
+</header>
+
+<main class="chapters fresh">
+  <section class="chapter" id="r1">
+    <p class="mono kicker">Rozdział I · zbieranie dowodów</p>
+    <h2 class="film">Wyeksportuj plik</h2>
+    <p class="mono">Każde narzędzie, które umie zapisać tabelę, wystarczy: „Pobierz jako CSV” w arkuszu, „Export → CSV” w Notion albo odpowiedź API Notion zapisana jako JSON, eksport z aplikacji treningowej, JSONL z logów. Warunek jest jeden: kolumna z datą (i najlepiej godziną) w każdym wierszu. Plik zostaje na Twoim komputerze — nic nie jest nigdzie wysyłane.</p>
+  </section>
+  <section class="chapter" id="r2">
+    <p class="mono kicker">Rozdział II · klucz do szyfru</p>
+    <h2 class="film">Napisz mapowanie</h2>
+    <p class="mono">Mapowanie to mały JSON: <code>kiedy</code> (wymagane), <code>co</code>, <code>grupa</code> i <code>ile</code> (opcjonalne). Pola w JSON mogą być ścieżkami z kropkami. Pełny schemat — filtry, strefy czasu, formaty dat, prywatność — opisuje plik <code>adapters/any_file/MAPPING.md</code> w repozytorium.</p>
+    <pre><code>{
+  "title": "Akta: treningi",
+  "subject": {"one": "trening", "few": "treningi", "many": "treningów"},
+  "fields": {"when": ["data", "godzina"], "item": "trasa",
+             "group": "aktywnosc", "amount": "czas_min"},
+  "amount_unit": "min",
+  "privacy": {"publish_items": true}
+}</code></pre>
+    <p class="mono">Bez <code>"publish_items": true</code> tekst pozycji (tytuł zadania, nazwa trasy) nigdy nie trafia do wyniku — zamiast niego widać „Pozycja nr N”. Przykłady obu wariantów leżą w <code>examples/any_file/</code>.</p>
+  </section>
+  <section class="chapter" id="r3">
+    <p class="mono kicker">Rozdział III · laboratorium</p>
+    <h2 class="film">Zbuduj akta</h2>
+    <pre><code>python3 scripts/build_showcase.py \
+    --any-file ~/eksport.csv --any-mapping ~/mapowanie.json \
+    --any-slug treningi --out ~/akta-prywatne</code></pre>
+    <p class="mono">Katalog wyjściowy musi być poza repozytorium i pusty. <code>--year 2025</code> wybiera rok edycji, <code>--tz Europe/Warsaw</code> strefę godzin, <code>--any-exclude-values plik.txt</code> usuwa wiersze z wybranymi wartościami jeszcze przed liczeniem. Sam ekstraktor: <code>python3 -I adapters/any_file/extract.py --input … --mapping … --out data.json</code>.</p>
+  </section>
+  <section class="chapter" id="r4">
+    <p class="mono kicker">Rozdział IV · protokół</p>
+    <h2 class="film">Co trafia do akt</h2>
+    <ul class="mono">
+      <li>wyłącznie agregaty: liczby wierszy w latach, miesiącach, godzinach i dniach tygodnia, serie, grupy, rytuały;</li>
+      <li>nazwy grup — tylko gdy ich nie ukryjesz (<code>"publish_groups": false</code> → „Sprawa nr N”); tekst pozycji — tylko z <code>"publish_items": true</code>;</li>
+      <li>nigdy: surowe wiersze, kolumny spoza mapowania, adresy URL, e-maile, długie numery (te są dodatkowo zamazywane).</li>
+    </ul>
+  </section>
+  <div class="warn mono">
+    <p class="stamp mono">Ostrożnie</p>
+    <p>Nawet same godziny i dni tygodnia mówią sporo o Twoim rytmie dnia. Przejrzyj data.json przed publikacją; teczka na stronie katalogu jest w całości fikcyjna (DANE TESTOWE).</p>
+  </div>
+  <p class="endnav"><a class="btn mono" href="index.html">← katalog akt</a></p>
+</main>
+</body>
+</html>

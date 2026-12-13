@@ -332,7 +332,7 @@ class Hues(unittest.TestCase):
         return dict(re.findall(r"--(ink|paper|mid|acc|film|mono|pad):\s*([^;]+);", css.split("}")[0]))
 
     def test_palettes(self):
-        h, y, g = self.root("hermes"), self.root("youtube"), self.root("github")
+        h, y, g, n = self.root("hermes"), self.root("youtube"), self.root("github"), self.root("any")
         self.assertEqual((h["acc"], h["paper"]), ("#d8262f", "#eeeae2"))
         self.assertNotEqual(y["acc"], h["acc"])
         self.assertNotEqual(g["acc"], h["acc"])
@@ -354,6 +354,15 @@ class Hues(unittest.TestCase):
         cat = (THEME / "catalog" / "style.css").read_text(encoding="utf-8")
         self.assertIn(f'[data-tint="youtube"] {{ --acc: {y["acc"]}; --paper: {y["paper"]};', cat)
         self.assertIn(f'[data-tint="github"]  {{ --acc: {g["acc"]}; --paper: {g["paper"]};', cat)
+        # Dowolne akta: przygaszona oliwka — zielony dominuje, papier o włos zielonkawy; reszta tokenów 1:1
+        for k in ("ink", "mid", "film", "mono", "pad"):
+            self.assertEqual(h[k], n[k], k)
+        self.assertNotIn(n["acc"], (h["acc"], y["acc"], g["acc"]))
+        nr, ng, nb = rgb(n["acc"])
+        self.assertGreater(ng, nr, "akcent Dowolnych akt ma być oliwkowy (zieleń > czerwień)")
+        self.assertGreater(ng, nb + 40, "akcent Dowolnych akt ma być oliwkowy (zieleń > błękit)")
+        self.assertLess(max(abs(a - b) for a, b in zip(rgb(n["paper"]), rgb(h["paper"]))), 10)
+        self.assertIn(f'[data-tint="any"]     {{ --acc: {n["acc"]}; --paper: {n["paper"]};', cat)
 
 
 if __name__ == "__main__":

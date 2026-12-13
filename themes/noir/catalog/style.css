@@ -35,6 +35,7 @@ a { color: inherit; }
 /* odcienie teczek — tylko zmienne; Hermes = :root bez zmian */
 [data-tint="youtube"] { --acc: #cc2b2b; --paper: #efe8dc; --aged: #e5d7bd; }
 [data-tint="github"]  { --acc: #4f8fc9; --paper: #e7eaed; --aged: #d8dde2; }
+[data-tint="any"]     { --acc: #84932f; --paper: #eae9dc; --aged: #dcdcc4; }
 
 /* slajdy */
 .slide {
@@ -176,6 +177,8 @@ h1 .small { display: block; font-size: .3em; letter-spacing: .5em; color: var(--
 .years-svg text { font-family: var(--mono); fill: var(--paper); text-anchor: middle; }
 .years-svg .val { font-size: 12px; font-weight: 700; }
 .years-svg .lbl { font-size: 13px; fill: var(--mid); }
+#any .doc h2.film { font-size: clamp(40px, 5.6vw, 84px); }   /* „DOWOLNE” jest dłuższe niż „GITHUB” */
+.any-svg .pn { font-size: 13px; fill: var(--mid); text-anchor: start; letter-spacing: .12em; text-transform: uppercase; }
 .clock-svg { max-height: 46vh; margin-inline: auto; }
 .clock-svg .ring { fill: none; stroke: #3a3a3a; stroke-width: 1; stroke-dasharray: 2 4; }
 .clock-svg .ring.inner { stroke-dasharray: none; }

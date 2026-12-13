@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Akta: Dowolne akta</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<!-- PRZEŁĄCZNIK TECZEK: ten sam silnik, inny plik -->
+<header class="dossiers mono">
+  <a class="home" href="../index.html" aria-label="Wróć do katalogu akt">← akta</a>
+  <div class="tabs" role="tablist" aria-label="Wybierz teczkę">
+    <button type="button" role="tab" id="tab-treningi" data-src="treningi" aria-selected="true" aria-controls="deck" tabindex="0">Treningi · CSV</button>
+    <button type="button" role="tab" id="tab-zadania" data-src="zadania" aria-selected="false" aria-controls="deck" tabindex="-1">Zadania · JSON<span class="long"> (eksport w stylu Notion)</span></button>
+  </div>
+</header>
+<nav class="dots" id="dots" aria-label="Nawigacja po slajdach"></nav>
+<p class="testdata mono" id="testdata" hidden>DANE TESTOWE · fikcyjny eksport</p>
+
+<p class="sr" id="status" aria-live="polite"></p>
+<main id="deck" role="tabpanel" aria-labelledby="tab-treningi"></main>
+
+<template id="slides">
+  <!-- 1. OKŁADKA -->
+  <section class="slide heavy cover part1" id="s-cover" aria-label="Okładka: całe akta">
+    <p class="part mono" data-k="part0"></p>
+    <div class="beam" aria-hidden="true"></div>
+    <div class="sheet reveal" aria-hidden="true"><i></i><b data-k="file_ext"></b></div>
+    <p class="mono kicker reveal">Teczka nr DA/<span data-k="slug"></span> · <span data-k="file_name"></span></p>
+    <h1 class="film reveal d1"><span class="small">Akta:</span><span data-k="title_word"></span></h1>
+    <p class="stamp reveal d2" data-k="stamp"></p>
+    <p class="mono lede reveal d3">W aktach od <b data-k="since"></b>. Wszystko, co wyczytaliśmy z jednego pliku:</p>
+    <dl class="coverstats mono reveal d3">
+      <div><dt data-k="many"></dt><dd class="num" data-count="all_time.totals.records">0</dd></div>
+      <div><dt>dni w aktach</dt><dd class="num" data-count="all_time.totals.active_days">0</dd></div>
+      <div><dt>grup</dt><dd class="num" data-count="all_time.totals.groups">0</dd></div>
+      <div><dt>lat</dt><dd class="num" data-count="all_time.years">0</dd></div>
+    </dl>
+    <ol class="toc mono reveal d4">
+      <li><span>Rozdział 0</span> Jak czytamy plik <b data-k="file_ext"></b></li>
+      <li><span>Część I</span> Całe akta <b data-k="span"></b></li>
+      <li class="now"><span>Część II</span> Rok <b data-k="year"></b> — szczegółowo</li>
+    </ol>
+  </section>
+
+  <!-- 2. ROZDZIAŁ 0: MAPOWANIE -->
+  <section class="slide calm part0 mapslide" id="s-map" aria-label="Rozdział 0: jak czytamy plik">
+    <p class="part mono">Rozdział 0 · Jak czytamy plik</p>
+    <p class="mono kicker reveal">Rozdział 0 · klucz do szyfru · <span data-k="file_kind"></span></p>
+    <h2 class="film reveal d1">Jak czytamy <span class="acc" data-k="file_name"></span></h2>
+    <div class="mapgrid reveal d2">
+      <div class="mapleft">
+        <article class="filecard">
+          <p class="mono tab"><span class="ftype" data-k="file_ext"></span> <span data-k="file_meta"></span></p>
+          <table class="mono sample" aria-label="Przykładowe kolumny pliku, wartości zamazane">
+            <thead><tr id="map-cols"></tr></thead>
+            <tbody id="map-rows"></tbody>
+          </table>
+          <p class="mono fnote" data-k="cols_note"></p>
+        </article>
+        <ul class="arrows mono" id="map-arrows"></ul>
+      </div>
+      <figure class="jsoncard">
+        <figcaption class="mono tab">Mapowanie · <span data-k="mapping_name"></span></figcaption>
+        <pre class="mono" id="map-json"></pre>
+      </figure>
+    </div>
+    <p class="mono note reveal d3 engine">Ten sam silnik, inny plik — zmień akta u góry.</p>
+  </section>
+
+  <!-- 3. LATA -->
+  <section class="slide calm part1" id="s-years" aria-label="Rekordy rok po roku, całe akta">
+    <p class="part mono" data-k="part1"></p>
+    <p class="mono kicker reveal">Akta archiwalne · rok po roku</p>
+    <h2 class="film reveal d1">Śledztwo trwa od <span class="acc" id="dec-first"></span></h2>
+    <p class="mono reveal d2" id="dec-total"></p>
+    <ol class="years reveal d3" id="years" role="img"></ol>
+    <p class="mono note reveal d4" id="dec-peak"></p>
+  </section>
+
+  <!-- 4. GRUPY CAŁYCH AKT -->
+  <section class="slide heavy part1" id="s-allgroups" aria-label="Grupy w całych aktach">
+    <p class="part mono" data-k="part1"></p>
+    <p class="mono kicker reveal">Akta archiwalne · stali bywalcy · <span data-k="group_field"></span></p>
+    <h2 class="film reveal d1">Grupy na <span class="acc" data-k="all_years"></span></h2>
+    <ol class="bars" id="all-groups"></ol>
+    <p class="mono note reveal d4" data-k="all_groups_note"></p>
+  </section>
+
+  <!-- 5. PODEJRZANY NR 1, CAŁE AKTA -->
+  <section class="slide calm part1" id="s-allsuspect" aria-label="Grupa numer 1 w całych aktach">
+    <p class="part mono" data-k="part1"></p>
+    <p class="mono kicker reveal">Akta archiwalne · Podejrzany nr 1</p>
+    <article class="mugshot reveal d1">
+      <div class="board" aria-hidden="true"><span class="initials" id="all-initials"></span><i class="h h1"></i><i class="h h2"></i><i class="h h3"></i></div>
+      <p class="mono tab">Kartoteka <span data-k="span"></span> · grupa</p>
+      <h2 class="film" id="all-suspect"></h2>
+      <p class="stamp suspect-stamp">Nr 1</p>
+    </article>
+    <dl class="stats small-stats">
+      <div class="reveal d2"><dt><span data-k="many"></span> przez <span data-k="all_years"></span></dt><dd class="num" data-count="all_time.top_group.count">0</dd></div>
+      <div class="reveal d3"><dt>szczyt · <span data-k="all_tg_peak_year"></span></dt><dd class="num" data-count="all_time.top_group.peak_year_count">0</dd></div>
+    </dl>
+    <p class="mono note reveal d4" id="all-suspect-note"></p>
+  </section>
+
+  <!-- 6. RYTUAŁ, CAŁE AKTA -->
+  <section class="slide calm part1" id="s-allritual" aria-label="Rytuał w całych aktach" data-ritual="all">
+    <p class="part mono" data-k="part1"></p>
+    <p class="mono kicker reveal">Akta archiwalne · Nawyk, nie przypadek</p>
+    <h2 class="film reveal d1 rit-head"></h2>
+    <div class="rituals reveal d2"></div>
+    <p class="mono note reveal d3 rit-note"></p>
+  </section>
+
+  <!-- 7. REKORDY, CAŁE AKTA -->
+  <section class="slide heavy part1" id="s-allrecords" aria-label="Rekordy całych akt">
+    <p class="part mono" data-k="part1"></p>
+    <p class="mono kicker reveal">Akta archiwalne · Rekordy · najdłuższa seria</p>
+    <p class="big num reveal d1" data-count="all_time.longest_streak.days">0</p>
+    <h2 class="film reveal d2">dni z rzędu</h2>
+    <p class="mono note reveal d2" data-k="all_streak_range"></p>
+    <figure class="nightstrip reveal d3"><svg id="all-nightstrip" viewBox="0 0 340 70" role="img" aria-label="Rekordy według godziny w całych aktach, noc wyróżniona"></svg></figure>
+    <dl class="stats small-stats records">
+      <div class="reveal d4"><dt>rekordowa doba</dt><dd class="num" data-count="all_time.busiest_day.count">0</dd><p class="mono" data-k="all_busiest"></p></div>
+      <div class="reveal d4"><dt>nocna zmiana · 00–05</dt><dd class="num" data-k="all_night_share"></dd><p class="mono" data-k="all_night_note"></p></div>
+    </dl>
+  </section>
+
+  <!-- 8. ZEGAR + DNI, CAŁE AKTA -->
+  <section class="slide calm part1" id="s-allclock" aria-label="Godziny i dni tygodnia, całe akta">
+    <p class="part mono" data-k="part1"></p>
+    <p class="mono kicker reveal">Akta archiwalne · Godzina zero</p>
+    <h2 class="film reveal d1">Od lat akta otwierają się o&nbsp;<span class="acc" data-k="all_peak_hour"></span></h2>
+    <figure class="clock small-clock reveal d2"><svg id="all-clock" viewBox="-130 -130 260 260" role="img" aria-label="Rekordy według godziny, całe akta"></svg></figure>
+    <ol class="wdbars small-wd reveal d3" id="all-weekdays" role="img"></ol>
+    <p class="mono note reveal d4" id="all-wd-note"></p>
+  </section>
+
+  <!-- 9. PIERWSZY WPIS -->
+  <section class="slide heavy part1" id="s-first" aria-label="Pierwszy wpis w aktach">
+    <p class="part mono" data-k="part1"></p>
+    <p class="mono kicker reveal">Akta archiwalne · dowód nr 1</p>
+    <h2 class="film reveal d1">Tu się wszystko zaczęło</h2>
+    <div class="folder reveal d2">
+      <p class="mono tab">Pierwszy wpis w aktach · <span data-k="all_first_when"></span></p>
+      <p class="type" id="all-first-title"></p>
+      <p class="mono meta" id="all-first-group"></p>
+    </div>
+    <dl class="stats small-stats">
+      <div class="reveal d3"><dt>dni od pierwszego wpisu</dt><dd class="num" data-count="all_time.range.days">0</dd></div>
+      <div class="reveal d4"><dt>wierszy w pliku</dt><dd class="num" data-count="source.rows">0</dd></div>
+    </dl>
+  </section>
+
+  <!-- 10. PRZERYWNIK: ROK -->
+  <section class="slide heavy titlecard part2" id="s-year" aria-label="Część II: rok">
+    <div class="leader" aria-hidden="true"><i></i></div>
+    <p class="mono kicker reveal">Koniec akt archiwalnych · Część II</p>
+    <h1 class="film reveal d1"><span class="small">Rok</span><span data-k="year"></span></h1>
+    <p class="stamp reveal d2">Tylko <span data-k="year"></span></p>
+    <p class="mono lede reveal d3">Od tego slajdu każda liczba dotyczy wyłącznie okresu <b data-k="range_label"></b>.</p>
+    <p class="mono note reveal d4"><span data-k="edition"></span></p>
+  </section>
+
+  <!-- 11. LICZBA ROKU -->
+  <section class="slide calm part2" id="s-total" aria-label="Liczba rekordów w roku">
+    <p class="part mono" data-k="part2"></p>
+    <p class="mono kicker reveal"><span data-k="year"></span> · Materiał dowodowy</p>
+    <p class="big num reveal d1" data-count="totals.records">0</p>
+    <h2 class="film reveal d2"><span data-k="many"></span> w <span data-k="year"></span></h2>
+    <p class="mono reveal d2 headline" data-k="headline"></p>
+    <p class="yoy mono reveal d2" id="yoy"></p>
+    <dl class="stats small-stats">
+      <div class="reveal d3"><dt>dni w aktach</dt><dd class="num" data-count="totals.active_days">0</dd></div>
+      <div class="reveal d3"><dt>grup w <span data-k="year"></span></dt><dd class="num" data-count="totals.groups">0</dd></div>
+      <div class="reveal d4"><dt>różnych pozycji</dt><dd class="num" data-count="totals.distinct_items">0</dd></div>
+      <div class="reveal d4"><dt>odsianych filtrem</dt><dd class="num" data-count="source.filtered_out">0</dd></div>
+    </dl>
+  </section>
+
+  <!-- 12. MIESIĄCE -->
+  <section class="slide heavy part2" id="s-months" aria-label="Rekordy w kolejnych miesiącach">
+    <p class="part mono" data-k="part2"></p>
+    <p class="mono kicker reveal"><span data-k="year"></span> · Kalendarz zbrodni</p>
+    <h2 class="film reveal d1">Najgoręcej było w&nbsp;<span class="acc" data-k="month_top"></span></h2>
+    <figure class="chart reveal d2"><svg id="months" viewBox="0 0 340 250" role="img" aria-label="Rekordy w kolejnych miesiącach"></svg></figure>
+    <p class="mono note reveal d3">Średnio <b data-k="month_avg"></b> w pełnym miesiącu. Rekordowy miesiąc: <b class="acc" data-k="month_top_count"></b>. <span data-k="month_partial"></span></p>
+  </section>
+
+  <!-- 13. SUMA (pole „ile”) -->
+  <section class="slide calm part2" id="s-amount" aria-label="Suma z kolumny ile">
+    <p class="part mono" data-k="part2"></p>
+    <p class="mono kicker reveal"><span data-k="year"></span> · Rachunek · kolumna <span data-k="amount_field"></span></p>
+    <p class="big num reveal d1"><span data-count="totals.amount.sum">0</span><span class="unit" data-k="unit"></span></p>
+    <h2 class="film reveal d2">łącznie w <span data-k="year"></span></h2>
+    <dl class="stats small-stats">
+      <div class="reveal d3"><dt>średnio na <span data-k="one"></span></dt><dd class="num" data-k="amount_avg"></dd></div>
+      <div class="reveal d3"><dt>całe akta</dt><dd class="num" data-k="amount_all"></dd></div>
+    </dl>
+    <ol class="ledger amounts mono reveal d4" id="amount-years"></ol>
+  </section>
+
+  <!-- 14. ZEGAR ROKU -->
+  <section class="slide calm part2" id="s-clock" aria-label="Godziny w roku">
+    <p class="part mono" data-k="part2"></p>
+    <p class="mono kicker reveal"><span data-k="year"></span> · Godzina zero</p>
+    <h2 class="film reveal d1">Najczęściej o&nbsp;<span class="acc" data-k="peak_hour"></span></h2>
+    <figure class="clock reveal d2"><svg id="clock" viewBox="-130 -130 260 260" role="img" aria-label="Rekordy według godziny"></svg></figure>
+    <p class="mono note reveal d3" data-k="clock_note"></p>
+  </section>
+
+  <!-- 15. QUIZ -->
+  <section class="slide heavy part2" id="s-quiz" aria-label="Quiz">
+    <p class="part mono" data-k="part2"></p>
+    <p class="mono kicker reveal"><span data-k="year"></span> · Przesłuchanie</p>
+    <h2 class="film reveal d1">Zgadnij grupę nr 1 <span class="acc" data-k="year"></span></h2>
+    <div class="quiz reveal d2" id="quiz" role="group" aria-label="Odpowiedzi"></div>
+    <p class="mono note quiz-out" id="quiz-out" aria-live="polite"></p>
+  </section>
+
+  <!-- 16. PODEJRZANY NR 1 ROKU -->
+  <section class="slide calm part2" id="s-suspect" aria-label="Grupa numer 1 roku">
+    <p class="part mono" data-k="part2"></p>
+    <p class="mono kicker reveal"><span data-k="year"></span> · Podejrzany nr 1</p>
+    <article class="mugshot reveal d1">
+      <div class="board" aria-hidden="true"><span class="initials" id="initials"></span><i class="h h1"></i><i class="h h2"></i><i class="h h3"></i></div>
+      <p class="mono tab">Kartoteka <span data-k="year"></span> · grupa</p>
+      <h2 class="film" id="suspect"></h2>
+      <p class="stamp suspect-stamp">Nr 1</p>
+    </article>
+    <dl class="stats small-stats">
+      <div class="reveal d2"><dt><span data-k="many"></span> w <span data-k="year"></span></dt><dd class="num" data-count="top_group.count">0</dd></div>
+      <div class="reveal d3"><dt>szczyt · <span data-k="tg_peak_month"></span></dt><dd class="num" data-count="top_group.peak_month_count">0</dd></div>
+    </dl>
+    <p class="mono note reveal d4" id="suspect-note"></p>
+  </section>
+
+  <!-- 17. GRUPY ROKU -->
+  <section class="slide heavy part2" id="s-groups" aria-label="Grupy roku">
+    <p class="part mono" data-k="part2"></p>
+    <p class="mono kicker reveal"><span data-k="year"></span> · Lista podejrzanych</p>
+    <h2 class="film reveal d1">Grupy roku <span class="acc" data-k="year"></span></h2>
+    <ol class="bars" id="groups"></ol>
+  </section>
+
+  <!-- 18. RYTUAŁ ROKU -->
+  <section class="slide calm part2" id="s-ritual" aria-label="Rytuał roku" data-ritual="year">
+    <p class="part mono" data-k="part2"></p>
+    <p class="mono kicker reveal"><span data-k="year"></span> · Nawyk, nie przypadek</p>
+    <h2 class="film reveal d1 rit-head"></h2>
+    <div class="rituals reveal d2"></div>
+    <p class="mono note reveal d3 rit-note"></p>
+  </section>
+
+  <!-- 19. NOWE GRUPY -->
+  <section class="slide calm part2" id="s-new" aria-label="Nowe grupy w roku">
+    <p class="part mono" data-k="part2"></p>
+    <p class="mono kicker reveal"><span data-k="year"></span> · Nowe tropy</p>
+    <p class="big num reveal d1" data-count="new_groups.count">0</p>
+    <h2 class="film reveal d2" data-k="new_word"></h2>
+    <p class="mono note reveal d2" id="new-note"></p>
+    <ol class="bars light" id="new-groups"></ol>
+  </section>
+
+  <!-- 20. GRUPA MIESIĄCA -->
+  <section class="slide heavy part2" id="s-gom" aria-label="Grupa każdego miesiąca">
+    <p class="part mono" data-k="part2"></p>
+    <p class="mono kicker reveal"><span data-k="year"></span> · Grupa miesiąca</p>
+    <h2 class="film reveal d1" data-k="gom_head"></h2>
+    <ol class="ledger mono reveal d2" id="gom"></ol>
+    <p class="mono note reveal d3" id="gom-note"></p>
+  </section>
+
+  <!-- 21. DZIEŃ TYGODNIA -->
+  <section class="slide calm part2" id="s-weekdays" aria-label="Dzień tygodnia">
+    <p class="part mono" data-k="part2"></p>
+    <p class="mono kicker reveal"><span data-k="year"></span> · Twój dzień tygodnia</p>
+    <h2 class="film reveal d1">Najwięcej dowodów: <span class="acc" data-k="wd_top"></span></h2>
+    <ol class="wdbars reveal d2" id="weekdays" role="img"></ol>
+    <p class="mono note reveal d3" id="wd-note"></p>
+  </section>
+
+  <!-- 22. POWTÓRKI -->
+  <section class="slide heavy part2" id="s-repeats" aria-label="Najczęściej powtarzane pozycje">
+    <p class="part mono" data-k="part2"></p>
+    <p class="mono kicker reveal"><span data-k="year"></span> · Recydywa · kolumna <span data-k="item_field"></span></p>
+    <h2 class="film reveal d1">Wracasz na miejsce zbrodni</h2>
+    <div class="cases" id="cases"></div>
+    <p class="mono note reveal d3" data-k="repeats_note"></p>
+  </section>
+
+  <!-- 23. PIERWSZY I OSTATNI -->
+  <section class="slide calm part2" id="s-firstlast" aria-label="Pierwszy i ostatni wpis roku">
+    <p class="part mono" data-k="part2"></p>
+    <p class="mono kicker reveal"><span data-k="year"></span> · Dowód A i Z</p>
+    <h2 class="film reveal d1">Pierwszy i ostatni wpis <span class="acc" data-k="year"></span></h2>
+    <div class="folder reveal d2">
+      <p class="mono tab">Dowód A · <span data-k="first_when"></span></p>
+      <p class="type" id="first-title"></p>
+      <p class="mono meta" id="first-group"></p>
+    </div>
+    <div class="folder reveal d3">
+      <p class="mono tab">Dowód Z · <span data-k="last_when"></span></p>
+      <p class="type" id="last-title"></p>
+      <p class="mono meta" id="last-group"></p>
+    </div>
+  </section>
+
+  <!-- 24. SERIA I NOC -->
+  <section class="slide heavy part2" id="s-night" aria-label="Najdłuższa seria i nocna zmiana">
+    <p class="part mono" data-k="part2"></p>
+    <p class="mono kicker reveal"><span data-k="year"></span> · Seria</p>
+    <p class="big num reveal d1" data-count="longest_streak.days">0</p>
+    <h2 class="film reveal d2">dni z rzędu</h2>
+    <figure class="streak reveal d3"><svg id="streak" viewBox="0 0 340 54" role="img"></svg>
+      <figcaption class="mono note">Najdłuższa seria: <span data-k="streak_range"></span>. Rekordowa doba: <b data-k="busiest"></b>.</figcaption>
+    </figure>
+    <figure class="nightstrip reveal d4"><svg id="nightstrip" viewBox="0 0 340 70" role="img" aria-label="Rekordy według godziny, noc wyróżniona"></svg>
+      <figcaption class="mono note" data-k="night_note"></figcaption>
+    </figure>
+  </section>
+
+  <!-- 25. TYP -->
+  <section class="slide heavy finale part2" id="s-finale" aria-label="Typ z akt">
+    <p class="part mono" data-k="part2"></p>
+    <p class="mono kicker reveal">Zamknięcie akt <span data-k="year"></span></p>
+    <article class="card reveal d1">
+      <p class="mono tab">Typ z akt · <span data-k="title"></span> · <span data-k="year"></span></p>
+      <h2 class="film" id="arch-name"></h2>
+      <p class="mono arch-tag" id="arch-tag"></p>
+      <ul class="badges mono" id="arch-badges"></ul>
+      <dl class="mini mono" id="summary"></dl>
+      <p class="stamp small-stamp">Sprawa zamknięta</p>
+    </article>
+    <p class="mono note reveal d2" id="arch-rule"></p>
+  </section>
+</template>
+
+<noscript><p class="mono noscript">Ta strona potrzebuje JavaScriptu, żeby otworzyć akta.</p></noscript>
+<script src="app.js"></script>
+</body>
+</html>

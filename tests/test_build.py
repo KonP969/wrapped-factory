@@ -41,7 +41,9 @@ class DemoBuild(unittest.TestCase):
         for rel in ("index.html", "style.css", "make-youtube.html", "make-hermes.html", "make-github.html", ".nojekyll",
                     "youtube/index.html", "youtube/app.js", "youtube/style.css", "youtube/data.json",
                     "hermes/index.html", "hermes/app.js", "hermes/style.css", "hermes/data.json",
-                    "github/index.html", "github/app.js", "github/style.css", "github/data.json"):
+                    "github/index.html", "github/app.js", "github/style.css", "github/data.json",
+                    "make-any.html", "any/index.html", "any/app.js", "any/style.css",
+                    "any/treningi/data.json", "any/zadania/mapping.json"):
             self.assertTrue((self.out / rel).is_file(), rel)
 
     def test_headline_numbers(self):
@@ -74,21 +76,21 @@ class DemoBuild(unittest.TestCase):
 
     def test_catalog_cards(self):
         html = (self.out / "index.html").read_text(encoding="utf-8")
-        self.assertEqual(html.count('<article class="teczka'), 3)
+        self.assertEqual(html.count('<article class="teczka'), 4)
         for href in ("youtube/", "hermes/", "github/", "make-youtube.html", "make-hermes.html", "make-github.html",
                      "#yt", "#hermes", "#gh"):
             self.assertIn(f'href="{href}"', html)
-        self.assertEqual(html.count("Otwórz akta"), 3)
-        self.assertEqual(html.count("Zrób własne"), 3)
+        self.assertEqual(html.count("Otwórz akta"), 4)
+        self.assertEqual(html.count("Zrób własne"), 4)
         self.assertIn("DANE TESTOWE", html)
         self.assertIn("fikcyjn", html)
-        self.assertEqual(html.count('class="ribbon'), 3)
-        self.assertEqual(html.count("<svg"), 3)                  # dowody: słupki lat + zegar + commity rok po roku
+        self.assertEqual(html.count('class="ribbon'), 4)
+        self.assertEqual(html.count("<svg"), 4)                  # dowody: lata + zegar + commity + dwa pliki rok po roku
         self.assertNotIn("{{", html)
         self.assertNotIn("Ściśle jawne", html)
         self.assertIn("13 slajdów · jeden sezon", html)            # Hermes z pochodzeniem skilli
         self.assertIn("12 slajdów · całe jawne archiwum + rok 2026", html)
-        self.assertRegex(html, r"<dt>slajdów</dt><dd[^>]*>50<")      # 25 + 13 + 12
+        self.assertRegex(html, r"<dt>slajdów</dt><dd[^>]*>99<")      # 25 + 13 + 12 + (25 + 24)
         self.assertRegex(html, r"<dt>commitów jawnych</dt><dd[^>]*>[\d\u00a0]+<")
         self.assertIn("Teczka III</span> GitHub Wrapped <b>2023–2026</b>", html)
         # odcienie: teczki YouTube i GitHub niosą swój tint, Hermes bez zmian
@@ -98,7 +100,7 @@ class DemoBuild(unittest.TestCase):
 
     @unittest.skipUnless(CHROME, "brak lokalnego Chromium")
     def test_catalog_and_howto_render(self):
-        for page in ("index.html", "make-youtube.html", "make-hermes.html", "make-github.html"):
+        for page in ("index.html", "make-youtube.html", "make-hermes.html", "make-github.html", "make-any.html"):
             for size, w in (("390,844", 390), ("1440,900", 1440)):
                 dom = dump_dom(CHROME, f"{self.origin}/{page}", size)
                 self.assertIn("</html>", dom.lower(), page)

@@ -86,8 +86,12 @@ Schema: `adapters/any_file/MAPPING.md`. Drafting the mapping with the user:
    offer `publish_groups: false` when group names are personal (people, clients).
 4. Confirm the mapping with the user, then run the extractor and read back headline numbers,
    `available`, `source.skipped_bad_when` / `filtered_out`. Fix the mapping if numbers look wrong.
-5. Build (data only for now — the generic page comes later):
+5. Build (own file: data only for now):
    `python3 scripts/build_showcase.py --any-file FILE --any-mapping MAP.json [--any-slug NAME] --out /abs/private/dir`
+   The generic page `themes/noir/any/` already renders any `any_file` data.json (slides only for sections in
+   `available`, slide 2 shows the sanitized mapping); the demo/published catalog shows it as folder IV with
+   two fictional dossiers (`any/treningi/`, `any/zadania/`). To preview an own file in it, copy the page next to
+   `<slug>/data.json` and `<slug>/mapping.json` and add a tab with `data-src="<slug>"` in index.html.
 
 ## Adding a new source
 
