@@ -33,17 +33,23 @@
   const yearsWord = (n) => `${n} ${plural(n, "rok", "lata", "lat")}`;
   const signed = (x) => (x == null ? "—" : (x > 0 ? "+" : x < 0 ? "−" : "±") + pct(Math.abs(x)));
 
-  // Plan slajdów: [id, wymagane sekcje z `available`]. Musi zgadzać się z ANY_SLIDE_PLAN (build_showcase.py).
+  // Plan slajdów: [id, wszystkie z `available`, choć jedna z `available`]. Lustro ANY_SLIDE_PLAN (build_showcase.py).
+  // Co jest „informatywne” (seria ≥ 2, doba ≥ 2, noc > 0, nowe grupy > 0…) liczy tylko extract.py → `available`.
+  // Linie w slajdach: element z data-need="a|b" zostaje, gdy choć jedna z sekcji a, b jest w `available`.
   const SLIDES = [
-    ["s-cover", []], ["s-map", []],
-    ["s-years", ["per_year"]], ["s-allgroups", ["top_groups"]], ["s-allsuspect", ["top_group"]],
-    ["s-allritual", ["rituals"]], ["s-allrecords", ["streak", "busiest_day"]], ["s-allclock", ["clock", "weekdays"]],
-    ["s-first", ["first_record"]],
-    ["s-year", []], ["s-total", []], ["s-months", ["per_month"]], ["s-amount", ["amount"]], ["s-clock", ["clock"]],
-    ["s-quiz", ["quiz"]], ["s-suspect", ["top_group"]], ["s-groups", ["top_groups"]], ["s-ritual", ["rituals"]],
-    ["s-new", ["new_groups"]], ["s-gom", ["group_of_month"]], ["s-weekdays", ["weekdays"]],
-    ["s-repeats", ["repeats"]], ["s-firstlast", ["first_record"]], ["s-night", ["streak"]],
-    ["s-finale", ["archetype"]],
+    ["s-cover", [], []], ["s-map", [], []],
+    ["s-years", ["per_year"], []], ["s-allgroups", ["top_groups"], []], ["s-allsuspect", ["top_group"], []],
+    ["s-allritual", ["rituals"], []], ["s-allrecords", [], ["all_streak", "all_busiest_day", "all_night"]],
+    ["s-allclock", ["clock", "weekdays"], []],
+    ["s-first", ["first_record"], []],
+    ["s-year", [], []], ["s-total", [], []], ["s-months", ["per_month"], []], ["s-amount", ["amount"], []],
+    ["s-clock", ["clock"], []],
+    ["s-quiz", ["quiz"], []], ["s-suspect", ["top_group"], []], ["s-groups", ["top_groups"], []],
+    ["s-ritual", ["rituals"], []],
+    ["s-new", ["new_groups"], []], ["s-gom", ["group_of_month"], []], ["s-weekdays", ["weekdays"], []],
+    ["s-repeats", ["repeats"], []], ["s-firstlast", ["first_record"], []],
+    ["s-night", [], ["streak", "busiest_day", "night"]],
+    ["s-finale", ["archetype"], []],
   ];
   const ROLES = [["when", "kiedy"], ["item", "co"], ["group", "grupa"], ["amount", "ile"]];
   const KIND = { csv: "tabela z arkusza", tsv: "tabela TSV", json: "eksport w stylu Notion", jsonl: "log JSON Lines" };
@@ -133,21 +139,24 @@
     const av = new Set(D.available || []);
     const A = D.all_time || {};
     deck.replaceChildren(FRAG.cloneNode(true));
-    for (const [id, needs] of SLIDES) {
+    for (const [id, needs, anyOf] of SLIDES) {
       const s = document.getElementById(id);
       if (!s) continue;
-      let keep = needs.every((k) => av.has(k));
+      let keep = needs.every((k) => av.has(k)) && (!anyOf.length || anyOf.some((k) => av.has(k)));
       if (id === "s-allritual" && !(A.rituals || []).length) keep = false;
       if (id === "s-ritual" && !(D.rituals || []).length) keep = false;
       if (!keep) s.remove();
     }
+    $$("[data-need]", deck).forEach((e) => {          // puste fakty: linia znika, slajd zostaje
+      if (!e.dataset.need.split("|").some((k) => av.has(k))) e.remove();
+    });
     document.documentElement.dataset.slides = String($$(".slide", deck).length);
     document.documentElement.dataset.src = src;
-    fill(D, M || { file: { name: `${src}`, format: D.source && D.source.format }, columns: [], mapping: {} }, src);
+    fill(D, M || { file: { name: `${src}`, format: D.source && D.source.format }, columns: [], mapping: {} }, src, av);
     wire();
   }
 
-  function fill(D, M, src) {
+  function fill(D, M, src, av) {
     const synth = !!D.synthetic;
     $("#testdata").hidden = !synth;
     document.documentElement.classList.toggle("testdata-on", synth);
@@ -197,7 +206,7 @@
       all_groups_note: "Ze wszystkich lat akt. „od” = rok pierwszego wpisu w grupie.",
       all_tg_peak_year: A.top_group && A.top_group.peak_year ? String(A.top_group.peak_year) : "—",
       all_streak_range: ast.from ? `${dmy(ast.from)} – ${dmy(ast.to)}` : "—",
-      all_busiest: A.busiest_day ? (A.busiest_day.count === 1 ? `nigdy więcej niż ${words(1)} dziennie` : A.busiest_day.label) : "—",
+      all_busiest: A.busiest_day ? A.busiest_day.label : "—",
       all_night_share: pct((A.night || {}).share),
       all_night_note: `${words((A.night || {}).count || 0)} po północy`,
       all_peak_hour: hh(A.peak_hour),
@@ -224,10 +233,8 @@
       first_when: fr ? `${fr.label}${fr.time ? ", " + fr.time : ""}` : "—",
       last_when: lr ? `${lr.label}${lr.time ? ", " + lr.time : ""}` : "—",
       streak_range: st.from ? `${dmy(st.from)} – ${dmy(st.to)}` : "—",
-      busiest: D.busiest_day ? (D.busiest_day.count === 1 ? `najwyżej ${words(1)} dziennie`
-        : `${D.busiest_day.label}, ${words(D.busiest_day.count)}`) : "—",
-      night_note: `Nocna zmiana (00:00–05:00): ${pct((D.night || {}).share)} ${S.many} z ${Y}` +
-        ((D.night || {}).count ? ` (${fmt(D.night.count)}).` : " — ani jednego wpisu po północy."),
+      busiest: D.busiest_day ? `${D.busiest_day.label}, ${words(D.busiest_day.count)}` : "—",
+      night_note: `Nocna zmiana (00:00–05:00): ${pct((D.night || {}).share)} ${S.many} z ${Y} (${fmt((D.night || {}).count || 0)}).`,
     };
     $$("[data-k]", deck).forEach((e) => { e.textContent = K[e.dataset.k] ?? ""; });
     $$("[data-count]", deck).forEach((e) => {
@@ -248,7 +255,7 @@
     weekdays($("#all-weekdays"), $("#all-wd-note"), A, `${S.many} w aktach`);
     record($("#all-first-title"), $("#all-first-group"), afr);
 
-    yoy(D);
+    yoy(D, av);
     monthChart(months);
     amountYears(A);
     clock($("#clock"), D.hours, D.peak_hour);
@@ -268,7 +275,7 @@
     record($("#last-title"), $("#last-group"), lr);
     nightStrip($("#nightstrip"), D.hours);
     streakStrip(D);
-    finale(D, K, A);
+    finale(D, K, A, av);
   }
 
   /* ---------- Rozdział 0: mapowanie ---------- */
@@ -372,10 +379,9 @@
       (cur ? ` Obrysowany słupek ${cur} to rok, który rozbieramy w części II.` : "");
   }
 
-  function yoy(D) {
+  function yoy(D, av) {
     const y = D.yoy, box = $("#yoy");
-    if (!box) return;
-    if (!y || !y.prev_total) { box.textContent = y ? `Brak wpisów z ${y.prev_year} do porównania.` : ""; return; }
+    if (!box || !y || !av.has("yoy")) return;
     const ch = y.change_same_period;
     const b = el("b", { class: ch > 0 ? "up" : ch < 0 ? "down" : "" });
     b.textContent = signed(ch);
@@ -443,9 +449,7 @@
   function newGroups(D, Y) {
     const n = D.new_groups, note = $("#new-note");
     if (!n || !note) return;
-    note.textContent = n.count
-      ? `Grupy, których nie było w aktach przed ${Y}: ${pct(n.share)} grup roku, razem ${words(n.records)}.`
-      : `Ani jednej nowej grupy w ${Y} — sami starzy znajomi.`;
+    note.textContent = `Grupy, których nie było w aktach przed ${Y}: ${pct(n.share)} grup roku, razem ${words(n.records)}.`;
     barList($("#new-groups"), n.top || [], (t) => fmt(t.count));
   }
 
@@ -651,23 +655,23 @@
     if (params.get("reveal") === "1") $$("button", box)[0].click();
   }
 
-  function finale(D, K, A) {
+  function finale(D, K, A, av) {
     const a = D.archetype;
     if (!a || !$("#arch-name")) return;
     $("#arch-name").textContent = a.full_name;
     $("#arch-tag").textContent = a.tagline;
     (a.badges || []).forEach((b) => { const li = el("li"); li.textContent = b; $("#arch-badges").append(li); });
     const y = D.yoy;
+    // [etykieta, wartość, sekcja] — wiersz bez informatywnej sekcji znika (zamiast „—”, „0” albo „1 dni”)
     const rows = [
       [`${S.many} ${K.year}`, fmt(D.totals.records)],
-      [`vs ${y ? y.prev_year : "rok wcześniej"}`, y && y.prev_same_period ? signed(y.change_same_period) : "—"],
-      ["Podejrzany nr 1", D.top_group ? D.top_group.name : "—"],
-      ["Twoja godzina", K.peak_hour],
-      ["Seria", `${fmt((D.longest_streak || {}).days || 0)} dni`],
+      [`vs ${y ? y.prev_year : ""}`, y ? signed(y.change_same_period) : "", "yoy"],
+      D.totals.amount ? ["Łącznie", `${fmt(D.totals.amount.sum)}${K.unit}`, "amount"] : ["Grupy", fmt(D.totals.groups || 0), "groups"],
+      ["Podejrzany nr 1", D.top_group ? D.top_group.name : "", "top_group"],
+      ["Twoja godzina", K.peak_hour, "clock"],
+      ["Seria", `${fmt((D.longest_streak || {}).days || 0)} dni`, "streak"],
       ["W aktach od", String(A.first_year)],
-    ];
-    if (D.totals.amount) rows.splice(2, 0, ["Łącznie", `${fmt(D.totals.amount.sum)}${K.unit}`]);
-    else rows.splice(2, 0, ["Grupy", fmt(D.totals.groups || 0)]);
+    ].filter(([, , need]) => !need || av.has(need));
     rows.push(["Plik", K.file_name]);
     const dl = $("#summary");
     rows.forEach(([k, v]) => {

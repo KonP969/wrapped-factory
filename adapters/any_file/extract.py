@@ -887,19 +887,57 @@ def aggregate(recs, mapping, tz_name="Europe/Warsaw", year=None, synthetic=False
     return data
 
 
-SECTION_KEYS = [  # nazwa sekcji → klucz w wyniku (okno edycji); strona może pominąć slajd bez sekcji
+SECTION_KEYS = [  # nazwa sekcji → klucz w wyniku (okno edycji); strona pomija slajd / linię bez sekcji
     ("per_year", "per_year"), ("per_month", "per_month"), ("weekdays", "weekdays"), ("streak", "longest_streak"),
     ("busiest_day", "busiest_day"), ("clock", "hours"), ("night", "night"), ("top_groups", "top_groups"),
     ("top_group", "top_group"), ("group_of_month", "group_of_month"), ("new_groups", "new_groups"),
     ("quiz", "quiz"), ("repeats", "repeats"), ("rituals", "rituals"), ("first_record", "first_record"),
     ("yoy", "yoy"), ("archetype", "archetype"),
 ]
+ALL_TIME_KEYS = [  # te same fakty liczone dla całych akt (slajdy części I)
+    ("all_streak", "streak", "longest_streak"), ("all_busiest_day", "busiest_day", "busiest_day"),
+    ("all_night", "night", "night"),
+]
+
+
+def informative(name, v):
+    """Czy liczba sekcji coś mówi. Prawdziwe, ale puste fakty („0 nowych grup”, „najwyżej 1 dziennie”,
+    „0% nocą”, „seria 1 dnia”, porównanie z pustym okresem) → False, a strona i katalog pomijają slajd/linię.
+
+    Jedyne źródło tej reguły: strona (themes/noir/any/app.js) i build_showcase.py czytają tylko `available`.
+    """
+    if not v:
+        return False
+    if name == "streak":
+        return v.get("days", 0) >= 2
+    if name == "busiest_day":
+        return v.get("count", 0) >= 2
+    if name in ("night", "new_groups"):
+        return v.get("count", 0) > 0
+    if name == "repeats":
+        return v.get("repeated_items", 0) > 0
+    if name == "yoy":
+        return bool(v.get("prev_total")) and bool(v.get("prev_same_period"))
+    if name == "amount":
+        return bool(v.get("sum"))
+    if name in ("filtered", "items", "groups"):
+        return v > 0
+    return True
 
 
 def available(data):
-    out = [name for name, key in SECTION_KEYS if data.get(key)]
-    if "amount" in data["totals"]:
+    out = [name for name, key in SECTION_KEYS if informative(name, data.get(key))]
+    A = data.get("all_time") or {}
+    out += [name for name, kind, key in ALL_TIME_KEYS if informative(kind, A.get(key))]
+    t = data["totals"]
+    if informative("amount", t.get("amount")):
         out.append("amount")
+    if informative("groups", t.get("groups", 0)):
+        out.append("groups")
+    if informative("items", t.get("distinct_items", 0)):
+        out.append("items")
+    if informative("filtered", (data.get("source") or {}).get("filtered_out", 0)):
+        out.append("filtered")
     return out
 
 

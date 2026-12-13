@@ -41,7 +41,7 @@
     <dl class="coverstats mono reveal d3">
       <div><dt data-k="many"></dt><dd class="num" data-count="all_time.totals.records">0</dd></div>
       <div><dt>dni w aktach</dt><dd class="num" data-count="all_time.totals.active_days">0</dd></div>
-      <div><dt>grup</dt><dd class="num" data-count="all_time.totals.groups">0</dd></div>
+      <div data-need="top_groups"><dt>grup</dt><dd class="num" data-count="all_time.totals.groups">0</dd></div>
       <div><dt>lat</dt><dd class="num" data-count="all_time.years">0</dd></div>
     </dl>
     <ol class="toc mono reveal d4">
@@ -125,13 +125,13 @@
   <section class="slide heavy part1" id="s-allrecords" aria-label="Rekordy całych akt">
     <p class="part mono" data-k="part1"></p>
     <p class="mono kicker reveal">Akta archiwalne · Rekordy · najdłuższa seria</p>
-    <p class="big num reveal d1" data-count="all_time.longest_streak.days">0</p>
-    <h2 class="film reveal d2">dni z rzędu</h2>
-    <p class="mono note reveal d2" data-k="all_streak_range"></p>
-    <figure class="nightstrip reveal d3"><svg id="all-nightstrip" viewBox="0 0 340 70" role="img" aria-label="Rekordy według godziny w całych aktach, noc wyróżniona"></svg></figure>
-    <dl class="stats small-stats records">
-      <div class="reveal d4"><dt>rekordowa doba</dt><dd class="num" data-count="all_time.busiest_day.count">0</dd><p class="mono" data-k="all_busiest"></p></div>
-      <div class="reveal d4"><dt>nocna zmiana · 00–05</dt><dd class="num" data-k="all_night_share"></dd><p class="mono" data-k="all_night_note"></p></div>
+    <p class="big num reveal d1" data-count="all_time.longest_streak.days" data-need="all_streak">0</p>
+    <h2 class="film reveal d2" data-need="all_streak">dni z rzędu</h2>
+    <p class="mono note reveal d2" data-k="all_streak_range" data-need="all_streak"></p>
+    <figure class="nightstrip reveal d3" data-need="all_night"><svg id="all-nightstrip" viewBox="0 0 340 70" role="img" aria-label="Rekordy według godziny w całych aktach, noc wyróżniona"></svg></figure>
+    <dl class="stats small-stats records" data-need="all_busiest_day|all_night">
+      <div class="reveal d4" data-need="all_busiest_day"><dt>rekordowa doba</dt><dd class="num" data-count="all_time.busiest_day.count">0</dd><p class="mono" data-k="all_busiest"></p></div>
+      <div class="reveal d4" data-need="all_night"><dt>nocna zmiana · 00–05</dt><dd class="num" data-k="all_night_share"></dd><p class="mono" data-k="all_night_note"></p></div>
     </dl>
   </section>
 
@@ -178,12 +178,12 @@
     <p class="big num reveal d1" data-count="totals.records">0</p>
     <h2 class="film reveal d2"><span data-k="many"></span> w <span data-k="year"></span></h2>
     <p class="mono reveal d2 headline" data-k="headline"></p>
-    <p class="yoy mono reveal d2" id="yoy"></p>
+    <p class="yoy mono reveal d2" id="yoy" data-need="yoy"></p>
     <dl class="stats small-stats">
       <div class="reveal d3"><dt>dni w aktach</dt><dd class="num" data-count="totals.active_days">0</dd></div>
-      <div class="reveal d3"><dt>grup w <span data-k="year"></span></dt><dd class="num" data-count="totals.groups">0</dd></div>
-      <div class="reveal d4"><dt>różnych pozycji</dt><dd class="num" data-count="totals.distinct_items">0</dd></div>
-      <div class="reveal d4"><dt>odsianych filtrem</dt><dd class="num" data-count="source.filtered_out">0</dd></div>
+      <div class="reveal d3" data-need="groups"><dt>grup w <span data-k="year"></span></dt><dd class="num" data-count="totals.groups">0</dd></div>
+      <div class="reveal d4" data-need="items"><dt>różnych pozycji</dt><dd class="num" data-count="totals.distinct_items">0</dd></div>
+      <div class="reveal d4" data-need="filtered"><dt>odsianych filtrem</dt><dd class="num" data-count="source.filtered_out">0</dd></div>
     </dl>
   </section>
 
@@ -319,12 +319,12 @@
   <section class="slide heavy part2" id="s-night" aria-label="Najdłuższa seria i nocna zmiana">
     <p class="part mono" data-k="part2"></p>
     <p class="mono kicker reveal"><span data-k="year"></span> · Seria</p>
-    <p class="big num reveal d1" data-count="longest_streak.days">0</p>
-    <h2 class="film reveal d2">dni z rzędu</h2>
-    <figure class="streak reveal d3"><svg id="streak" viewBox="0 0 340 54" role="img"></svg>
-      <figcaption class="mono note">Najdłuższa seria: <span data-k="streak_range"></span>. Rekordowa doba: <b data-k="busiest"></b>.</figcaption>
+    <p class="big num reveal d1" data-count="longest_streak.days" data-need="streak">0</p>
+    <h2 class="film reveal d2" data-need="streak">dni z rzędu</h2>
+    <figure class="streak reveal d3" data-need="streak|busiest_day"><svg id="streak" viewBox="0 0 340 54" role="img"></svg>
+      <figcaption class="mono note"><span data-need="streak">Najdłuższa seria: <span data-k="streak_range"></span>.</span> <span data-need="busiest_day">Rekordowa doba: <b data-k="busiest"></b>.</span></figcaption>
     </figure>
-    <figure class="nightstrip reveal d4"><svg id="nightstrip" viewBox="0 0 340 70" role="img" aria-label="Rekordy według godziny, noc wyróżniona"></svg>
+    <figure class="nightstrip reveal d4" data-need="night"><svg id="nightstrip" viewBox="0 0 340 70" role="img" aria-label="Rekordy według godziny, noc wyróżniona"></svg>
       <figcaption class="mono note" data-k="night_note"></figcaption>
     </figure>
   </section>

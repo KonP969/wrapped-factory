@@ -59,18 +59,24 @@ ANY_EXAMPLES = REPO / "examples" / "any_file"
 # Teczka IV (Dowolne akta): zawsze fikcyjne przykłady — (slug, plik, mapowanie); etykiety zakładek w themes/noir/any.
 ANY_SOURCES = (("treningi", "treningi.csv", "treningi.mapping.json"),
                ("zadania", "zadania.json", "zadania.mapping.json"))
-# Plan slajdów strony Dowolnych akt — lustro SLIDES w themes/noir/any/app.js: slajd zostaje tylko,
-# gdy wszystkie jego sekcje są w `available` (rytuały dodatkowo: niepusta lista w danym oknie).
+# Plan slajdów strony Dowolnych akt — lustro SLIDES w themes/noir/any/app.js: (id, wszystkie z, choć jedna z).
+# Slajd zostaje, gdy WSZYSTKIE sekcje z pierwszej krotki i (jeśli niepusta) CHOĆ JEDNA z drugiej są w `available`
+# (rytuały dodatkowo: niepusta lista w danym oknie). Co jest „informatywne” (np. seria ≥ 2 dni, doba ≥ 2 wpisów,
+# noc > 0, nowe grupy > 0) rozstrzyga wyłącznie adapters/any_file/extract.py → informative() przy liczeniu `available`.
 ANY_SLIDE_PLAN = (
-    ("s-cover", ()), ("s-map", ()),
-    ("s-years", ("per_year",)), ("s-allgroups", ("top_groups",)), ("s-allsuspect", ("top_group",)),
-    ("s-allritual", ("rituals",)), ("s-allrecords", ("streak", "busiest_day")), ("s-allclock", ("clock", "weekdays")),
-    ("s-first", ("first_record",)),
-    ("s-year", ()), ("s-total", ()), ("s-months", ("per_month",)), ("s-amount", ("amount",)), ("s-clock", ("clock",)),
-    ("s-quiz", ("quiz",)), ("s-suspect", ("top_group",)), ("s-groups", ("top_groups",)), ("s-ritual", ("rituals",)),
-    ("s-new", ("new_groups",)), ("s-gom", ("group_of_month",)), ("s-weekdays", ("weekdays",)),
-    ("s-repeats", ("repeats",)), ("s-firstlast", ("first_record",)), ("s-night", ("streak",)),
-    ("s-finale", ("archetype",)),
+    ("s-cover", (), ()), ("s-map", (), ()),
+    ("s-years", ("per_year",), ()), ("s-allgroups", ("top_groups",), ()), ("s-allsuspect", ("top_group",), ()),
+    ("s-allritual", ("rituals",), ()), ("s-allrecords", (), ("all_streak", "all_busiest_day", "all_night")),
+    ("s-allclock", ("clock", "weekdays"), ()),
+    ("s-first", ("first_record",), ()),
+    ("s-year", (), ()), ("s-total", (), ()), ("s-months", ("per_month",), ()), ("s-amount", ("amount",), ()),
+    ("s-clock", ("clock",), ()),
+    ("s-quiz", ("quiz",), ()), ("s-suspect", ("top_group",), ()), ("s-groups", ("top_groups",), ()),
+    ("s-ritual", ("rituals",), ()),
+    ("s-new", ("new_groups",), ()), ("s-gom", ("group_of_month",), ()), ("s-weekdays", ("weekdays",), ()),
+    ("s-repeats", ("repeats",), ()), ("s-firstlast", ("first_record",), ()),
+    ("s-night", (), ("streak", "busiest_day", "night")),
+    ("s-finale", ("archetype",), ()),
 )
 MAPPING_KEYS = ("title", "subject", "records_path", "fields", "filters", "amount_unit", "when_format",
                 "tz_of_input", "privacy", "delimiter")
@@ -182,8 +188,8 @@ def any_slides(d: dict) -> int:
     """Liczba slajdów strony Dowolnych akt dla danego data.json (ta sama reguła co w app.js)."""
     av = set(d.get("available") or [])
     n = 0
-    for sid, needs in ANY_SLIDE_PLAN:
-        if not all(k in av for k in needs):
+    for sid, needs, any_of in ANY_SLIDE_PLAN:
+        if not all(k in av for k in needs) or (any_of and not any(k in av for k in any_of)):
             continue
         if sid == "s-allritual" and not (d.get("all_time") or {}).get("rituals"):
             continue

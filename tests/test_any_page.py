@@ -73,15 +73,49 @@ class AnyBuild(unittest.TestCase):
             self.assertEqual(d["kind"], "any_file")
         self.assertEqual(self.data["treningi"]["totals"]["records"], 206)
         self.assertEqual(self.data["zadania"]["totals"]["records"], 220)
-        self.assertEqual(self.summary["any"]["treningi"]["slides"], 25)
+        self.assertEqual(self.summary["any"]["treningi"]["slides"], 24)      # bez „0 nowych grup”
         self.assertEqual(self.summary["any"]["zadania"]["slides"], 24)
 
     def test_slide_plan_follows_available(self):
-        self.assertEqual(BS.any_slides(self.data["treningi"]), 25)
+        self.assertEqual(BS.any_slides(self.data["treningi"]), 24)       # new_groups.count = 0 → bez s-new
         self.assertEqual(BS.any_slides(self.data["zadania"]), 24)        # bez sekcji „amount”
         d = json.loads(json.dumps(self.data["treningi"]))
         d["available"] = [a for a in d["available"] if a not in ("quiz", "rituals", "clock")]
-        self.assertEqual(BS.any_slides(d), 25 - 1 - 2 - 2)           # quiz; rytuał ×2; zegar roku + archiwum
+        self.assertEqual(BS.any_slides(d), 24 - 1 - 2 - 2)           # quiz; rytuał ×2; zegar roku + archiwum
+
+    def test_js_slide_plan_mirrors_python(self):
+        js = (THEME / "any" / "app.js").read_text(encoding="utf-8")
+        body = js[js.index("const SLIDES = ["):js.index("];", js.index("const SLIDES = ["))]
+        rx = r'\["(s-[a-z]+)", \[([^\]]*)\], \[([^\]]*)\]\]'
+        lst = lambda x: tuple(re.findall(r'"([a-z_]+)"', x))  # noqa: E731
+        plan = tuple((sid, lst(a), lst(b)) for sid, a, b in re.findall(rx, body))
+        self.assertEqual(plan, BS.ANY_SLIDE_PLAN)
+
+    def test_uninformative_sections_absent(self):
+        t, z = (set(self.data[s]["available"]) for s in ("treningi", "zadania"))
+        # treningi: 0 nowych grup, 0 odsianych, doba max 1 trening, 0 nocy
+        for k in ("new_groups", "filtered", "busiest_day", "all_busiest_day", "night", "all_night"):
+            self.assertNotIn(k, t, k)
+        for k in ("streak", "all_streak", "yoy", "repeats", "rituals"):
+            self.assertIn(k, t, k)
+        # zadania: 89 odsianych, doba z 4 zadaniami, 2 nowe grupy; nocy też brak
+        for k in ("new_groups", "filtered", "busiest_day", "all_busiest_day", "streak", "all_streak", "yoy"):
+            self.assertIn(k, z, k)
+        self.assertNotIn("night", z)
+        self.assertNotIn("all_night", z)
+
+    def test_combined_slides_survive_while_any_fact_left(self):
+        d = json.loads(json.dumps(self.data["zadania"]))
+        d["available"] = sorted(set(d["available"]) | {"night", "all_night"})
+        base = BS.any_slides(d)
+        d["available"] = [a for a in d["available"] if a not in ("streak", "busiest_day")]
+        self.assertEqual(BS.any_slides(d), base)                     # s-night trzyma się na nocnej zmianie
+        d["available"] = [a for a in d["available"] if a != "night"]
+        self.assertEqual(BS.any_slides(d), base - 1)                 # s-night: wszystkie trzy fakty puste
+        d["available"] = [a for a in d["available"] if a not in ("all_streak", "all_busiest_day")]
+        self.assertEqual(BS.any_slides(d), base - 1)                 # s-allrecords: została noc archiwum
+        d["available"] = [a for a in d["available"] if a != "all_night"]
+        self.assertEqual(BS.any_slides(d), base - 2)                 # s-allrecords też znika
 
     def test_mapping_is_sanitized(self):
         t = json.loads((self.out / "any" / "treningi" / "mapping.json").read_text(encoding="utf-8"))
@@ -123,7 +157,7 @@ class AnyBuild(unittest.TestCase):
             self.assertIn(f'href="{href}"', html)
         self.assertEqual(html.count("Otwórz akta"), 4)
         self.assertIn("Teczka IV</span> Dowolne akta", html)
-        self.assertRegex(html, r"<dt>slajdów</dt><dd[^>]*>99<")          # 25 + 13 + 12 + (25 + 24)
+        self.assertRegex(html, r"<dt>slajdów</dt><dd[^>]*>98<")          # 25 + 13 + 12 + (24 + 24)
         self.assertIn('any-svg"', html)
         self.assertIn("treningi", html)
         self.assertIn("zadania", html)
@@ -137,8 +171,18 @@ class AnyBuild(unittest.TestCase):
             dom = dump_dom(CHROME, f"{self.origin}/any/?static=1&check=1", size)
             self.assertNotIn("load-error", dom)
             overflow_report(self, dom, w)
-            self.assertEqual(dom.count('<section class="slide'), 25, size)
+            self.assertEqual(dom.count('<section class="slide'), 24, size)
             self.assertIn('data-src="treningi" aria-selected="true"', dom)
+            # puste fakty znikają: 0 nowych grup, 0 odsianych, doba max 1, 0% nocy
+            self.assertNotIn('id="s-new"', dom)
+            for gone in ("odsianych filtrem", "nowych grup", "dziennie", "Rekordowa doba", "rekordowa doba",
+                         "nocna zmiana · 00–05", "Nocna zmiana (00:00", 'id="nightstrip"', 'id="all-nightstrip"'):
+                self.assertNotIn(gone, dom, gone)
+            # …a slajdy z resztą faktów zostają (seria 9 dni, porównanie z 2025)
+            self.assertIn('id="s-night"', dom)
+            self.assertIn('id="s-allrecords"', dom)
+            self.assertIn('id="streak"', dom)
+            self.assertIn("vs 2025", dom)
             self.assertIn("206 treningów", dom)
             self.assertIn("Rozdział 0 · Jak czytamy plik", dom)
             self.assertIn("Ten sam silnik, inny plik — zmień akta u góry", dom)
@@ -161,6 +205,12 @@ class AnyBuild(unittest.TestCase):
             overflow_report(self, dom, w)
             self.assertEqual(dom.count('<section class="slide'), 24, size)
             self.assertIn('data-src="zadania" aria-selected="true"', dom)
+            self.assertIn('id="s-new"', dom)
+            self.assertIn("odsianych filtrem", dom)
+            self.assertIn("Rekordowa doba", dom)
+            self.assertIn("rekordowa doba", dom)
+            self.assertNotIn("Nocna zmiana (00:00", dom)
+            self.assertNotIn("nocna zmiana · 00–05", dom)
             self.assertIn("220 zadań", dom)
             self.assertNotIn("206 treningów", dom)
             self.assertNotIn('id="s-amount"', dom)

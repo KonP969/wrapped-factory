@@ -83,21 +83,29 @@ Rok edycji: `--year`; domyślnie rok ostatniego rekordu. Rok bez danych → osta
 Najważniejsze klucze: `schema_version`, `synthetic`, `title`, `subject`, `edition`, `range`, `source`
 (format, kodowanie, separator, liczby pominiętych wierszy), `privacy`, `totals`, `all_time` (te same
 sekcje dla całych akt + `per_year`, `peak_year`), sekcje okna edycji i **`available`** — lista sekcji,
-które istnieją, żeby strona mogła po prostu pominąć slajd bez danych:
+które istnieją **i coś mówią**, żeby strona mogła po prostu pominąć slajd albo linię bez treści:
 
 | Sekcja | Klucz | Wymaga |
 |---|---|---|
-| `per_year`, `per_month`, `weekdays`, `streak`, `busiest_day`, `first_record`, `archetype` | … | tylko `when` |
-| `clock`, `night` | `hours`, `peak_hour`, `night` | godzin w ≥ 50% rekordów |
-| `amount` | `totals.amount` (`sum`, `avg`, `unit`) | `fields.amount` |
-| `top_groups`, `top_group`, `group_of_month` | … | `fields.group` |
-| `new_groups` | `new_groups` | grupy + wcześniejsza historia |
+| `per_year`, `per_month`, `weekdays`, `first_record`, `archetype` | … | tylko `when` |
+| `streak` / `all_streak` | `longest_streak` (okno / całe akta) | seria ≥ 2 dni |
+| `busiest_day` / `all_busiest_day` | `busiest_day` (okno / całe akta) | rekordowa doba ≥ 2 rekordy |
+| `clock` | `hours`, `peak_hour` | godzin w ≥ 50% rekordów |
+| `night` / `all_night` | `night` (okno / całe akta) | zegar i ≥ 1 rekord między 00:00 a 04:59 |
+| `amount` | `totals.amount` (`sum`, `avg`, `unit`) | `fields.amount` i suma ≠ 0 |
+| `top_groups`, `top_group`, `group_of_month`, `groups` | … | `fields.group` |
+| `items` | `totals.distinct_items` | `fields.item` |
+| `filtered` | `source.filtered_out` | filtr odsiał ≥ 1 wiersz |
+| `new_groups` | `new_groups` | grupy + wcześniejsza historia + ≥ 1 nowa grupa |
 | `quiz` | `quiz` | ≥ 3 grupy i `publish_groups: true` |
 | `repeats` | `repeats` | `fields.item` i pozycje powtórzone ≥ 2 razy |
 | `rituals` | `rituals` | `item` + `group`: jedna pozycja ≥ 60% rekordów grupy, ≥ 20 razy w oknie, grupa ma ≥ 2 różne pozycje |
-| `yoy` | `yoy` | dane z poprzedniego roku |
+| `yoy` | `yoy` | rekordy z poprzedniego roku w tym samym okresie (do tej samej daty) |
 
-Brak pola w mapowaniu = brak zależnych sekcji (nie zera).
+Brak pola w mapowaniu = brak zależnych sekcji (nie zera). Prawdziwe, ale puste fakty („0 nowych grup”,
+„najwyżej 1 dziennie”, „0% nocą”, „seria 1 dnia”, porównanie z pustym okresem) też nie trafiają do `available`
+(`informative()` w extract.py) — klucz w `data.json` może zostać, ale strona i licznik slajdów w katalogu go
+pomijają. Slajd łączący kilka faktów (rekordy archiwum, seria i noc) znika dopiero, gdy puste są wszystkie.
 
 Typ (`archetype`) — pierwsza spełniona reguła daje nazwę, pozostałe to odznaki:
 1. **Nocna zmiana** — zegar i ≥ 20% rekordów między 00:00 a 04:59;

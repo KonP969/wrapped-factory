@@ -212,7 +212,8 @@ class MappingRules(Tmp):
     def test_only_when_field(self):
         d = self.ok(self.csv(rows_daily()), self.mapping(fields={"when": "kiedy"}))
         av = set(d["available"])
-        self.assertTrue({"per_month", "weekdays", "streak", "busiest_day", "archetype"} <= av)
+        self.assertTrue({"per_month", "weekdays", "streak", "archetype"} <= av)
+        self.assertNotIn("busiest_day", av)                     # raz dziennie: „najwyżej 1 dziennie” nic nie mówi
         for k in ("top_groups", "top_group", "group_of_month", "new_groups", "quiz", "repeats", "rituals", "amount"):
             self.assertNotIn(k, av)
             self.assertNotIn(k, d)
@@ -306,6 +307,79 @@ class Privacy(Tmp):
         self.assertFalse(any(isinstance(v, list) and v and isinstance(v[0], dict) and "kiedy" in v[0]
                              for v in d.values()))
         self.assertNotIn("kiedy", json.dumps(d))                     # nazwy kolumn też nie wychodzą
+
+
+class Informative(Tmp):
+    """`available` zawiera tylko sekcje, których liczba coś mówi (zero / 1 / pusta lista → sekcja znika)."""
+
+    def test_degenerate_values_are_not_available(self):
+        # raz dziennie, zawsze rano, bez filtrów; seria trwa, ale doba nigdy nie ma > 1 wpisu i nocy brak
+        d = self.ok(self.csv(rows_daily(60)), self.mapping())
+        av = set(d["available"])
+        self.assertEqual(d["busiest_day"]["count"], 1)
+        self.assertEqual(d["night"]["count"], 0)
+        self.assertEqual(d["source"]["filtered_out"], 0)
+        for k in ("busiest_day", "all_busiest_day", "night", "all_night", "filtered"):
+            self.assertNotIn(k, av, k)
+        for k in ("streak", "all_streak", "clock", "top_groups", "repeats", "items", "amount"):
+            self.assertIn(k, av, k)
+
+    def test_streak_of_one_is_not_available(self):
+        rows = [r for i, r in enumerate(rows_daily(60)) if i % 2 == 0]       # co drugi dzień → seria 1
+        d = self.ok(self.csv(rows), self.mapping())
+        self.assertEqual(d["longest_streak"]["days"], 1)
+        self.assertNotIn("streak", d["available"])
+        self.assertNotIn("all_streak", d["available"])
+
+    def test_informative_values_stay(self):
+        rows = rows_daily(30)
+        rows += [{"kiedy": "2026-01-05 02:10", "co": "Nocny bieg", "typ": "Bieg", "min": "20", "status": "ok"},
+                 {"kiedy": "2026-01-05 03:30", "co": "Nocny bieg", "typ": "Bieg", "min": "20", "status": "ok"}]
+        rows = [dict(r, status=r.get("status", "ok" if i % 5 else "skip")) for i, r in enumerate(rows)]
+        d = self.ok(self.csv(rows), self.mapping(filters=[{"field": "status", "in": ["ok"]}]))
+        av = set(d["available"])
+        self.assertGreaterEqual(d["busiest_day"]["count"], 2)
+        self.assertGreater(d["night"]["count"], 0)
+        for k in ("busiest_day", "all_busiest_day", "night", "all_night", "filtered", "streak", "all_streak"):
+            self.assertIn(k, av, k)
+
+    def test_no_new_groups_is_not_available(self):
+        rows = rows_daily(500, start=datetime(2025, 1, 1, 8, 0))             # 2026: te same grupy co w 2025
+        d = self.ok(self.csv(rows), self.mapping())
+        self.assertEqual(d["new_groups"]["count"], 0)
+        self.assertNotIn("new_groups", d["available"])
+        rows += [{"kiedy": "2026-05-01 09:00", "co": "Pierwsze wiosło", "typ": "Kajak", "min": "40"}]
+        d = self.ok(self.csv(rows), self.mapping())
+        self.assertEqual(d["new_groups"]["count"], 1)
+        self.assertIn("new_groups", d["available"])
+
+    def test_yoy_without_previous_same_period_is_not_available(self):
+        # 2025 tylko w grudniu, okno 2026 kończy się w lutym → w tym samym okresie 2025 nic nie było
+        rows = rows_daily(60, start=datetime(2025, 12, 20, 8, 0))
+        d = self.ok(self.csv(rows), self.mapping())
+        self.assertEqual(d["yoy"]["prev_same_period"], 0)
+        self.assertNotIn("yoy", d["available"])
+        rows = rows_daily(400, start=datetime(2025, 1, 1, 8, 0))
+        self.assertIn("yoy", self.ok(self.csv(rows), self.mapping())["available"])
+
+    def test_no_repeats_is_not_available(self):
+        rows = [dict(r, co=f"Trasa {i}") for i, r in enumerate(rows_daily(30))]
+        d = self.ok(self.csv(rows), self.mapping())
+        self.assertNotIn("repeats", d["available"])
+        self.assertIn("items", d["available"])
+
+    def test_informative_helper(self):
+        self.assertFalse(ax.informative("busiest_day", {"count": 1}))
+        self.assertTrue(ax.informative("busiest_day", {"count": 2}))
+        self.assertFalse(ax.informative("night", {"count": 0, "share": 0.0}))
+        self.assertFalse(ax.informative("streak", {"days": 1}))
+        self.assertFalse(ax.informative("new_groups", {"count": 0}))
+        self.assertFalse(ax.informative("yoy", {"prev_total": 3, "prev_same_period": 0}))
+        self.assertFalse(ax.informative("repeats", {"repeated_items": 0}))
+        self.assertFalse(ax.informative("filtered", 0))
+        self.assertTrue(ax.informative("filtered", 89))
+        self.assertFalse(ax.informative("amount", {"sum": 0}))
+        self.assertFalse(ax.informative("busiest_day", None))
 
 
 class Caps(Tmp):

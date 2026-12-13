@@ -90,7 +90,7 @@ class DemoBuild(unittest.TestCase):
         self.assertNotIn("Ściśle jawne", html)
         self.assertIn("13 slajdów · jeden sezon", html)            # Hermes z pochodzeniem skilli
         self.assertIn("12 slajdów · całe jawne archiwum + rok 2026", html)
-        self.assertRegex(html, r"<dt>slajdów</dt><dd[^>]*>99<")      # 25 + 13 + 12 + (25 + 24)
+        self.assertRegex(html, r"<dt>slajdów</dt><dd[^>]*>98<")      # 25 + 13 + 12 + (24 + 24)
         self.assertRegex(html, r"<dt>commitów jawnych</dt><dd[^>]*>[\d\u00a0]+<")
         self.assertIn("Teczka III</span> GitHub Wrapped <b>2023–2026</b>", html)
         # odcienie: teczki YouTube i GitHub niosą swój tint, Hermes bez zmian
