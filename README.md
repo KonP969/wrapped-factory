@@ -120,6 +120,41 @@ widać w katalogu jako teczkę IV — przełącza dwa fikcyjne pliki z `examples
 Agent ze skillem `wrapped-factory` naszkicuje mapowanie z próbki pliku (tekst pozycji zamaskowany) i da Ci je do akceptacji.
 Schemat, reguły czasu i prywatności: [adapters/any_file/MAPPING.md](adapters/any_file/MAPPING.md); fikcyjne przykłady: `examples/any_file/`.
 
+## Podłącz dowolne narzędzie — Connector Kit {#konektory}
+
+Gdy narzędzie nie ma wygodnego eksportu albo chcesz pobierać dane regularnie, napisz **konektor**:
+mały program, który przez API, serwer MCP, eksport albo dane lokalne zapisuje `events.jsonl` —
+zdarzenia z datą (`when`), opcjonalnie „co” (`item`, domyślnie maskowane), „w jakiej sprawie” (`group`)
+i „ile” (`amount`). Ten plik bez zmian czyta silnik Dowolne akta ze wspólnym
+[`connectors/STANDARD.mapping.json`](connectors/STANDARD.mapping.json). Trzy kroki:
+
+```bash
+python3 -I scripts/new_connector.py moj_tracker --access api        # 1. szkielet: api | mcp | export | local
+#                                                                    # 2. uzupełnij fetch() — tylko metadane
+python3 -I connectors/moj_tracker/connector.py --out ~/akta-prywatne/events.jsonl --dry-run
+python3 -I connectors/moj_tracker/connector.py --out ~/akta-prywatne/events.jsonl
+python3 -I scripts/check_connector.py connectors/moj_tracker --events ~/akta-prywatne/events.jsonl --sample 5   # 3. sprawdź
+python3 scripts/build_showcase.py --any-file ~/akta-prywatne/events.jsonl \
+    --any-mapping connectors/STANDARD.mapping.json --any-slug moj-tracker --out ~/akta-prywatne/strona
+```
+
+Szkielet daje gotowe CLI (`--out`, `--since`, `--until`, `--dry-run`), przykład dostępu dla wybranego
+trybu (API: `urllib` + token ze zmiennej środowiskowej + paginacja; MCP: agent zapisuje wynik narzędzia MCP
+do pliku, konektor go normalizuje; eksport: plik; lokalnie: SQLite tylko do odczytu albo katalog),
+fikcyjny fixture i test, który przechodzi od razu. `check_connector.py` sprawdza schemat, prywatność
+(e-maile, URL-e, numery, tokeny, identyfikatory, tekst > 120 znaków) i to, czy Dowolne akta coś z tego
+pokażą; nigdy nie wypisuje wartości. Kontrakt: [connectors/CONTRACT.md](connectors/CONTRACT.md).
+
+Nie musisz pisać kodu sam: agent (Hermes, Claude Code, Codex) ze skillem `wrapped-factory` przeprowadzi
+krótki wywiad i zbuduje konektor według przepisu „Nowy konektor do dowolnego narzędzia”
+([skills/wrapped-factory/SKILL.md](skills/wrapped-factory/SKILL.md); wskaźnik w [AGENTS.md](AGENTS.md)).
+
+Dowód: [`connectors/git_local`](connectors/git_local/) — commity z **dowolnego lokalnego repozytorium git**
+(czas, najczęściej zmieniany katalog, liczba plików; bez wiadomości, autorów, e-maili i hashy), zbudowany
+właśnie tym szkieletem. **Uczciwie:** konektory działają lokalnie albo przez agenta na Twoim komputerze —
+nie z publicznej strony; w repo jest dziś jeden prawdziwy konektor (`git_local`), reszta to szkielet do
+wypełnienia. Własny plik zdarzeń daje na razie `data.json` (jak każde Dowolne akta z własnego pliku).
+
 ## Zasady prywatności
 
 - Własne dane: build **odmawia** zapisu w repozytorium i **nigdy nie nadpisuje** niepustego katalogu.
@@ -127,7 +162,7 @@ Schemat, reguły czasu i prywatności: [adapters/any_file/MAPPING.md](adapters/a
 - YouTube: w `data.json` są agregaty, tytuły filmów i nazwy kanałów; bez adresów i ID filmów, bez
   wyszukiwanych fraz. Jedyny dozwolony URL to strona kanału (`/channel/UC…`), i tylko dla danych
   prawdziwych. Reklamy są odsiewane. `assert_no_urls` zatrzymuje zapis przy każdym innym wycieku.
-- `.gitignore` wyklucza `dist/`, `inputs/`, `private/`, `state/`, `*.zip`, `*.db`, `data.json`.
+- `.gitignore` wyklucza `dist/`, `inputs/`, `private/`, `state/`, `*.zip`, `*.db`, `data.json`, `events.jsonl`.
 - `tests/test_privacy.py` + `scripts/publish_guard.py`: reguły strukturalne dla `showcase/` i `dist/`
   (żadnych linków do filmów, URL-i poza stroną kanału, ciągów ≥ 9 cyfr, telefonów, e-maili, tokenów,
   ścieżek systemowych, tuneli; nazwy z lokalnych list wykluczeń nigdzie). YouTube zostaje fikcyjny.
@@ -138,6 +173,9 @@ Schemat, reguły czasu i prywatności: [adapters/any_file/MAPPING.md](adapters/a
 adapters/youtube_takeout/   extract.py (Takeout → data.json), make_fixture.py (syntetyczny Takeout)
 adapters/hermes_state/      extract.py (state.db → data.json), make_fixture.py (syntetyczna baza), title_denylist.txt
 adapters/any_file/          extract.py (dowolny CSV/JSON + mapowanie → data.json), make_fixture.py, MAPPING.md
+connectors/                 Connector Kit: CONTRACT.md, _kit.py, STANDARD.mapping.json, git_local/ (konektor-dowód)
+scripts/new_connector.py    szkielet konektora (api | mcp | export | local) + test
+scripts/check_connector.py  walidator konektora: schemat, prywatność, przebieg Dowolnych akt
 examples/any_file/          fikcyjne eksporty z mapowaniami (treningi.csv, zadania.json)
 themes/noir/youtube|hermes  index.html, app.js, style.css — oryginalne strony, vanilla JS, ścisły CSP
 themes/noir/any/            ogólna strona Dowolnych akt: slajdy z `available`, przełącznik teczek, slajd mapowania
@@ -180,3 +218,9 @@ and runs a structural publish guard; YouTube stays fictional. For your own data 
 `--youtube takeout.zip` and/or `--hermes-db state.db` with an empty `--out` directory outside the repo
 (the builder refuses in-repo output and never overwrites a non-empty directory). Python stdlib +
 vanilla JS only. Tests: `python3 -m unittest discover -s tests`. License: MIT.
+
+**Connector Kit:** to connect any tool (API, MCP server, export or local data), scaffold with
+`scripts/new_connector.py NAME --access api|mcp|export|local`, fill in `fetch()` (metadata only), and validate with
+`scripts/check_connector.py`; the resulting `events.jsonl` feeds the generic "Dowolne akta" engine unchanged via
+`connectors/STANDARD.mapping.json`. Proof: `connectors/git_local` (commit timestamps from any local git repo).
+Connectors run locally or through your agent, never from the public page. See `connectors/CONTRACT.md` and `AGENTS.md`.

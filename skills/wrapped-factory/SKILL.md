@@ -1,6 +1,6 @@
 ---
 name: wrapped-factory
-description: Use when building a noir Wrapped recap from YouTube Takeout, a Hermes DB, public GitHub repos or any CSV/JSON export. Local, static, privacy-first.
+description: Use when building a noir Wrapped recap from YouTube Takeout, a Hermes DB, public GitHub repos, any CSV/JSON export, or a new connector to any tool. Local, static, privacy-first.
 ---
 
 # Wrapped Factory
@@ -13,7 +13,8 @@ export, entirely locally, as a static site. Repo layout: `adapters/<source>/` (e
 
 Ask, one at a time, only what you need:
 1. Which source? **YouTube** (Google Takeout), **Hermes** (agent `state.db`), **GitHub** (login; public repos only)
-   — or several. Anything else with a CSV/JSON export → "Dowolne akta" (section below).
+   — or several. Anything else with a CSV/JSON export → "Dowolne akta" (section below); no export, or an
+   API/MCP/local source → "Nowy konektor do dowolnego narzędzia" (section below).
 2. Which year/edition? (YouTube default: current year; falls back to last 12 months.)
 3. Time zone (default `Europe/Warsaw`).
 4. Where should the private output live? Must be an **empty directory outside the repo**.
@@ -92,6 +93,42 @@ Schema: `adapters/any_file/MAPPING.md`. Drafting the mapping with the user:
    `available`, slide 2 shows the sanitized mapping); the demo/published catalog shows it as folder IV with
    two fictional dossiers (`any/treningi/`, `any/zadania/`). To preview an own file in it, copy the page next to
    `<slug>/data.json` and `<slug>/mapping.json` and add a tab with `data-src="<slug>"` in index.html.
+
+## Nowy konektor do dowolnego narzędzia (Connector Kit)
+
+Use when the tool has no usable export, or the user wants repeatable pulls via API / MCP / local data.
+Contract: `connectors/CONTRACT.md`. Output `events.jsonl` feeds "Dowolne akta" unchanged via
+`connectors/STANDARD.mapping.json`. Reference connector: `connectors/git_local/`.
+
+1. **Interview** (one question at a time): which tool? What is one *event* (a finished task, a workout,
+   a commit, a listened track)? Which date is "when" (created / completed / started) and in which zone?
+   What groups events (project, category, channel — will be shown on the page)? Is there a number
+   (minutes, km, files)? Does the user want item text published? (Default: no — masked.)
+2. **Choose access**, in this order: **mcp** if this harness already has an MCP server for the tool
+   (you call its tool, save the raw result as JSON outside the repo, the connector only normalizes it);
+   else the tool's **official API** (`api`; token only via an env var the user sets in their own
+   shell — never ask for it in chat, never write it to a file); else a user-downloaded **export**;
+   else **local** data (SQLite opened `?mode=ro` on a copy, or a directory). No scraping, no logins on the user's behalf.
+3. **Scaffold:** `python3 -I scripts/new_connector.py NAME --access ACCESS` (NAME: lowercase, digits, `_`;
+   it refuses to overwrite). This creates `connectors/NAME/{connector.py, connector.json, fixture.json, README.md}`
+   and `tests/test_connector_NAME.py`, already green.
+4. **Implement `fetch()` and `to_events()`** — metadata only: request/select only the date, group and number
+   fields (API `fields=`/`select`, SQL column list). Never bodies, descriptions, notes, comments, attachments,
+   emails, URLs or IDs. `when` must carry an offset (`_kit.from_unix()` for epochs; attach the zone knowingly for
+   naive times). Leave `item` masked (default). Update `connector.json` (`tool`, `fields`, `privacy.reads`,
+   `privacy.does_not_read`) and replace `fixture.json` with FICTIONAL records in the source's shape; extend
+   the generated test (counts, groups, "no secret strings in output").
+5. **Run and check:** `--dry-run` first, then write to an empty directory outside the repo, then
+   `python3 -I scripts/check_connector.py connectors/NAME --events /abs/private/events.jsonl --sample 5`.
+   Must print `OK: …`; on `NIE PRZESZŁO` fix the connector — never loosen the validator; `--allow-text` only
+   if the user explicitly opted into item text.
+6. **Show the user the 5 masked sample events** printed by `--sample 5` (first letter + length) and the
+   headline counts. Never paste raw events, group names they have not approved, or the file into chat.
+7. **Build:** `python3 scripts/build_showcase.py --any-file /abs/private/events.jsonl --any-mapping
+   connectors/STANDARD.mapping.json --any-slug NAME-with-dashes --out /abs/private/site` (empty dir outside the
+   repo). Offer `publish_groups: false` (copy of the STANDARD mapping) when groups are people or clients.
+8. **Before committing the connector:** full test suite green; `events.jsonl` stays untracked (git-ignored);
+   stage files explicitly. Do not claim connectors exist for tools you have not built and checked.
 
 ## Adding a new source
 
