@@ -29,7 +29,7 @@ Nieznany klucz (na każdym poziomie) = błąd. Literówka nie przejdzie po cichu
 | `tz_of_input` | nie | strefa czasów **naiwnych** (bez `Z`/`+01:00`), np. `"UTC"`; domyślnie czas lokalny z `--tz` |
 | `filters` | nie | lista `{"field": "status", "in": ["Done"]}` albo `{"field": …, "not_in": […]}` — wszystkie muszą przejść |
 | `privacy.publish_items` | nie | `false` (domyślnie): tekst pozycji **nigdy** nie trafia do wyniku — zamiast niego „Pozycja nr N” |
-| `privacy.publish_groups` | nie | `true` (domyślnie): nazwy grup w wyniku; `false` → „Sprawa nr N” i bez quizu |
+| `privacy.publish_groups` | nie | `false` (domyślnie): nazwy grup zastępują etykiety „Sprawa nr N”, bez quizu; `true` → prawdziwe nazwy grup na stronie |
 | `records_path` | dla JSON-obiektu | kropkowana ścieżka do listy rekordów, np. `"results"` albo `"data.items"` |
 | `delimiter` | nie | separator CSV, gdy autodetekcja się myli (`";"`, `"\t"`) |
 
@@ -52,7 +52,7 @@ Pełniejsze:
   "records_path": "results",
   "fields": {"when": "created_time", "item": "properties.Nazwa", "group": "properties.Projekt"},
   "filters": [{"field": "properties.Status", "in": ["Done"]}],
-  "privacy": {"publish_items": false}
+  "privacy": {"publish_items": false, "publish_groups": true}
 }
 ```
 
@@ -118,10 +118,23 @@ Typ (`archetype`) — pierwsza spełniona reguła daje nazwę, pozostałe to odz
 
 ## Prywatność
 
-- Żadnych surowych wierszy ani nazw kolumn w wyniku; tylko liczby, daty i (opcjonalnie) nazwy.
-- `publish_items: false` (domyślnie) — tekst pozycji zastępują etykiety „Pozycja nr N” (ranking
-  częstości), więc powtórki i rytuały zostają jako struktura, bez treści.
-- `publish_groups: false` — nazwy grup zastępują „Sprawa nr N”; quiz znika.
+**Domyślnie ukryte jest wszystko, co tekstowe.** Bez sekcji `privacy` w mapowaniu strona pokazuje tylko
+liczby, daty i etykiety zastępcze:
+
+| Co | Domyślnie | Jak pokazać prawdziwe nazwy (opt-in) |
+|---|---|---|
+| pozycje (`fields.item`: tytuły zadań, trasy, utwory) | „Pozycja nr 1”, „Pozycja nr 2”… | `"privacy": {"publish_items": true}` |
+| grupy (`fields.group`: projekty, kategorie, osoby, klienci) | „Sprawa nr 1”, „Sprawa nr 2”…, bez quizu | `"privacy": {"publish_groups": true}` |
+
+Numer = miejsce w rankingu częstości (nr 1 to najczęstsza), więc rankingi, powtórki, rytuały i „grupa
+miesiąca” zostają jako struktura. Grupy są ukryte domyślnie, bo w wielu eksportach to nazwiska, klienci
+albo nazwy projektów, których nie chcesz pokazać. Przykłady w `examples/any_file/` włączają to jawnie:
+`treningi.mapping.json` — grupy i pozycje (`"Bieg"`, `"Poranna pętla"`), `zadania.mapping.json` — tylko
+grupy (projekty), tytuły zadań zostają ukryte.
+
+- Żadnych surowych wierszy ani nazw kolumn w wyniku; tylko liczby, daty i (po opt-in) nazwy.
+- `publish_items: false` (domyślnie) — tekst pozycji zastępują etykiety „Pozycja nr N”.
+- `publish_groups: false` (domyślnie) — nazwy grup zastępują „Sprawa nr N”; quiz znika.
 - Z każdej nazwy usuwane są URL-e, e-maile, numery telefonów, ciągi ≥ 9 cyfr i tokeny; ekstraktor
   i `scripts/publish_guard.py` odrzucają wynik z jakimkolwiek URL-em (ten adapter nie ma wyjątków).
 - `--exclude-values plik.txt` — jedna wartość na linię (`#` = komentarz): rekord znika **przed**

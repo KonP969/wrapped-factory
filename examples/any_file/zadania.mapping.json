@@ -20,6 +20,7 @@
     }
   ],
   "privacy": {
-    "publish_items": false
+    "publish_items": false,
+    "publish_groups": true
   }
 }

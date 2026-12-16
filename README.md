@@ -120,6 +120,13 @@ widać w katalogu jako teczkę IV — przełącza dwa fikcyjne pliki z `examples
 Agent ze skillem `wrapped-factory` naszkicuje mapowanie z próbki pliku (tekst pozycji zamaskowany) i da Ci je do akceptacji.
 Schemat, reguły czasu i prywatności: [adapters/any_file/MAPPING.md](adapters/any_file/MAPPING.md); fikcyjne przykłady: `examples/any_file/`.
 
+**Co jest domyślnie ukryte.** Bez sekcji `privacy` w mapowaniu na stronie nie ma żadnych nazw z pliku:
+pozycje (tytuły zadań, trasy) to „Pozycja nr 1, 2…”, a grupy (projekty, kategorie, osoby) to „Sprawa nr 1, 2…”
+(numer = miejsce w rankingu; quiz znika). Prawdziwe nazwy pokażesz świadomie, dopisując do mapowania
+`"privacy": {"publish_groups": true}` (grupy) i/lub `"publish_items": true` (pozycje). Przykłady robią to jawnie:
+`treningi.mapping.json` — grupy i pozycje, `zadania.mapping.json` — tylko grupy. To samo dotyczy konektorów:
+`connectors/STANDARD.mapping.json` ukrywa grupy, opt-in opisuje [connectors/CONTRACT.md](connectors/CONTRACT.md).
+
 ## Podłącz dowolne narzędzie — Connector Kit {#konektory}
 
 Gdy narzędzie nie ma wygodnego eksportu albo chcesz pobierać dane regularnie, napisz **konektor**:

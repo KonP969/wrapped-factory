@@ -35,7 +35,7 @@ def rows_daily(n=60, start=datetime(2026, 1, 1, 7, 15)):
 
 BASE_MAP = {"title": "Akta: treningi", "subject": {"one": "trening", "few": "treningi", "many": "treningów"},
             "fields": {"when": "kiedy", "item": "co", "group": "typ", "amount": "min"}, "amount_unit": "min",
-            "privacy": {"publish_items": True}}
+            "privacy": {"publish_items": True, "publish_groups": True}}
 
 
 class Tmp(unittest.TestCase):
@@ -273,6 +273,31 @@ class Privacy(Tmp):
     def test_items_published_when_allowed(self):
         d = self.ok(self.csv(self.rows()), self.mapping())
         self.assertIn(SECRET, json.dumps(d, ensure_ascii=False))
+
+    def test_groups_hidden_by_default(self):
+        """Bez sekcji privacy: ani pozycje, ani grupy — tylko „Pozycja nr N” / „Sprawa nr N”, bez quizu."""
+        m = {k: v for k, v in BASE_MAP.items() if k != "privacy"}
+        d = self.ok(self.csv(rows_daily(80)), self.mapping(m))
+        blob = json.dumps(d, ensure_ascii=False)
+        for g in ("Bieg", "Rower", "Joga", "Pętla", "Trasa"):
+            self.assertNotIn(g, blob)
+        self.assertEqual(d["privacy"], {"items": "hidden", "groups": "hidden"})
+        self.assertEqual([t["name"] for t in d["top_groups"]], ["Sprawa nr 1", "Sprawa nr 2", "Sprawa nr 3"])
+        self.assertIn("top_groups", d["available"])                  # ranking zostaje jako struktura
+        self.assertNotIn("quiz", d["available"])
+        self.assertNotIn("quiz", d)
+
+    def test_shipped_mappings_opt_in_explicitly(self):
+        ex = ROOT / "examples" / "any_file"
+        t = ax.load_mapping(ex / "treningi.mapping.json")
+        z = ax.load_mapping(ex / "zadania.mapping.json")
+        s = ax.load_mapping(ROOT / "connectors" / "STANDARD.mapping.json")
+        self.assertEqual((t["publish_groups"], t["publish_items"]), (True, True))
+        self.assertEqual((z["publish_groups"], z["publish_items"]), (True, False))
+        self.assertEqual((s["publish_groups"], s["publish_items"]), (False, False))
+        for f in (ex / "treningi.mapping.json", ex / "zadania.mapping.json"):
+            raw = json.loads(f.read_text(encoding="utf-8"))
+            self.assertIn("publish_groups", raw["privacy"], f.name)   # jawny opt-in, nie domyślna wartość
 
     def test_groups_hidden(self):
         d = self.ok(self.csv(rows_daily(80)), self.mapping(privacy={"publish_groups": False}))

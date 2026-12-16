@@ -41,7 +41,7 @@ ZADANIA_MAPPING = {
     "records_path": "results",
     "fields": {"when": "created_time", "item": "properties.Nazwa", "group": "properties.Projekt"},
     "filters": [{"field": "properties.Status", "in": ["Done"]}],
-    "privacy": {"publish_items": False},
+    "privacy": {"publish_items": False, "publish_groups": True},
 }
 
 

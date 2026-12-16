@@ -83,8 +83,9 @@ Schema: `adapters/any_file/MAPPING.md`. Drafting the mapping with the user:
 3. Propose a mapping: `fields.when` (required), `item` (what), `group` (project/channel/category),
    `amount` (+ `amount_unit`), `when_format`/`tz_of_input` if dates are unusual or naive UTC,
    `filters` (e.g. Status = Done), `records_path` for a JSON object, `subject` (1 / 2–4 / 5+ forms),
-   `title`. Keep `privacy.publish_items: false` unless the user explicitly wants item text published;
-   offer `publish_groups: false` when group names are personal (people, clients).
+   `title`. Both privacy flags default to hidden (`publish_items: false` → „Pozycja nr N”,
+   `publish_groups: false` → „Sprawa nr N”). Set `publish_groups: true` / `publish_items: true` only after
+   the user explicitly agrees that those names may appear on the page.
 4. Confirm the mapping with the user, then run the extractor and read back headline numbers,
    `available`, `source.skipped_bad_when` / `filtered_out`. Fix the mapping if numbers look wrong.
 5. Build (own file: data only for now):
@@ -102,7 +103,7 @@ Contract: `connectors/CONTRACT.md`. Output `events.jsonl` feeds "Dowolne akta" u
 
 1. **Interview** (one question at a time): which tool? What is one *event* (a finished task, a workout,
    a commit, a listened track)? Which date is "when" (created / completed / started) and in which zone?
-   What groups events (project, category, channel — will be shown on the page)? Is there a number
+   What groups events (project, category, channel — hidden as „Sprawa nr N” unless the user opts in)? Is there a number
    (minutes, km, files)? Does the user want item text published? (Default: no — masked.)
 2. **Choose access**, in this order: **mcp** if this harness already has an MCP server for the tool
    (you call its tool, save the raw result as JSON outside the repo, the connector only normalizes it);
@@ -126,7 +127,8 @@ Contract: `connectors/CONTRACT.md`. Output `events.jsonl` feeds "Dowolne akta" u
    headline counts. Never paste raw events, group names they have not approved, or the file into chat.
 7. **Build:** `python3 scripts/build_showcase.py --any-file /abs/private/events.jsonl --any-mapping
    connectors/STANDARD.mapping.json --any-slug NAME-with-dashes --out /abs/private/site` (empty dir outside the
-   repo). Offer `publish_groups: false` (copy of the STANDARD mapping) when groups are people or clients.
+   repo). Groups are hidden by default („Sprawa nr N”); to show real names use a copy of the STANDARD mapping
+   (outside the repo) with `"publish_groups": true` — only with the user's explicit consent.
 8. **Before committing the connector:** full test suite green; `events.jsonl` stays untracked (git-ignored);
    stage files explicitly. Do not claim connectors exist for tools you have not built and checked.
 

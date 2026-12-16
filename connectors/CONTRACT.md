@@ -33,7 +33,7 @@ Szkielet tworzy `python3 scripts/new_connector.py <nazwa> --access api|mcp|expor
 |---|---|---|---|
 | `when` | **tak** | napis ISO 8601 **z przesunięciem** (`Z`, `+01:00`) | kiedy zdarzenie się stało; czas naiwny = błąd |
 | `item` | nie | napis ≤ 120 znaków albo `null` | *co* (zadanie, utwór, trasa) — **domyślnie maskowane** do `poz-xxxxxxxx` |
-| `group` | nie | napis ≤ 120 znaków albo `null` | *w jakiej sprawie* (projekt, katalog, kategoria) — trafia na stronę |
+| `group` | nie | napis ≤ 120 znaków albo `null` | *w jakiej sprawie* (projekt, katalog, kategoria) — na stronie domyślnie jako „Sprawa nr N” (opt-in niżej) |
 | `amount` | nie | liczba albo `null` | ile (pliki, minuty, km) |
 | `source` | tak (dopisuje kit) | nazwa konektora | skąd zdarzenie |
 
@@ -72,6 +72,14 @@ Inne klucze są błędem — konektor wybiera metadane jawnie, nie przepycha ca�
   `normalize()` odrzuca takie zdarzenie, `scripts/check_connector.py` odrzuca cały plik.
 - Tokeny API tylko ze zmiennej środowiskowej; nigdy w pliku, argumencie ani wyniku.
 - `events.jsonl` to prywatne dane użytkownika — `.gitignore` go wyklucza; trzymaj go poza repo.
+- `STANDARD.mapping.json` ukrywa także **nazwy grup**: na stronie są „Sprawa nr 1, 2…” (ranking częstości),
+  bez quizu. Opt-in: skopiuj mapowanie poza repo, zmień `"publish_groups": false` na `true` i podaj kopię:
+
+  ```bash
+  cp connectors/STANDARD.mapping.json ~/akta-prywatne/moje.mapping.json   # edytuj: "publish_groups": true
+  python3 scripts/build_showcase.py --any-file ~/akta-prywatne/events.jsonl \
+      --any-mapping ~/akta-prywatne/moje.mapping.json --out ~/akta-prywatne/strona
+  ```
 
 ## Sprawdzenie
 

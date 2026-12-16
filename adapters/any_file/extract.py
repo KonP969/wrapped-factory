@@ -21,9 +21,10 @@ lokalny --tz (tak eksportuje większość arkuszy). Same daty nie są przesuwane
 z godziną ma 00:00:00, plik traktujemy jako „tylko daty” (arkusze zapisują daty jako północ).
 Zegar godzin pojawia się, gdy ≥ 50% rekordów okna ma prawdziwą godzinę.
 
-Prywatność: domyślnie tekst pozycji (`item`) NIGDY nie trafia do wyniku — pozycje są zastępowane
-etykietami „Pozycja nr N” (ranking częstości), więc powtórki i rytuały zostają jako struktura.
-Grupy są publikowane, chyba że `privacy.publish_groups: false` (wtedy „Sprawa nr N” i bez quizu).
+Prywatność (domyślnie wszystko ukryte, opt-in w mapowaniu): tekst pozycji (`item`) NIGDY nie trafia do
+wyniku — pozycje są zastępowane etykietami „Pozycja nr N” — a nazwy grup etykietami „Sprawa nr N”
+(ranking częstości; bez quizu), więc powtórki, rytuały i rankingi zostają jako struktura.
+Prawdziwe nazwy tylko po jawnym `privacy.publish_groups: true` / `privacy.publish_items: true`.
 Z każdej nazwy usuwane są URL-e, e-maile, ciągi ≥ 9 cyfr i numery telefonów; `assert_clean`
 zatrzymuje zapis, gdyby cokolwiek takiego przeciekło. Żadnych surowych wierszy ani nazw kolumn w wyniku.
 """
@@ -227,7 +228,7 @@ def load_mapping(src):
         if not isinstance(v, bool):
             raise InputError(f"Mapowanie: privacy.{k} to true albo false.")
     out["publish_items"] = priv.get("publish_items", False)
-    out["publish_groups"] = priv.get("publish_groups", True)
+    out["publish_groups"] = priv.get("publish_groups", False)     # grupy to często ludzie/klienci — opt-in
     return out
 
 
@@ -883,7 +884,8 @@ def aggregate(recs, mapping, tz_name="Europe/Warsaw", year=None, synthetic=False
     if mapping["amount_unit"] and has_a:
         data["amount_unit"] = mapping["amount_unit"]
     data["available"] = available(data)
-    data["notes"] = {"privacy": "Bez surowych wierszy i nazw kolumn; tekst pozycji tylko przy publish_items: true."}
+    data["notes"] = {"privacy": "Bez surowych wierszy i nazw kolumn; tekst pozycji tylko przy publish_items: true, "
+                              "nazwy grup tylko przy publish_groups: true."}
     assert_clean(data)
     return data
 

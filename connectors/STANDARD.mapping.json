@@ -2,5 +2,5 @@
  "title": "Akta konektora",
  "subject": {"one": "zdarzenie", "few": "zdarzenia", "many": "zdarzeń"},
  "fields": {"when": "when", "item": "item", "group": "group", "amount": "amount"},
- "privacy": {"publish_items": false, "publish_groups": true}
+ "privacy": {"publish_items": false, "publish_groups": false}
 }
