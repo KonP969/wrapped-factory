@@ -7,7 +7,8 @@ więc złapie też sekret dodany w jednym commicie i usunięty w następnym (his
 Reguły (te same co scripts/publish_guard.py → COMMON, bez żadnych prawdziwych nazw):
   tunel cloudflare, ścieżka systemowa (katalog opt), token (gh*_, sk-, xox?-), adres e-mail.
 Wyjątki: e-maile w zarezerwowanych domenach przykładowych (example.com/.org/.net, RFC 2606) — fixture'y
-filtrów; w tests/ także fałszywe tokeny i adres a@b.pl (dane testowe strażnika). Pliki binarne są pomijane.
+filtrów; w tests/ (i w tym skrypcie, który opisuje wyjątki) także fałszywe tokeny i krótki adres testowy
+w domenie b.pl (dane testowe strażnika). Pliki binarne są pomijane.
 
 Użycie:
   python3 -I scripts/scan_changes.py --base ORIGIN_SHA [--head HEAD]   # zakres BASE..HEAD
@@ -51,7 +52,7 @@ def commits(base: str | None, head: str, last: int | None) -> list[str]:
 
 
 def line_hits(path: str, line: str) -> list[str]:
-    in_tests = path.startswith("tests/")
+    in_tests = path.startswith("tests/") or path == "scripts/scan_changes.py"
     out = []
     for label, rx in RULES:
         if not rx.search(line):
