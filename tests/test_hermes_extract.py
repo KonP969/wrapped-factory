@@ -157,6 +157,34 @@ class ExtractTest(unittest.TestCase):
                     "Orzeł", "Nocny raport cron", "Subagent zadanie"):
             self.assertNotIn(bad, self.raw)
 
+    def test_hide_titles_flag(self):
+        with tempfile.TemporaryDirectory() as t:
+            out = Path(t) / "hidden.json"
+            r = subprocess.run([sys.executable, "-I", str(HERMES / "extract.py"), "--db", str(self.db),
+                                "--out", str(out), "--hide-titles"], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            raw = out.read_text(encoding="utf-8")
+            d = json.loads(raw)
+        for real in ("Wywiad do projektu Brain", "Orzeł", "orzeł"):    # bez prywatnej denylisty też nic
+            self.assertNotIn(real, raw)
+        n = len(d["case_titles"])
+        self.assertGreaterEqual(n, 1)
+        self.assertEqual([c["title"] for c in d["case_titles"]], [f"Sprawa nr {i}" for i in range(1, n + 1)])
+        self.assertEqual(d["longest_human"]["title"], "Sprawa nr 1")      # ta sama sprawa, ten sam numer
+        self.assertEqual(d["longest_human"]["messages"], 50)              # liczby zostają
+        self.assertTrue(d["titles_hidden"])
+        self.assertEqual(d["totals"], self.data["totals"])
+        self.assertNotIn("titles_hidden", self.data)                      # domyślnie tytuły bez zmian
+
+    def test_hide_titles_unit_numbers_and_redacted(self):
+        d = {"case_titles": [{"title": "A"}, {"title": "B"}],
+             "longest_human": {"title": "C", "redacted": False}}
+        extract.hide_titles(d)
+        self.assertEqual([c["title"] for c in d["case_titles"]], ["Sprawa nr 1", "Sprawa nr 2"])
+        self.assertEqual(d["longest_human"]["title"], "Sprawa nr 3")
+        d = {"case_titles": [], "longest_human": {"title": "[akta utajnione]", "redacted": True}}
+        self.assertEqual(extract.hide_titles(d)["longest_human"]["title"], "[akta utajnione]")
+
     def test_is_safe_title_unit(self):
         ok = ["Hermes Wrapped — slajdy", "Plan migracji laptopa"]
         bad = ["ghp_abcdefghijklmnop", "hasło do routera", "ID 4815162342",

@@ -631,6 +631,20 @@ def extract(db_path: str, skills_dir: Path | None = None,
     return out
 
 
+def hide_titles(data: dict) -> dict:
+    """--hide-titles: every case title → „Sprawa nr N” (N = position in case_titles); the longest
+    session gets the same number when it is one of them, otherwise the next one. Counts stay."""
+    alias = {}
+    for i, c in enumerate(data.get("case_titles") or [], 1):
+        alias.setdefault(c["title"].lower(), f"Sprawa nr {i}")
+        c["title"] = alias[c["title"].lower()]
+    ls = data.get("longest_human")
+    if ls and not ls.get("redacted"):
+        ls["title"] = alias.get(str(ls.get("title", "")).lower(), f"Sprawa nr {len(alias) + 1}")
+    data["titles_hidden"] = True
+    return data
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Hermes Wrapped extractor")
     ap.add_argument("--db", required=True, help="Hermes state.db (opened read-only)")
@@ -652,6 +666,8 @@ def main(argv=None) -> int:
     ap.add_argument("--exclude-titles", metavar="FILE", default=None,
                     help="extra private denylist (one phrase per line, case-insensitive substring, "
                          "# comments) added on top of --denylist; keep it outside the repo")
+    ap.add_argument("--hide-titles", action="store_true",
+                    help="replace every session title (case titles + longest session) with „Sprawa nr N”")
     a = ap.parse_args(argv)
     if not Path(a.db).is_file():
         print(f"BŁĄD: nie ma pliku bazy: {a.db}", file=sys.stderr)
@@ -672,6 +688,8 @@ def main(argv=None) -> int:
                    Path(a.plugins_dir) if a.plugins_dir else None,
                    Path(a.library_list) if a.library_list else None,
                    [Path(p) for p in a.extra_skills_dir])
+    if a.hide_titles:
+        hide_titles(data)
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")

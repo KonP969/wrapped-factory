@@ -103,6 +103,8 @@ Baza jest otwierana w trybie `mode=ro`. Czytane są tylko kolumny wymienione w
 rozumowanie, prompty, identyfikatory czatów. Tytuły rozmów przechodzą filtr (e-maile, linki, numery,
 klucze, „hasło”, „token”… odpadają); prywatne frazy trzymaj w pliku poza repo i podaj
 `--hermes-exclude-titles plik.txt` (podciąg, bez wielkości liter; tytuł znika, statystyki zostają).
+Wszystkie tytuły naraz ukryje sam ekstraktor: `python3 -I adapters/hermes_state/extract.py --db KOPIA.db
+--out data.json --hide-titles` — tytuły spraw i najdłuższej sesji stają się „Sprawa nr N”, liczby zostają.
 
 Wykluczenia YouTube (przed całą agregacją — sumy, rankingi, quiz liczą się, jakby rekordów nie było):
 `--youtube-exclude-channels kanaly.txt` (dokładna nazwa kanału na linię) i `--youtube-exclude-titles frazy.txt`
