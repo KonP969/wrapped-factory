@@ -58,9 +58,9 @@ def check_string(s: str, where: str, excluded=(), ci: bool = True) -> list[str]:
         if rx.search(s):
             hits.append(f"{where}: {label}")
     low = s.lower() if ci else s
-    for name in excluded:
-        if (name.lower() if ci else name) in low:
-            hits.append(f"{where}: wykluczona nazwa [{name[:2]}…{len(name)} znaków]")
+    for i, name in enumerate(excluded, 1):
+        if (name.lower() if ci else name) in low:            # raport bez treści prywatnej listy
+            hits.append(f"{where}: wykluczona nazwa [nr {i} z listy, {len(name)} znaków]")
     return hits
 
 

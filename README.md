@@ -177,6 +177,10 @@ wypełnienia. `--events` to skrót dla `--any-file … --any-mapping connectors/
 - `tests/test_privacy.py` + `scripts/publish_guard.py`: reguły strukturalne dla `showcase/` i `dist/`
   (żadnych linków do filmów, URL-i poza stroną kanału, ciągów ≥ 9 cyfr, telefonów, e-maili, tokenów,
   ścieżek systemowych, tuneli; nazwy z lokalnych list wykluczeń nigdzie). YouTube zostaje fikcyjny.
+  Prawdziwe nazwy kanałów nie są zapisane w repo: skan używa lokalnej, ignorowanej przez git
+  `showcase/youtube_exclude.txt` (bez niej ten jeden test jest pomijany z komunikatem).
+- `scripts/scan_changes.py` (krok CI): te same wzorce — tunele, ścieżki systemowe, tokeny, e-maile —
+  w liniach **dodanych przez nowe commity** (push/PR), więc sekret dodany i zaraz usunięty też zostanie złapany.
 
 ## Struktura
 
