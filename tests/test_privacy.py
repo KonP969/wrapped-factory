@@ -1,4 +1,4 @@
-"""Strażnik publikacji: reguły STRUKTURALNE dla showcase/ i dist/ + wąska lista prywatnych nazw YouTube.
+"""Strażnik publikacji: reguły STRUKTURALNE dla showcase/ i dist/ + lokalne listy prywatnych nazw.
 
 Publiczna strona może zawierać prawdziwe agregaty autora (showcase/hermes.json), więc nie szukamy jego
 liczb. Szukamy kształtów, które nigdy nie mogą wyciec (scripts/publish_guard.py): linki do filmów,
@@ -6,8 +6,10 @@ URL-e inne niż strona kanału pod kluczem `url`, ciągi ≥ 9 cyfr / numery tel
 ścieżki z katalogu opt, e-maile, tokeny. Jeśli istnieje lokalna lista wykluczeń (showcase/*_exclude.txt
 — zawsze poza gitem), żadna jej nazwa nie może się pojawić w showcase/, w dist/ ani w plikach repo.
 
-YouTube na publicznej stronie zostaje FIKCYJNY (decyzja właściciela), więc zostaje też krótka lista
-prawdziwych nazw kanałów właściciela (zapisanych w kawałkach — ten plik sam ich nie zawiera).
+YouTube na publicznej stronie zostaje FIKCYJNY (decyzja właściciela). Prawdziwe nazwy kanałów NIE są
+zapisane w repo (ani w kawałkach): mechanizm testujemy na fikcyjnych nazwach (FICTIONAL_NEEDLES), a skan
+całego repo używa LOKALNEJ listy showcase/youtube_exclude.txt — gdy jej nie ma, test jest pomijany
+z jasnym powodem. Treść lokalnej listy nigdy nie trafia do komunikatów (tylko numer wiersza).
 """
 import json
 import shutil
@@ -24,11 +26,16 @@ guard = load("wf_publish_guard", SCRIPTS / "publish_guard.py")
 SHOWCASE = ROOT / "showcase"
 SKIP_DIRS = {".git", "legacy-minimal", "__pycache__"}
 REPO_WIDE = ("tunel cloudflare", "ścieżka systemowa", "token")     # reguły sensowne dla całego repo
-YT_PARTS = [  # prawdziwe kanały właściciela — YouTube nie jest publikowany
-    ("Wim ", "Hof"), ("Kanał ", "Zero"), ("mBa", "nk"), ("Watch", "Mojo"), ("Comp", "aric"), ("Meet ", "Kevin"),
-    ("Aleks ", "Szach"), ("Silver", "Fang"),
-]
-YT_NEEDLES = ["".join(p) for p in YT_PARTS]
+# Fikcyjne nazwy do sprawdzenia SAMEGO mechanizmu skanowania (nie istnieją w żadnych danych).
+FICTIONAL_NEEDLES = ["Kanał Testowy Zeta", "Detektyw Fikcyjny 77"]
+YT_LOCAL = SHOWCASE / "youtube_exclude.txt"      # prywatna lista prawdziwych kanałów — poza gitem
+NO_LOCAL = ("brak lokalnej showcase/youtube_exclude.txt (lista prawdziwych kanałów trzymana poza gitem) — "
+            "skan prywatnych nazw YouTube pominięty")
+
+
+def youtube_names():
+    """Nazwy z lokalnej listy (może jej nie być). Nigdy nie wypisujemy ich treści."""
+    return guard.load_exclude(YT_LOCAL)
 
 
 def publishable(root: Path):
@@ -44,13 +51,15 @@ def exclude_names():
     return [n for f in sorted(SHOWCASE.glob("*_exclude.txt")) for n in guard.load_exclude(f)]
 
 
-def needle_hits(root: Path, files=None, needles=YT_NEEDLES):
+def needle_hits(root: Path, files=None, needles=()):
+    """Pliki zawierające którąś z nazw — w raporcie tylko ścieżka i numer nazwy na liście, nigdy sama nazwa."""
     hits = []
     for p in (files if files is not None else root.rglob("*")):
         if not p.is_file() or SKIP_DIRS & set(p.relative_to(root).parts) or p.name.endswith("_exclude.txt"):
             continue
         blob = p.read_bytes().decode("utf-8", errors="replace").lower()
-        hits += [f"{p.relative_to(root)}: [{n[:2]}…{len(n)} znaków]" for n in needles if n.lower() in blob]
+        hits += [f"{p.relative_to(root)}: [nazwa nr {i} z listy]" for i, n in enumerate(needles, 1)
+                 if n.lower() in blob]
     return hits
 
 
@@ -86,10 +95,28 @@ class GuardRules(unittest.TestCase):
             (Path(d) / "a.json").write_text(json.dumps({"t": "ok"}), encoding="utf-8")
             self.assertEqual(guard.main([d]), 0)
 
-    def test_this_file_does_not_contain_needles(self):
+    def test_needle_scan_mechanism_on_fictional_names(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "a.json").write_text(json.dumps({"k": "kanał testowy ZETA"}, ensure_ascii=False), encoding="utf-8")
+            (root / "b.html").write_text("<p>nic tu nie ma</p>", encoding="utf-8")
+            (root / "c_exclude.txt").write_text(FICTIONAL_NEEDLES[1], encoding="utf-8")   # listy są pomijane
+            hits = needle_hits(root, needles=FICTIONAL_NEEDLES)
+            self.assertEqual(hits, ["a.json: [nazwa nr 1 z listy]"])
+            self.assertNotIn("Zeta", " ".join(hits))                 # raport nie powtarza nazwy
+
+    def test_this_file_does_not_contain_local_names(self):
+        names = youtube_names()
+        if not names:
+            self.skipTest(NO_LOCAL)
         text = Path(__file__).read_text(encoding="utf-8").lower()
-        for n in YT_NEEDLES:
-            self.assertNotIn(n.lower(), text)
+        self.assertEqual([i for i, n in enumerate(names, 1) if n.lower() in text], [])
+
+    def test_local_youtube_list_is_git_ignored(self):
+        if not ((ROOT / ".git").exists() and shutil.which("git")):
+            self.skipTest("brak gita")
+        r = subprocess.run(["git", "-C", str(ROOT), "check-ignore", "-q", "showcase/youtube_exclude.txt"])
+        self.assertEqual(r.returncode, 0)
 
 
 class Showcase(unittest.TestCase):
@@ -136,7 +163,15 @@ class RepoWide(unittest.TestCase):
         self.assertEqual(hits, [])
 
     def test_no_private_youtube_channels_in_repo(self):
-        self.assertEqual(needle_hits(ROOT, publishable(ROOT)), [])
+        names = youtube_names()
+        if not names:
+            self.skipTest(NO_LOCAL)
+        self.assertEqual(needle_hits(ROOT, publishable(ROOT), names), [])
+
+    def test_no_fictional_needles_leak_into_repo(self):
+        """Fikcyjne nazwy są tylko w tym pliku testu — nigdzie indziej."""
+        files = [p for p in publishable(ROOT) if p.resolve() != Path(__file__).resolve()]
+        self.assertEqual(needle_hits(ROOT, files, FICTIONAL_NEEDLES), [])
 
 
 class Builds(unittest.TestCase):
@@ -150,14 +185,14 @@ class Builds(unittest.TestCase):
         r = build("--out", self.tmp / "d")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(guard.check_path(self.tmp / "d"), [])
-        self.assertEqual(needle_hits(self.tmp / "d"), [])
+        self.assertEqual(needle_hits(self.tmp / "d", needles=youtube_names() + FICTIONAL_NEEDLES), [])
 
     def test_fresh_published_build_passes_guard(self):
         """Dokładnie to, co buduje .github/workflows/pages.yml."""
         r = build("--published", SHOWCASE, "--out", self.tmp / "p")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(guard.check_path(self.tmp / "p", exclude_names()), [])
-        self.assertEqual(needle_hits(self.tmp / "p"), [])
+        self.assertEqual(needle_hits(self.tmp / "p", needles=youtube_names() + FICTIONAL_NEEDLES), [])
         self.assertTrue(json.loads((self.tmp / "p" / "youtube" / "data.json").read_text(encoding="utf-8"))["synthetic"])
 
     def test_dist_passes_guard_if_present(self):
@@ -165,7 +200,7 @@ class Builds(unittest.TestCase):
         if not dist.exists():
             self.skipTest("brak dist/")
         self.assertEqual(guard.check_path(dist, exclude_names()), [])
-        self.assertEqual(needle_hits(dist), [])
+        self.assertEqual(needle_hits(dist, needles=youtube_names()), [])
 
 
 if __name__ == "__main__":
