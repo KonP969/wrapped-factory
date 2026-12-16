@@ -2,6 +2,9 @@
 
 **▶ Na żywo: https://konp969.github.io/wrapped-factory/** (Hermes i GitHub: prawdziwe, kuratorowane dane autora; YouTube i Dowolne akta: dane fikcyjne)
 
+**▶ Nie programujesz? Zacznij tutaj: [docs/JAK-ZACZAC.md](docs/JAK-ZACZAC.md)** — instalacja Pythona, pobranie fabryki
+i cztery przepisy krok po kroku (YouTube z Takeout, GitHub, dowolny plik CSV/JSON, z agentem AI).
+
 ![Katalog](evidence/catalog-desktop.png)
 
 | YouTube Wrapped (fikcyjne) | Hermes Wrapped (autor) | GitHub Wrapped (autor) | Dowolne akta (fikcyjne) |

@@ -20,8 +20,10 @@ showcase/private/
 # stara minimalna implementacja (zachowana lokalnie, poza historią)
 legacy-minimal/
 
-# dokumenty z wcześniejszego etapu zawierają prawdziwe liczby właściciela — zostają lokalnie
-docs/
+# dokumenty z wcześniejszego etapu zawierają prawdziwe liczby właściciela — zostają lokalnie;
+# do repo trafia tylko przewodnik dla początkujących
+docs/*
+!docs/JAK-ZACZAC.md
 
 # surowe zrzuty (do repo trafiają tylko arkusze kontaktowe w evidence/)
 evidence/screens/

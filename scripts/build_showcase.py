@@ -44,6 +44,10 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 
+if sys.version_info < (3, 11):
+    sys.exit(f"BŁĄD: potrzebny Python 3.11 lub nowszy (masz {sys.version.split()[0]}). "
+             "Pobierz aktualny z https://www.python.org/downloads/ i uruchom polecenie ponownie.")
+
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import publish_guard as guard  # noqa: E402
@@ -860,6 +864,7 @@ def main(argv=None) -> int:
     except BuildError as e:
         print(f"BŁĄD: {e}", file=sys.stderr)
         return 2
+    print(preview_hint(Path(s["out"]), ""))
     print(json.dumps(s, ensure_ascii=False))
     return 0
 
