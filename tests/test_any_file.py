@@ -6,6 +6,7 @@ lista wykluczeń, błędy mapowania, limity rozmiaru i wierszy, fixture'y przyk�
 i tryb --any-file w build_showcase.
 """
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -498,7 +499,7 @@ class BuildAnyFile(unittest.TestCase):
         return subprocess.run([sys.executable, "-I", str(SCRIPTS / "build_showcase.py"), *map(str, args)],
                               capture_output=True, text=True)
 
-    def test_any_file_writes_only_data(self):
+    def test_any_file_writes_single_dossier_page(self):
         with tempfile.TemporaryDirectory() as t:
             ex = ROOT / "examples" / "any_file"
             out = Path(t) / "out"
@@ -506,11 +507,18 @@ class BuildAnyFile(unittest.TestCase):
                                "--any-slug", "treningi", "--out", out)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(sorted(str(p.relative_to(out)) for p in out.rglob("*")),
-                             ["treningi", "treningi/data.json"])
-            self.assertIn("później", r.stdout)
+                             ["any", "any/app.js", "any/index.html", "any/style.css", "any/treningi",
+                              "any/treningi/data.json", "any/treningi/mapping.json", "index.html"])
+            self.assertIn(f"python3 -m http.server 8000 --directory {out.resolve()}", r.stdout)
+            self.assertIn("http://127.0.0.1:8000/any/", r.stdout)
             self.assertEqual(guard.check_path(out), [])
+            page = (out / "any" / "index.html").read_text(encoding="utf-8")
+            self.assertEqual(re.findall(r'data-src="([^"]+)"', page), ["treningi"])
+            self.assertNotIn("zadania", page)
+            self.assertNotIn("../index.html", page)
             s = json.loads(r.stdout.strip().splitlines()[-1])
             self.assertEqual(s["any_file"]["slug"], "treningi")
+            self.assertEqual(s["any_file"]["page"], "any/index.html")
             r = self.run_build("--any-file", ex / "treningi.csv", "--any-mapping", ex / "treningi.mapping.json",
                                "--out", ROOT / "private-any-test")
             self.assertEqual(r.returncode, 2)

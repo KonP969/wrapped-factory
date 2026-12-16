@@ -114,9 +114,11 @@ Można podać oba wejścia naraz (`--youtube … --hermes-db …`) — katalog p
 
 Nie trzeba adaptera na każdą aplikację: wyeksportuj dane z dowolnego narzędzia do **CSV/TSV/JSON/JSONL**,
 napisz krótkie mapowanie (która kolumna to „kiedy”, „co”, „w jakiej sprawie”, „ile”) i uruchom:
-`python3 scripts/build_showcase.py --any-file eksport.csv --any-mapping mapowanie.json --out ~/akta-prywatne`
-(dla własnego pliku powstaje na razie tylko `~/akta-prywatne/akta/data.json`). Ogólną stronę noir `themes/noir/any/`
-widać w katalogu jako teczkę IV — przełącza dwa fikcyjne pliki z `examples/any_file/` i pokazuje, jak każdy został przeczytany.
+`python3 scripts/build_showcase.py --any-file eksport.csv --any-mapping mapowanie.json --out ~/akta-prywatne`.
+Powstaje gotowa strona jednej teczki `~/akta-prywatne/any/` (dane w `any/akta/`, nazwę zmienia `--any-slug`);
+skrypt wypisuje polecenie podglądu: `python3 -m http.server 8000 --directory ~/akta-prywatne`, potem
+http://127.0.0.1:8000/any/. W katalogu demo ta sama strona `themes/noir/any/` to teczka IV — przełącza dwa
+fikcyjne pliki z `examples/any_file/` i pokazuje, jak każdy został przeczytany.
 Agent ze skillem `wrapped-factory` naszkicuje mapowanie z próbki pliku (tekst pozycji zamaskowany) i da Ci je do akceptacji.
 Schemat, reguły czasu i prywatności: [adapters/any_file/MAPPING.md](adapters/any_file/MAPPING.md); fikcyjne przykłady: `examples/any_file/`.
 
@@ -141,8 +143,7 @@ python3 -I scripts/new_connector.py moj_tracker --access api        # 1. szkiele
 python3 -I connectors/moj_tracker/connector.py --out ~/akta-prywatne/events.jsonl --dry-run
 python3 -I connectors/moj_tracker/connector.py --out ~/akta-prywatne/events.jsonl
 python3 -I scripts/check_connector.py connectors/moj_tracker --events ~/akta-prywatne/events.jsonl --sample 5   # 3. sprawdź
-python3 scripts/build_showcase.py --any-file ~/akta-prywatne/events.jsonl \
-    --any-mapping connectors/STANDARD.mapping.json --any-slug moj-tracker --out ~/akta-prywatne/strona
+python3 scripts/build_showcase.py --events ~/akta-prywatne/events.jsonl --any-slug moj-tracker --out ~/akta-prywatne/strona
 ```
 
 Szkielet daje gotowe CLI (`--out`, `--since`, `--until`, `--dry-run`), przykład dostępu dla wybranego
@@ -160,7 +161,8 @@ Dowód: [`connectors/git_local`](connectors/git_local/) — commity z **dowolneg
 (czas, najczęściej zmieniany katalog, liczba plików; bez wiadomości, autorów, e-maili i hashy), zbudowany
 właśnie tym szkieletem. **Uczciwie:** konektory działają lokalnie albo przez agenta na Twoim komputerze —
 nie z publicznej strony; w repo jest dziś jeden prawdziwy konektor (`git_local`), reszta to szkielet do
-wypełnienia. Własny plik zdarzeń daje na razie `data.json` (jak każde Dowolne akta z własnego pliku).
+wypełnienia. `--events` to skrót dla `--any-file … --any-mapping connectors/STANDARD.mapping.json`; wynik to strona
+`any/` jak przy każdym własnym pliku.
 
 ## Zasady prywatności
 

@@ -88,12 +88,12 @@ Schema: `adapters/any_file/MAPPING.md`. Drafting the mapping with the user:
    the user explicitly agrees that those names may appear on the page.
 4. Confirm the mapping with the user, then run the extractor and read back headline numbers,
    `available`, `source.skipped_bad_when` / `filtered_out`. Fix the mapping if numbers look wrong.
-5. Build (own file: data only for now):
+5. Build the page:
    `python3 scripts/build_showcase.py --any-file FILE --any-mapping MAP.json [--any-slug NAME] --out /abs/private/dir`
-   The generic page `themes/noir/any/` already renders any `any_file` data.json (slides only for sections in
-   `available`, slide 2 shows the sanitized mapping); the demo/published catalog shows it as folder IV with
-   two fictional dossiers (`any/treningi/`, `any/zadania/`). To preview an own file in it, copy the page next to
-   `<slug>/data.json` and `<slug>/mapping.json` and add a tab with `data-src="<slug>"` in index.html.
+   writes `DIR/any/` (generic page `themes/noir/any/` with ONE tab for this dossier) + `DIR/any/<slug>/{data,mapping}.json`
+   and prints the preview command (`python3 -m http.server 8000 --directory DIR` → http://127.0.0.1:8000/any/).
+   Connector output: `--events events.jsonl` (= STANDARD mapping). The demo catalog shows the same page as
+   folder IV with two fictional dossiers.
 
 ## Nowy konektor do dowolnego narzędzia (Connector Kit)
 
@@ -125,9 +125,8 @@ Contract: `connectors/CONTRACT.md`. Output `events.jsonl` feeds "Dowolne akta" u
    if the user explicitly opted into item text.
 6. **Show the user the 5 masked sample events** printed by `--sample 5` (first letter + length) and the
    headline counts. Never paste raw events, group names they have not approved, or the file into chat.
-7. **Build:** `python3 scripts/build_showcase.py --any-file /abs/private/events.jsonl --any-mapping
-   connectors/STANDARD.mapping.json --any-slug NAME-with-dashes --out /abs/private/site` (empty dir outside the
-   repo). Groups are hidden by default („Sprawa nr N”); to show real names use a copy of the STANDARD mapping
+7. **Build:** `python3 scripts/build_showcase.py --events /abs/private/events.jsonl --any-slug NAME-with-dashes
+   --out /abs/private/site` (empty dir outside the repo; page in `site/any/`). Groups are hidden by default („Sprawa nr N”); to show real names use a copy of the STANDARD mapping
    (outside the repo) with `"publish_groups": true` — only with the user's explicit consent.
 8. **Before committing the connector:** full test suite green; `events.jsonl` stays untracked (git-ignored);
    stage files explicitly. Do not claim connectors exist for tools you have not built and checked.

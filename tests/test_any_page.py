@@ -246,6 +246,81 @@ class AnyBuild(unittest.TestCase):
         self.assertEqual(html.count('role="tab"'), 2)
 
 
+class OwnAnyPage(unittest.TestCase):
+    """Własny plik (bez znacznika fixture'u = tryb „own”) → OUT/any/ ze stroną JEDNEJ teczki."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = Path(tempfile.mkdtemp(prefix="wf-ownany-"))
+        inp = cls.tmp / "wejscie"
+        inp.mkdir()
+        shutil.copyfile(EX / "treningi.csv", inp / "moje.csv")
+        m = json.loads((EX / "treningi.mapping.json").read_text(encoding="utf-8"))
+        del m["privacy"]                                     # domyślna prywatność: grupy i pozycje ukryte
+        (inp / "moje.mapping.json").write_text(json.dumps(m, ensure_ascii=False), encoding="utf-8")
+        cls.out = cls.tmp / "strona"
+        cls.r = run_build("--any-file", inp / "moje.csv", "--any-mapping", inp / "moje.mapping.json",
+                          "--any-slug", "moje-treningi", "--out", cls.out)
+        assert cls.r.returncode == 0, cls.r.stderr
+        events = inp / "events.jsonl"
+        lines = [{"when": f"2026-{1 + i % 11:02d}-{1 + i % 27:02d}T{7 + i % 12:02d}:15:00+01:00",
+                  "item": f"poz-{i % 7:08x}", "group": ("alfa", "beta", "gamma")[i % 3], "amount": i % 5,
+                  "source": "test"} for i in range(120)]
+        events.write_text("\n".join(json.dumps(x) for x in lines) + "\n", encoding="utf-8")
+        cls.ev_out = cls.tmp / "zdarzenia"
+        cls.rev = run_build("--events", events, "--out", cls.ev_out)
+        assert cls.rev.returncode == 0, cls.rev.stderr
+        cls.srv, cls.origin = serve_dir(cls.tmp)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.srv.shutdown()
+        cls.srv.server_close()
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def test_layout_guard_and_preview_hint(self):
+        for rel in ("index.html", "any/index.html", "any/app.js", "any/style.css",
+                    "any/moje-treningi/data.json", "any/moje-treningi/mapping.json"):
+            self.assertTrue((self.out / rel).is_file(), rel)
+        self.assertFalse((self.out / "any" / "treningi").exists())
+        self.assertEqual(guard.check_path(self.out), [])
+        self.assertIn(f"python3 -m http.server 8000 --directory {self.out}", self.r.stdout)
+        d = json.loads((self.out / "any" / "moje-treningi" / "data.json").read_text(encoding="utf-8"))
+        self.assertFalse(d["synthetic"])
+        self.assertEqual(d["privacy"], {"items": "hidden", "groups": "hidden"})
+
+    @unittest.skipUnless(CHROME, "brak lokalnego Chromium")
+    def test_own_page_renders_one_dossier(self):
+        for size, w in (("390,844", 390), ("1440,900", 1440)):
+            dom = dump_dom(CHROME, f"{self.origin}/strona/any/?static=1&check=1", size)
+            self.assertNotIn("load-error", dom)
+            overflow_report(self, dom, w)
+            self.assertGreater(dom.count('<section class="slide'), 3, size)
+            self.assertEqual(re.findall(r'role="tab"[^>]*data-src="([^"]+)"', dom), ["moje-treningi"])
+            self.assertNotIn("zadania", dom.lower())
+            self.assertNotIn("zmień akta u góry", dom)
+            self.assertIn("Sprawa nr 1", dom)
+            for hidden in ("Siłownia", "Poranna pętla", "Bieg"):
+                self.assertNotIn(hidden, dom)
+            self.assertRegex(dom, r'id="testdata"[^>]*hidden')       # własne dane: bez plakietki testowej
+
+    @unittest.skipUnless(CHROME, "brak lokalnego Chromium")
+    def test_events_page_renders(self):
+        self.assertTrue((self.ev_out / "any" / "zdarzenia" / "data.json").is_file())
+        self.assertEqual(guard.check_path(self.ev_out), [])
+        dom = dump_dom(CHROME, f"{self.origin}/zdarzenia/any/?static=1&check=1", "1440,900")
+        self.assertNotIn("load-error", dom)
+        self.assertGreater(dom.count('<section class="slide'), 3)
+        self.assertEqual(re.findall(r'role="tab"[^>]*data-src="([^"]+)"', dom), ["zdarzenia"])
+        for g in ("alfa", "beta", "gamma"):                   # STANDARD: grupy ukryte domyślnie
+            self.assertNotIn(g, dom)
+
+    def test_events_conflicts_with_any_file(self):
+        r = run_build("--events", EX / "zadania.json", "--any-file", EX / "zadania.json",
+                      "--out", self.tmp / "x")
+        self.assertEqual(r.returncode, 2)
+
+
 class AnyPublished(unittest.TestCase):
     """Tak budują GitHub Pages: --published showcase → teczka IV zawsze fikcyjna (examples/any_file)."""
 

@@ -48,9 +48,9 @@
   "fields": {"when": ["data", "godzina"], "item": "trasa",
              "group": "aktywnosc", "amount": "czas_min"},
   "amount_unit": "min",
-  "privacy": {"publish_items": true}
+  "privacy": {"publish_items": true, "publish_groups": true}
 }</code></pre>
-    <p class="mono">Bez <code>"publish_items": true</code> tekst pozycji (tytuł zadania, nazwa trasy) nigdy nie trafia do wyniku — zamiast niego widać „Pozycja nr N”. Przykłady obu wariantów leżą w <code>examples/any_file/</code>.</p>
+    <p class="mono">Bez <code>"publish_items": true</code> tekst pozycji (tytuł zadania, nazwa trasy) nigdy nie trafia do wyniku — zamiast niego widać „Pozycja nr N”. Bez <code>"publish_groups": true</code> grupy (projekty, kategorie, osoby) to „Sprawa nr N”. Przykłady obu wariantów leżą w <code>examples/any_file/</code>.</p>
   </section>
   <section class="chapter" id="r3">
     <p class="mono kicker">Rozdział III · laboratorium</p>
@@ -58,14 +58,14 @@
     <pre><code>python3 scripts/build_showcase.py \
     --any-file ~/eksport.csv --any-mapping ~/mapowanie.json \
     --any-slug treningi --out ~/akta-prywatne</code></pre>
-    <p class="mono">Katalog wyjściowy musi być poza repozytorium i pusty. <code>--year 2025</code> wybiera rok edycji, <code>--tz Europe/Warsaw</code> strefę godzin, <code>--any-exclude-values plik.txt</code> usuwa wiersze z wybranymi wartościami jeszcze przed liczeniem. Sam ekstraktor: <code>python3 -I adapters/any_file/extract.py --input … --mapping … --out data.json</code>.</p>
+    <p class="mono">Wynik: strona <code>~/akta-prywatne/any/</code> z jedną teczką. Podgląd: <code>python3 -m http.server 8000 --directory ~/akta-prywatne</code>, potem <code>http://127.0.0.1:8000/any/</code>. Katalog wyjściowy musi być poza repozytorium i pusty. <code>--year 2025</code> wybiera rok edycji, <code>--tz Europe/Warsaw</code> strefę godzin, <code>--any-exclude-values plik.txt</code> usuwa wiersze z wybranymi wartościami jeszcze przed liczeniem. Sam ekstraktor: <code>python3 -I adapters/any_file/extract.py --input … --mapping … --out data.json</code>.</p>
   </section>
   <section class="chapter" id="r4">
     <p class="mono kicker">Rozdział IV · protokół</p>
     <h2 class="film">Co trafia do akt</h2>
     <ul class="mono">
       <li>wyłącznie agregaty: liczby wierszy w latach, miesiącach, godzinach i dniach tygodnia, serie, grupy, rytuały;</li>
-      <li>nazwy grup — tylko gdy ich nie ukryjesz (<code>"publish_groups": false</code> → „Sprawa nr N”); tekst pozycji — tylko z <code>"publish_items": true</code>;</li>
+      <li>nazwy grup — tylko z <code>"publish_groups": true</code> (domyślnie „Sprawa nr N”); tekst pozycji — tylko z <code>"publish_items": true</code> (domyślnie „Pozycja nr N”);</li>
       <li>nigdy: surowe wiersze, kolumny spoza mapowania, adresy URL, e-maile, długie numery (te są dodatkowo zamazywane).</li>
     </ul>
   </section>
